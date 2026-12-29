@@ -7,17 +7,19 @@
 - **Stufe 1:** Leitsatz, Entscheidungen, Technikrecherche, Risikoversuche (Horde, Netz, Ladezeit).
 - **Stufe 2:** Schiessstand B mit fuenf Waffen, Maus und Touch, Eignungspruefung, Einstellungen, Deutsch und Englisch. Abnahme durch GPT: **Ja mit Auflagen**. Alle Auflagen sind umgesetzt, von GPT nachgeprueft und geschlossen. Schleuse 1 ist freigegeben.
 
+- **Stufe 3, in Arbeit (Branch `claude/stufe3-schleuse1`):** Schleuse 1 ist komplett spielbar (Wellen, Kaeufe, Torzyklus, Boss, Geheimnis, Durchsagen). GPT: **freigegeben fuer Olivers ersten Spieltest**, noch keine Abnahme der Stufe. Drei Pruefrunden, Verlauf in `docs/stufe3/offen-fuer-gpt.md`.
+
 ## Umfang der Version 1.0: was davon existiert
 | Bereich | Soll | Ist |
 |---|---|---|
 | Waffen | 25 + Aufsaetze, Granaten, 4 Wunderwaffen | 5, keine Aufsaetze, Granaten, Wunderwaffen |
-| Zombie-Karten | 4 | 0 (Schleuse 1 entworfen) |
+| Zombie-Karten | 4 | 1 spielbar, nicht abgenommen |
 | Multiplayer-Karten | 8 | 0 |
-| Zombie-Typen, Perks | 8, 10 | Laeufer als Technikversuch, 0 |
+| Zombie-Typen, Perks | 8, 10 | 2 (Laeufer, Hausmeister) und 1 Boss; 1 Sondergenehmigung |
 | Modi, Punkteserien | 8, 10 | 0 |
 | Online, Sprachchat, Konto, Bestenlisten | ja | nur Netzkern im Test, kein Server |
 | Fortschritt, Prestige, Tarnungen | ja | 0 |
-| Musik, Lautsprecherstimme | ja | 0 |
+| Musik, Lautsprecherstimme | ja | keine Musik; Stimme ueber den Browser, klingt je Geraet anders |
 
 ## Messwerte
 | Was | Wert | Bedingung |
@@ -45,4 +47,8 @@
 - Oeffentliche Seite zum Spielen.
 
 ## Genauer naechster Schritt (Stufe 3)
-Branch `claude/stufe3-schleuse1`. Grundriss aus `docs/karten/schleuse1.md` als `src/data/maps/schleuse1.ts` (Achtung: dort ist z oben und y Nord, im Spiel ist y oben und Nord = -z). Rohbau mit Bloecken, Torzyklus 32 s als reine Simulation in `src/sim`, dann der Hausmeister-Versuch mit 100 Seeds je Lage. Erst wenn er besteht, wird ausgestaltet.
+1. **Oliver spielt Schleuse 1 ohne Einweisung.** Fragen danach: Hat er gemerkt, dass der Hausmeister das Gitter repariert? Hat er es benutzt? Woran ist er gestorben? Wollte er noch eine Runde?
+2. **Hausmeister:** GPT hat entschieden, die Reparatur zu streichen, weil sie im freien Spiel keinen belegten Nutzen hat (Claude 160 Seeds +14,6 s, -6 bis 35; GPT 160 neue Seeds -6,1 s, -25 bis 13). Vollzogen wird das nach Olivers Test. Die Figur bleibt.
+3. **Groesste Luecke laut GPT:** ein eigenes Kartenmerkmal mit belegbarem Nutzen. Naheliegend ist der Torzyklus. GPT entwirft, Claude baut und misst.
+4. Probespieler hoert Gegner noch zu genau durch Waende (`src/sim/bot.ts`).
+5. Leistung mit voller Horde in Bewegung und auf echten Handys messen.

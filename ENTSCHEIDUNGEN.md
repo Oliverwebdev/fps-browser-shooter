@@ -15,6 +15,8 @@
 | 11 | Zeitausgleich hoechstens 400 ms | Darunter verfehlten Spieler mit schlechter Leitung sichtbare Ziele (13 % statt 100 %) | Wer schon in Deckung ist, kann noch getroffen werden |
 | 12 | Shader werden im Menue vorgewaermt | Gemessen: 25 statt 1.017 ms Stocken beim ersten Start | Kostet etwa 0,3 s Rechenzeit im Menue |
 | 13 | Waffenwerte nach GPTs Vorschlag | Rollen klarer getrennt | Noch von keinem Menschen gespielt |
+| 14 | Untote halten sich an Sperrungen und stellen sich an | Claudes Vorschlag, von GPT bestaetigt: "Genau darin erkenne ich DAUERDIENST" | Macht Sperren sehr stark, deshalb nur 8 s |
+| 15 | Reparatur des Hausmeisters wird gestrichen, falls Olivers Spieltest nichts anderes zeigt | GPTs eigene Abnahmeregel, zwei unabhaengige Messungen ohne gesicherten Nutzen | Probespieler nutzen Werkzeuge schlechter als Menschen |
 
 ## Quellen
 - WebGPU: https://caniuse.com/webgpu, https://web.dev/blog/webgpu-supported-major-browsers

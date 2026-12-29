@@ -80,7 +80,7 @@ export class Schleuse {
   private waves(out: MapEvent[]) {
     const h = this.horde; if (this.pauseT > 0) { this.pauseT -= DT; if (this.pauseT > 0) return; this.wave++; this.toSpawn = Math.min(60, Math.round(4 + this.wave * 2.2)); this.spawnT = 0.5; if (this.wave % 8) out.push({ type: 'welle', n: this.wave }); else { out.push({ type: 'welle', n: this.wave, x: 1 }); this.toSpawn -= 5; this.spawnBoss(out); } }
     if (this.toSpawn > 0) { this.spawnT -= DT; if (this.spawnT <= 0 && h.living < Math.min(24, 5 + this.wave * 1.6)) { const s = this.pickSpawn(); if (s) { const jan = this.janitorWaves && this.north && this.wave >= 3 && this.jobDone < this.wave && !this.job; const u = h.spawn(s.x, s.z, this.speed, this.runnerHp); if (jan) this.makeJanitor(u); this.toSpawn--; this.spawnT = Math.max(0.45, 2.1 - this.wave * 0.12) * this.rng.range(0.7, 1.3); } else this.spawnT = 0.3; } }
-    else if (h.living === 0) { this.pauseT = 8; if (!this.grille) this.grilleReady = false; this.blows = 0; out.push({ type: 'pause', n: this.wave }); }
+    else if (h.living === 0) { this.pauseT = 8; this.arming = 0; if (!this.grille) this.grilleReady = false; this.blows = 0; out.push({ type: 'pause', n: this.wave }); }
   }
   /** Endgueltiger Punkt samt Versatz. Abstand und Sicht werden am Ergebnis geprueft, nicht am Mittelpunkt. */
   pickSpawn() { const p = this.player, all = SPAWNS.map((s) => ({ ...s, x: s.x + this.rng.range(-0.4, 0.4), z: s.z + this.rng.range(-0.4, 0.4) })), c = all.filter((s) => { if (s.side === 'O' && !this.south) return false; const dx = p.pos.x - s.x, dz = p.pos.z - s.z, d = Math.hypot(dx, dz); if (d < 6) return false; const o = v3(s.x, 1.5, s.z), e = p.eyePos(), l = Math.hypot(e.x - o.x, e.y - o.y, e.z - o.z); return !!rayWorld(this.solids, o, v3((e.x - o.x) / l, (e.y - o.y) / l, (e.z - o.z) / l), l); }); const n = c.filter((s) => s.x > -5 && s.x < 25), q = n.length ? n : c; return q.length ? q[Math.floor(this.rng.next() * q.length)]! : null; }
@@ -101,7 +101,7 @@ export class Schleuse {
 
   // --- Der Pruefkoerper ---
   /** Auch der toedliche Treffer in den Messbalg zaehlt. */
-  private dropBadge(u: Undead, out: MapEvent[]) { const S = this.secret; if (u.weakHit && S.stamped && !S.badge && !S.carry && !S.done) { S.badge = { x: u.pos.x, z: u.pos.z }; out.push({ type: 'plakette', x: u.pos.x, z: u.pos.z }); } }
+  private dropBadge(u: Undead, out: MapEvent[]) { const S = this.secret; if (!S.stamped) u.weakHit = false; /* Treffer vor dem zweiten Stempel zaehlen nicht nach */ if (u.weakHit && S.stamped && !S.badge && !S.carry && !S.done) { S.badge = { x: u.pos.x, z: u.pos.z }; out.push({ type: 'plakette', x: u.pos.x, z: u.pos.z }); } }
   private spawnBoss(out: MapEvent[]) { const p = this.player.pos, s = this.pickSpawn() ?? SPAWNS.reduce((a, b) => (Math.hypot(a.x - p.x, a.z - p.z) > Math.hypot(b.x - p.x, b.z - p.z) ? a : b)), u = this.horde.spawn(s.x, s.z, 1.9, this.runnerHp * 8); u.role = 'pruefkoerper'; u.size = 1.7; u.lean = 0.1; this.boss = { u, s: 'folgt', t: 0, cd: 4, dx: 0, dz: 0, hit: false, max: u.hp, belly: false }; out.push({ type: 'bossDa' }); }
   private bossStep(out: MapEvent[]) {
     const b = this.boss; if (!b) return; const u = b.u, p = this.player; if (!u.alive) { this.boss = null; return; } b.t += DT; b.cd -= DT; const dx = p.pos.x - u.pos.x, dz = p.pos.z - u.pos.z, d = Math.hypot(dx, dz);
