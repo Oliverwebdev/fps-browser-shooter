@@ -5,7 +5,9 @@ import type { MapEvent } from './sim/schleuse';
 import { WEAPONS } from './data/weapons';
 import { RangeStage, SchleuseStage, type Stage } from './stages';
 import { LINES, Voice } from './audio/voice';
-import { AMBIENT } from './render/world';
+import { AMBIENT, GORE } from './render/world';
+import { gpuSurfaces } from './render/surfaces';
+import { Post } from './render/post';
 import { glowTex } from './render/textures';
 import { ViewModel } from './render/view';
 import { Fx } from './render/fx';
@@ -19,22 +21,23 @@ mark('script');
 /** #frisch: macht jeden Shader einmalig. Nur so misst man einen echten Kaltstart, denn sonst hilft der Zwischenspeicher des Grafiktreibers. */
 if (location.hash.startsWith('#frisch')) THREE.ShaderChunk.opaque_fragment += `\ngl_FragColor.r += ${(Math.random() * 1e-6).toFixed(12)};\n`;
 const set = load(), cv = document.querySelector<HTMLCanvasElement>('#c')!, small = Math.min(screen.width, screen.height) < 500;
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.autoClear = false; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.info.autoReset = false;
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: set.quality === 'low', powerPreference: 'high-performance' }); R.autoClear = false; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.info.autoReset = false;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1011); scene.fog = new THREE.FogExp2(0x1b1e1b, 0.0125); const cam = new THREE.PerspectiveCamera(60, 1, 0.05, 120);
 // Umgebungslicht fuer Metall: dunkler Raum mit Leuchtbaendern
 const envS = new THREE.Scene(); envS.add(new THREE.Mesh(new THREE.BoxGeometry(12, 5, 12), new THREE.MeshBasicMaterial({ color: 0x2b2d28, side: THREE.BackSide }))); for (const [x, z] of [[-2, -2], [2, -2], [-2, 3], [2, 3]] as const) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 3), new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 14.5, 11.5) })); m.position.set(x, 2.3, z); envS.add(m); }
 { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 3), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.95, 0.9, 0.78), side: THREE.DoubleSide })); m.position.set(0, 0.6, 5.6); envS.add(m); }
 const pm = new THREE.PMREMGenerator(R), env = pm.fromScene(envS, 0.03).texture; scene.environment = env; scene.environmentIntensity = 0.4;
 const hemi = new THREE.HemisphereLight(0xe8e2cc, 0x4a463a, 1.1); scene.add(hemi);
+const surf = gpuSurfaces(R, small ? 512 : R.capabilities.maxTextureSize >= 16384 && set.quality !== 'low' ? 2048 : 1024), post = new Post(R); mark('surfaces');
 const flash = glowTex('flash'), fx = new Fx(flash), view = new ViewModel(flash, env); scene.add(fx.group); view.preload(Object.keys(WEAPONS) as (keyof typeof WEAPONS)[]);
 const snd = new Sound(() => mark('sound')); let stage!: Stage; const stages: Partial<Record<Stage['id'], Stage>> = {};
 const ctl = new Controls(cv, set, () => stage.player.guns.length, () => (stage.player.next >= 0 ? stage.player.next : stage.player.cur)), ui = new Ui(document.querySelector('#ui')!, set, ctl), voice = new Voice(snd, (t, s) => ui.say(t, s), () => set.volume);
-function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.85; AMBIENT.value = id === 'range' ? 1 : 0.28; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
+function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, surf, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small, surf); fx.clearBlood(); fx.light2 = (x, z, y) => stage.light(x, z, y); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.42; AMBIENT.value = id === 'range' ? 1 : 0.28; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
 show(/range|horde|frisch/.test(location.hash) ? 'range' : 'schleuse'); mark('baked');
 fx.onCase = (x) => snd.play('case', { gain: 0.1, pan: clamp((x - stage.player.pos.x) * 0.3, -0.6, 0.6), wet: 0.2 });
 
 let playing = false, acc = 0, last = performance.now(), menuT = 0, ratio = 1, slow = 0, light = 1; const lat: number[] = [], frames: number[] = [], sim: number[] = [];
-function resize() { const cap = set.quality === 'low' ? 1 : set.quality === 'mid' ? 1.5 : set.quality === 'high' ? 2 : small ? 1.5 : 2; R.setPixelRatio(Math.min(devicePixelRatio, cap) * ratio); R.setSize(innerWidth, innerHeight, false); cam.aspect = view.cam.aspect = innerWidth / innerHeight; view.cam.updateProjectionMatrix(); }
+function resize() { const cap = set.quality === 'low' ? 1 : set.quality === 'mid' ? 1.5 : set.quality === 'high' ? 2 : small ? 1.5 : 2; R.setPixelRatio(Math.min(devicePixelRatio, cap) * ratio); R.setSize(innerWidth, innerHeight, false); cam.aspect = view.cam.aspect = innerWidth / innerHeight; view.cam.updateProjectionMatrix(); post.on = set.quality !== 'low'; post.useAo = !small && set.quality !== 'mid' && ratio > 0.7; if (post.on) post.size(cv.width, cv.height); GORE.value = set.gore ? 1 : 0; fx.gore = set.gore; if (!set.gore) fx.clearBlood(); }
 addEventListener('resize', resize); resize();
 ui.onChange = () => { snd.setVolume(set.volume); if (set.quality !== 'auto') ratio = 1; resize(); };
 let lockInfo = 'nicht versucht', denied = 0;
@@ -48,13 +51,15 @@ function grab() {
 }
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { denied = 0; lockInfo = 'eingefangen'; document.body.classList.remove('free'); } });
 document.addEventListener('pointerlockerror', () => { if (lockInfo === 'nicht versucht') lockInfo = 'Fehler'; });
+/** Vollbild haelt die Maus sicher im Spiel. Erst die Maus einfangen, dann Vollbild: So reicht ein Klick fuer beides. */
+let fsUntil = 0; function full() { const d = document.documentElement; if (!set.fullscreen || document.fullscreenElement || !d.requestFullscreen || !document.fullscreenEnabled) return; fsUntil = performance.now() + 1500; d.requestFullscreen({ navigationUI: 'hide' }).then(() => { setTimeout(() => { fsUntil = 0; if (playing && !tuning && !document.pointerLockElement && !ctl.touch) { denied = Math.min(denied, 1); grab(); } }, 250); }).catch((e: Error) => { fsUntil = 0; lockInfo += ' | Vollbild: ' + e.name; if (playing && !document.pointerLockElement && !ctl.free) grab(); }); }
 function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.setFree(false); document.body.classList.remove('free'); ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
-ctl.onPause = pause; ui.onPauseBtn = pause;
+ctl.onPause = () => { if (performance.now() < fsUntil && !document.hidden) return; pause(); }; ui.onPauseBtn = pause;
 ui.onPlay = (id) => {
-  if (id !== stage.id) { show(id); void warm(); } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
+  if (id !== stage.id) { show(id); void warm(); } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); fx.clearBlood(); toldOpen = 0; ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
   denied = 0; mark('play'); snd.start(); mark('audio'); last = performance.now(); snd.setVolume(set.volume); playing = true; ctl.active = true; ui.playing(true); last = performance.now(); acc = 0;
   if (ctl.touch) { void document.documentElement.requestFullscreen?.().then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}); }
-  else grab();
+  else { grab(); full(); }
 };
 cv.addEventListener('click', () => { if (playing && !ctl.touch && !document.pointerLockElement && !tuning) grab(); });
 let tuning = false; addEventListener('keydown', (e) => { if (e.code === 'F2') { e.preventDefault(); tuning = ui.toggleTune(stage.player.def, view.tune); if (tuning) { const a = ctl.onPause; ctl.onPause = () => {}; document.exitPointerLock(); setTimeout(() => { ctl.onPause = a; }, 200); } else if (playing) grab(); } });
@@ -70,7 +75,7 @@ function handle(ev: SimEvent[], stamp: number) {
     case 'tracer': if (tr++ === 0 || player.def.pellets > 1) { view.muzzleWorld(cam, tmp); fx.tracer(tmp, e.to); } break;
     case 'impact': fx.impact(e.p, e.n, e.mat); { const d = Math.hypot(e.p.x - player.pos.x, e.p.z - player.pos.z); snd.play('impact', { gain: 0.35 / (1 + d * 0.09), delay: d / 343, wet: 0.3, lp: 7000 - d * 90 }); } break;
     case 'melee': view.melee(); snd.play('swing', { gain: 0.7 }); break;
-    case 'hit': { if (stage.flesh) fx.blood(e.p, e.kill); else fx.impact(e.p, { x: 0, y: 0.2, z: 1 }, 'steel'); if (e.dmg > 0) ui.hit(e.zone, e.kill); snd.play(e.kill ? 'kill' : e.zone === 'head' ? 'head' : 'hit', { gain: e.kill ? 0.55 : 0.42 }); if (e.kill && e.zone === 'head') snd.play('head', { gain: 0.4 }); if (stage.flesh) { snd.play('flesh', { gain: 0.5 / (1 + e.dist * 0.08), wet: 0.1 }); if (e.kill) snd.play('zdie', { gain: 0.5 / (1 + e.dist * 0.1), ...where(e.p.x, e.p.z), wet: 0.35 }); } else snd.play('ping', { gain: 0.5 / (1 + e.dist * 0.05), rate: e.zone === 'head' ? 1.5 : 1, delay: e.dist / 343, wet: 0.6 }); break; }
+    case 'hit': { if (stage.flesh) { const d = dirFrom(player.aimYaw, player.aimPitch); fx.blood(e.p, e.kill, d, stage.boxes(), e.zone === 'head'); if (e.kill) { const f = rayWorld(stage.boxes(), e.p, { x: 0, y: -1, z: 0 }, 6); if (f) fx.pool(e.p.x + d.x * 0.5, e.p.z + d.z * 0.5, e.p.y - f.t, stage.boxes()); } } else fx.impact(e.p, { x: 0, y: 0.2, z: 1 }, 'steel'); if (e.dmg > 0) ui.hit(e.zone, e.kill); snd.play(e.kill ? 'kill' : e.zone === 'head' ? 'head' : 'hit', { gain: e.kill ? 0.55 : 0.42 }); if (e.kill && e.zone === 'head') snd.play('head', { gain: 0.4 }); if (stage.flesh) { snd.play('flesh', { gain: 0.5 / (1 + e.dist * 0.08), wet: 0.1 }); if (e.kill) snd.play('zdie', { gain: 0.5 / (1 + e.dist * 0.1), ...where(e.p.x, e.p.z), wet: 0.35 }); } else snd.play('ping', { gain: 0.5 / (1 + e.dist * 0.05), rate: e.zone === 'head' ? 1.5 : 1, delay: e.dist / 343, wet: 0.6 }); break; }
     case 'dry': snd.play('dry', { gain: 0.6 }); break;
     case 'magOut': snd.play('magOut', { gain: 0.5 }); break; case 'boltBack': snd.play('bolt', { gain: 0.55, wet: 0.12 }); break;
     case 'magIn': snd.play('magIn', { gain: 0.6 }); break; case 'shellIn': snd.play('shellIn', { gain: 0.55 }); break;
@@ -79,7 +84,7 @@ function handle(ev: SimEvent[], stamp: number) {
     case 'step': snd.play('step', { gain: 0.16 * (e.v ?? 0.6), wet: 0.12 }); break; case 'jump': snd.play('step', { gain: 0.14 }); break; case 'land': view.landed(e.v ?? 4); snd.play('land', { gain: 0.3, wet: 0.1 }); break;
   }
 }
-let resumable = false, pendingLat = 0, firstShown = false;
+let toldOpen = 0, resumable = false, pendingLat = 0, firstShown = false;
 /** Richtung und Entfernung eines Geraeuschs relativ zum Blick. */
 function where(x: number, z: number) { const p = stage.player.pos, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, c = Math.cos(ctl.yaw), s = Math.sin(ctl.yaw); return { pan: ((dx * c - dz * s) / d) * Math.min(0.85, d * 0.4), lp: Math.max(900, 9000 - d * 520) }; }
 const near = (x: number, z: number, g: number, k = 0.13) => { const p = stage.player.pos; return g / (1 + Math.hypot(x - p.x, z - p.z) * k); };
@@ -89,9 +94,12 @@ function mapEvents(l: MapEvent[]) {
     case 'relais': snd.play('relay', { ...w, gain: near(x, z, 0.8, 0.07), wet: 0.5 }); break;
     case 'torAuf': snd.play('lock', { ...w, gain: near(x, z, 0.9, 0.07), wet: 0.6 }); snd.play('hiss', { ...w, gain: near(x, z, 0.6), wet: 0.4, delay: 0.08 }); snd.play('grind', { ...w, gain: near(x, z, 0.7), wet: 0.4, delay: 0.1 }); break;
     case 'torZu': snd.play('grind', { ...w, gain: near(x, z, 0.7), wet: 0.4 }); snd.play('lock', { ...w, gain: near(x, z, 1, 0.07), wet: 0.6, delay: 0.95 }); break;
-    case 'hammer': snd.play('hammer', { ...w, gain: near(x, z, 0.9, 0.06), wet: 0.7 }); break;
-    case 'gitterBereit': snd.play('relay', { ...w, gain: near(x, z, 0.9, 0.05), wet: 0.5 }); snd.play('lock', { ...w, gain: near(x, z, 0.7, 0.05), wet: 0.5, delay: 0.2 }); voice.speak(LINES.bereit[L], L, false, 1); break;
-    case 'gitterZu': snd.play('lock', { ...w, gain: near(x, z, 1, 0.06), wet: 0.6 }); voice.speak(LINES.gitter[L], L, false, 2); break; case 'gitterAuf': snd.play('grind', { ...w, gain: near(x, z, 0.8), wet: 0.4 }); break;
+    case 'loch': snd.play('stamp', { ...w, gain: near(x, z, 1.1, 0.05), wet: 0.4 }); snd.play('hammer', { ...w, gain: near(x, z, 0.4, 0.06), wet: 0.5, delay: 0.02 }); break;
+    case 'klingel': for (const d of [0, 0.13, 0.26]) snd.play('ping', { ...w, gain: near(x, z, 0.8, 0.05), wet: 0.4, delay: d, rate: 1.6 }); if (e.n && toldOpen < 2 && !s.boss) { toldOpen++; voice.speak(LINES.ausgabe[L](e.n), L, false, 1); } break;
+    case 'ausgabeAuf': snd.play('grind', { ...w, gain: near(x, z, 0.9, 0.07), wet: 0.4 }); break; case 'ausgabeZu': snd.play('lock', { ...w, gain: near(x, z, 1, 0.07), wet: 0.5 }); break;
+    case 'ratsche': snd.play('relay', { ...w, gain: 0.3, wet: 0.15, rate: 1.7 }); break; case 'gegengezeichnet': snd.play('stamp', { gain: 0.9 }); snd.play('grind', { ...w, gain: 0.7, wet: 0.3, rate: 1.5 }); if (e.n) snd.play('coin', { gain: 0.5, delay: 0.12 }); break;
+    case 'ruf': snd.play('relay', { gain: 0.8, wet: 0.4 }); snd.play('stamp', { gain: 0.5, delay: 0.1 }); voice.speak(LINES.ruf[L](e.n!), L, false, 2); break; case 'gong': for (const d of [0, 0.7]) snd.play('gong', { ...w, gain: near(x, z, 0.9, 0.04), wet: 0.6, delay: d, rate: 0.75 }); break;
+    case 'landung': snd.play('land', { ...w, gain: near(x, z, 0.7), wet: 0.3 }); break;
     case 'kauf': snd.play('stamp', { gain: 0.7 }); snd.play('coin', { gain: 0.35, delay: 0.05 }); if (e.shop?.id === 'doorS' || e.shop?.id === 'doorN') { snd.play('grind', { gain: 0.7, wet: 0.4, delay: 0.1 }); snd.play('lock', { gain: 0.7, wet: 0.5, delay: 1.1 }); } break;
     case 'arm': snd.play('deny', { gain: 0.5 }); ui.say(e.shop ? (L === 'de' ? 'Nicht genügend Marken.' : 'Not enough coupons.') : L === 'de' ? 'Durchgang nicht frei.' : 'Passage not clear.', 1.4); break;
     case 'strom': snd.play('relay', { gain: 0.9, wet: 0.7 }); snd.play('lock', { gain: 0.6, wet: 0.7, delay: 0.3 }); voice.speak(LINES.strom[L], L, true, 2); break;
@@ -135,7 +143,7 @@ function frame(now: number) {
   const base = vfov(set.fov), z = p.ads * p.ads * (3 - 2 * p.ads), f = (2 * Math.atan(Math.tan((base * DEG) / 2) * (1 + (p.def.adsFov - 1) * z))) / DEG; if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
   if ((menuT * 10) % 1 < 0.2 || frames.length % 8 === 0) { light = 0.45 + stage.light(ex, ez) * 0.55; }
   if (playing) view.update(p, dt, ctl.dx, ctl.dy, light); ctl.dx = ctl.dy = 0; ctl.sync(); fx.update(dt, cam); stage.update(dt, now / 1000, a); ui.frame(p, dt, f, range?.mode ?? 'free', range?.t ?? 0, range?.kills ?? 0, stage instanceof SchleuseStage ? stage.sim : null);
-  R.info.reset(); R.clear(); R.render(scene, cam); if (playing) { R.clearDepth(); R.render(view.scene, view.cam); }
+  R.info.reset(); post.hurt = Math.max(0, 1 - player.sinceHurt * 1.6) * 0.8 + (player.hp < 35 ? 0.25 : 0); post.render(scene, cam, playing ? { scene: view.scene, cam: view.cam } : null, now / 1000, R.toneMappingExposure);
   if (firstShown) mark('firstShot');
   if (pendingLat) { lat.push(performance.now() - pendingLat); pendingLat = 0; }
   // Automatische Aufloesung: lieber etwas weicher als ruckelig
@@ -143,8 +151,9 @@ function frame(now: number) {
 }
 /** Shader aller Waffen und Effekte im Hintergrund uebersetzen und einmal klein zeichnen. Sonst stockt der erste Moment im Spiel. */
 async function warm() {
+  await stage.ready; mark('bodies');
   view.update(stage.player, 0.001, 0, 0, 1); const back = view.showAll(); fx.warm(true); stage.warm(true);
-  try { await Promise.all([R.compileAsync(scene, cam), R.compileAsync(view.scene, view.cam)]); /* Direkt auf die Leinwand, denn ein Zwischenziel braeuchte andere Shader. Der naechste Frame ueberzeichnet es sofort. */ if (location.hash !== '#frisch-ohne') { view.showAll(); fx.warm(true); stage.warm(true); R.render(scene, cam); R.render(view.scene, view.cam); } } finally { back(); fx.warm(false); stage.warm(false); mark('warm'); }
+  try { R.setRenderTarget(post.target); const c = [R.compileAsync(scene, cam), R.compileAsync(view.scene, view.cam)]; R.setRenderTarget(null); await Promise.all(c); /* Direkt auf die Leinwand, denn ein Zwischenziel braeuchte andere Shader. Der naechste Frame ueberzeichnet es sofort. */ if (location.hash !== '#frisch-ohne') { view.showAll(); fx.warm(true); stage.warm(true); post.render(scene, cam, { scene: view.scene, cam: view.cam }, 0, 1); } } finally { back(); fx.warm(false); stage.warm(false); mark('warm'); }
 }
 requestAnimationFrame((t) => { frame(t); document.querySelector('#boot')?.remove(); mark('ready'); void warm(); });
 const q = (a: number[], x: number) => { const s = [...a].sort((m, n) => m - n); return s.length ? +s[Math.min(s.length - 1, Math.floor(s.length * x))]!.toFixed(2) : 0; };
@@ -152,4 +161,4 @@ const stats = () => ({ marks, latP50: q(lat, 0.5), latP95: q(lat, 0.95), latN: l
 /** F3: Leistungsanzeige. Oeffnen setzt die Messung zurueck. */
 let perf: HTMLElement | null = null; addEventListener('keydown', (e) => { if (e.code !== 'F3') return; e.preventDefault(); if (perf) { perf.remove(); perf = null; return; } lat.length = frames.length = sim.length = 0; perf = document.createElement('pre'); perf.className = 'perf'; document.body.append(perf); });
 setInterval(() => { if (perf) { const s = stats(); perf.textContent = `Bildzeit ms   Mitte ${s.frameP50}   p99 ${s.frameP99}   n ${s.frameN}\nKlick bis Bild ms   Mitte ${s.latP50}   p95 ${s.latP95}   n ${s.latN}\n${stage instanceof SchleuseStage ? `Untote ${stage.sim.horde.living}   ` : stage instanceof RangeStage && stage.horde ? `Untote ${stage.horde.living}   ` : ''}Simulation p99 ms ${s.simP99}   Aufrufe ${s.calls}   Dreiecke ${s.tris}   Skala ${s.ratio.toFixed(2)}   ${s.px}\nStart ms ${JSON.stringify(marks)}\nMaus: ${lockInfo}   Fokus ${document.hasFocus()}\n${s.gpu}`; } }, 500);
-Object.assign(window, { __dd: { tick: (n = 1, ms = 1000 / 60) => { for (let i = 0; i < n; i++) frame(last + ms); }, get player() { return stage.player; }, get range() { return (stage as RangeStage).range; }, get sim() { return (stage as SchleuseStage).sim; }, get stage() { return stage; }, ctl, set, view, marks, stats } });
+Object.assign(window, { __dd: { hitTest: (u: { pos: { x: number; y: number; z: number }; damage(a: number, z: 'head' | 'torso'): boolean; id: number }) => { const z = u.id % 2 ? 'head' : 'torso', p = { x: u.pos.x, y: z === 'head' ? 1.6 : 1.2, z: u.pos.z }; u.damage(999, z); handle([{ type: 'hit', target: u.id, zone: z, dmg: 60, kill: true, dist: 3, p } as SimEvent], 0); }, tick: (n = 1, ms = 1000 / 60) => { for (let i = 0; i < n; i++) frame(last + ms); }, get player() { return stage.player; }, get range() { return (stage as RangeStage).range; }, get sim() { return (stage as SchleuseStage).sim; }, get stage() { return stage; }, ctl, set, view, marks, stats } });

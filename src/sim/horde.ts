@@ -27,7 +27,8 @@ export class FlowField {
 export class Undead implements Hittable {
   pos = v3(); vx = 0; vz = 0; yaw = 0; hp = 100; alive = true; phase = 0; speed = 1.5; flinch = 0; dead = 0; atk = 0; atkT = -1; kind = 0; seed = 0; lean = 0.28;
   /** Eigenes Ziel (Beruf). Wer arbeitet, greift nicht an. */
-  goal: FlowField | null = null; hold = false; role: 'laeufer' | 'hausmeister' | 'pruefkoerper' = 'laeufer'; paid = 0; size = 1; /** Pruefkoerper: Messbalg am Heck, nur waehrend der Oeffnung treffbar. */ weak = false; weakHit = false;
+  goal: FlowField | null = null; goalT = 0; hold = false; /** Von der Karte gefuehrt (Warteschlange, Sprung): kein eigenes Laufen, kein Angriff. */ led = false; role: 'laeufer' | 'hausmeister' | 'pruefkoerper' = 'laeufer'; paid = 0; size = 1; /** Pruefkoerper: Messbalg am Heck, nur waehrend der Oeffnung treffbar. */ weak = false; weakHit = false;
+  maxHp = 100; /** Abgetrennt: 1 Kopf, 2 rechter Arm, 4 linker Arm. */ gib = 0; /** Handlung an einer Sperre, 0 bis 1, sonst -1. */ act = -1;
   constructor(public id: number) {}
   /** Kopf und Rumpf folgen derselben Vorbeugung wie das Bild (render/undead.ts). */
   ray(o: V3, d: V3, maxT: number) {
@@ -37,7 +38,7 @@ export class Undead implements Hittable {
     const part = (h: number, r: number, y0: number, y1: number, zone: Zone) => { r *= this.size; const px = this.pos.x + fx * s * h, pz = this.pos.z + fz * s * h, q = rayBox(o, d, v3(px - r, this.pos.y + y0, pz - r), v3(px + r, this.pos.y + y1, pz + r), best?.t ?? maxT); if (q >= 0) best = { t: q, zone }; };
     part(0.72, 0.13, 1.42, 1.72, 'head'); part(0.32, 0.23, 0.85, 1.42, 'torso'); part(0, 0.2, 0, 0.85, 'limb'); return best;
   }
-  damage(a: number, z: Zone) { if (!this.alive) return false; if (this.role === 'pruefkoerper' && z === 'head') { this.weakHit = true; a *= 2; } this.hp -= a; this.flinch = this.role === 'pruefkoerper' ? Math.min(0.15, this.flinch + 0.05) : z === 'head' ? 1 : Math.min(1, this.flinch + 0.55); if (this.hp > 0) return false; this.alive = false; this.dead = DT; return true; }
+  damage(a: number, z: Zone) { if (!this.alive) return false; if (this.role === 'pruefkoerper' && z === 'head') { this.weakHit = true; a *= 2; } this.hp -= a; this.flinch = this.role === 'pruefkoerper' ? Math.min(0.15, this.flinch + 0.05) : z === 'head' ? 1 : Math.min(1, this.flinch + 0.55); if (this.hp > 0) return false; this.alive = false; this.dead = DT; if (this.role !== 'pruefkoerper') this.gib = z === 'head' ? 1 : this.seed < 0.3 ? 2 : this.seed > 0.72 ? 4 : 0; return true; }
 }
 export class Horde {
   /** Wegefeld ohne Tore: gilt, solange der Spieler hinter verschlossenem Stahl steht. */
@@ -46,15 +47,16 @@ export class Horde {
   blocked: (u: Undead) => boolean = () => false;
   list: Undead[] = []; private grid = new Map<number, Undead[]>(); private d = { x: 0, z: 0 }; hits = 0;
   constructor(public field: FlowField, private rng: Rng) {}
-  spawn(x: number, z: number, speed: number, hp = 100) { const u = this.list.find((q) => !q.alive && q.dead > 4) ?? (this.list.push(new Undead(1000 + this.list.length)), this.list[this.list.length - 1]!); const r = this.rng; Object.assign(u, { pos: v3(x, 0, z), vx: 0, vz: 0, goal: null, hold: false, role: 'laeufer', paid: 0, size: 1, weak: false, weakHit: false, hp, alive: true, dead: 0, flinch: 0, atkT: -1, atk: 0, speed: speed * r.range(0.85, 1.15), phase: r.next() * 6.28, seed: r.next(), kind: Math.floor(r.next() * 3), lean: r.range(0.16, 0.4) }); return u; }
+  spawn(x: number, z: number, speed: number, hp = 100) { const u = this.list.find((q) => !q.alive && q.dead > 9) ?? (this.list.push(new Undead(1000 + this.list.length)), this.list[this.list.length - 1]!); const r = this.rng; Object.assign(u, { pos: v3(x, 0, z), vx: 0, vz: 0, goal: null, goalT: 0, hold: false, led: false, maxHp: hp, gib: 0, act: -1, role: 'laeufer', paid: 0, size: 1, weak: false, weakHit: false, hp, alive: true, dead: 0, flinch: 0, atkT: -1, atk: 0, speed: speed * r.range(0.85, 1.15), phase: r.next() * 6.28, seed: r.next(), kind: Math.floor(r.next() * 3), lean: r.range(0.16, 0.4) }); return u; }
   get living() { let n = 0; for (const u of this.list) if (u.alive) n++; return n; }
   step(p: Player) {
     const f = this.field, g = this.grid; f.update(p.pos.x, p.pos.z); this.fallback?.update(p.pos.x, p.pos.z); const near = 3.4 / f.cell; g.clear();
-    for (const u of this.list) if (u.alive) { const k = Math.floor(u.pos.x) * 4096 + Math.floor(u.pos.z); const l = g.get(k); if (l) l.push(u); else g.set(k, [u]); }
+    for (const u of this.list) if (u.alive && !u.led) { const k = Math.floor(u.pos.x) * 4096 + Math.floor(u.pos.z); const l = g.get(k); if (l) l.push(u); else g.set(k, [u]); }
     for (const u of this.list) {
       if (!u.alive) { u.dead += DT; continue; }
-      if (u.role === 'pruefkoerper' && u.hold) continue; // wird von der Karte gefuehrt
+      if (u.led || (u.role === 'pruefkoerper' && u.hold)) continue; // wird von der Karte gefuehrt
       const dx = p.pos.x - u.pos.x, dz = p.pos.z - u.pos.z, dist = Math.hypot(dx, dz); u.flinch = Math.max(0, u.flinch - DT * 3.4); u.atk -= DT;
+      if (u.goal && ((u.goalT -= DT) <= 0 || dist <= 2 || u.flinch > 0.3)) u.goal = null;
       const fd = f.dist[f.idx(u.pos.x, u.pos.z)]!, close = dist < 2.2 && fd < near && !u.goal && !this.blocked(u);
       if (u.goal) u.goal.dir(u.pos.x, u.pos.z, this.d); else if (fd === 65535 && this.fallback) this.fallback.dir(u.pos.x, u.pos.z, this.d); else if (close || fd < 4) { this.d.x = dx / (dist || 1); this.d.z = dz / (dist || 1); } else f.dir(u.pos.x, u.pos.z, this.d);
       let sx = 0, sz = 0; const cx = Math.floor(u.pos.x), cz = Math.floor(u.pos.z);

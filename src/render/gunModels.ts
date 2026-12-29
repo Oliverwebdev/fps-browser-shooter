@@ -1,20 +1,30 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { WeaponId } from '../data/weapons';
+import { type S, type V, cap, net, ns, smin } from './sdf';
+/** Gebrauchsspuren im Shader: Schlieren, Kratzer, abgegriffene Stellen. Kostet keine Textur. */
+export function worn<T extends THREE.MeshStandardMaterial>(m: T, freq: number, col: number, rough: number, scratch = 0, bump = 0): T {
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOb=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOb; float gH; float oh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));} float on(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(oh(i),oh(i+vec3(1,0,0)),f.x),mix(oh(i+vec3(0,1,0)),oh(i+vec3(1,1,0)),f.x),f.y),mix(mix(oh(i+vec3(0,0,1)),oh(i+vec3(1,0,1)),f.x),mix(oh(i+vec3(0,1,1)),oh(i+vec3(1,1,1)),f.x),f.y),f.z);}')
+      .replace('#include <color_fragment>', `#include <color_fragment>\nvec3 oq=vOb*${freq.toFixed(1)}; float o1=on(oq)*.6+on(oq*2.7)*.4, o2=on(oq*9.); float os=${scratch.toFixed(2)}*smoothstep(.80,.93,on(vec3(oq.x*3.,oq.y*14.,oq.z*1.1)))*smoothstep(.45,.7,o1); gH=o2; diffuseColor.rgb*=mix(1.-${col.toFixed(2)},1.+${col.toFixed(2)},o1*.7+o2*.3); diffuseColor.rgb+=os*.16;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(o1-.5)*${rough.toFixed(2)}-os*.15,.08,1.);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition); float hx=dFdx(gH),hy=dFdy(gH); vec3 r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1); normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*${bump.toFixed(5)}); }`); };
+  m.customProgramCacheKey = () => `worn${freq}/${col}/${rough}/${scratch}/${bump}`; return m;
+}
 
 type M = 'steel' | 'dark' | 'grip' | 'wood' | 'brass' | 'glow' | 'glass' | 'red';
 const mats: Record<M, THREE.Material> = {
-  steel: new THREE.MeshStandardMaterial({ color: 0x5b605c, roughness: 0.36, metalness: 0.9 }),
-  dark: new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.46, metalness: 0.75 }),
-  grip: new THREE.MeshStandardMaterial({ color: 0x1c1d1b, roughness: 0.82, metalness: 0.05 }),
-  wood: new THREE.MeshStandardMaterial({ color: 0x3f2210, roughness: 0.42, metalness: 0.02 }),
-  brass: new THREE.MeshStandardMaterial({ color: 0xc08a35, roughness: 0.3, metalness: 0.95 }),
+  steel: worn(new THREE.MeshStandardMaterial({ color: 0x5b605c, roughness: 0.36, metalness: 0.9 }), 60, 0.22, 0.4, 1),
+  dark: worn(new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.46, metalness: 0.75 }), 55, 0.35, 0.45, 0.7),
+  grip: worn(new THREE.MeshStandardMaterial({ color: 0x1c1d1b, roughness: 0.82, metalness: 0.05 }), 160, 0.25, 0.2, 0, 0.0004),
+  wood: worn(new THREE.MeshStandardMaterial({ color: 0x5a3016, roughness: 0.4, metalness: 0.02 }), 48, 0.5, 0.3, 0.4, 0.0002),
+  brass: worn(new THREE.MeshStandardMaterial({ color: 0xc08a35, roughness: 0.3, metalness: 0.95 }), 70, 0.2, 0.3, 0.6),
   glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 1.7, 0.7) }),
   glass: new THREE.MeshStandardMaterial({ color: 0x16302f, roughness: 0.08, metalness: 0.9 }),
-  red: new THREE.MeshStandardMaterial({ color: 0x8c2f22, roughness: 0.6, metalness: 0.2 }),
+  red: worn(new THREE.MeshStandardMaterial({ color: 0x8c2f22, roughness: 0.6, metalness: 0.2 }), 80, 0.2, 0.3, 0.5),
 };
-export const gloveMat = new THREE.MeshStandardMaterial({ color: 0x4a4334, roughness: 0.92 });
-export const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x3d4a45, roughness: 0.97 });
+export const gloveMat = worn(new THREE.MeshStandardMaterial({ color: 0x2a2119, roughness: 0.58 }), 70, 0.4, 0.35, 0, 0.0003);
+export const sleeveMat = worn(new THREE.MeshStandardMaterial({ color: 0x33403b, roughness: 0.96 }), 110, 0.3, 0.05, 0, 0.0009);
 
 class Part {
   private g = new Map<M, THREE.BufferGeometry[]>();
@@ -85,19 +95,21 @@ export function buildGun(id: WeaponId): GunModel {
 }
 /** Behandschuhte Hand: Handruecken, je zwei Fingerglieder mit Knoechel, Daumen, Stulpe. Aermel zeigt zum Koerper. */
 export function buildHand(left: boolean, vertical: boolean): THREE.Group {
-  const g = new THREE.Group(), s = left ? -1 : 1, P: THREE.BufferGeometry[] = [], v = (x: number, y: number, z: number) => new THREE.Vector3(s * x, y, z);
-  const link = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) => { const l = a.distanceTo(b), c = new THREE.CylinderGeometry(r1, r0, l, 9, 1), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); c.applyQuaternion(q); const m = a.clone().add(b).multiplyScalar(0.5); c.translate(m.x, m.y, m.z); P.push(c); for (const [p, r] of [[a, r0], [b, r1]] as const) { const k = new THREE.SphereGeometry(r * 1.04, 9, 6); k.translate(p.x, p.y, p.z); P.push(k); } };
-  const palm = (pts: [number, number][], w: number, m: THREE.Matrix4) => { const q = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a * s, b))), { depth: w - 0.026, bevelEnabled: true, bevelSize: 0.004, bevelOffset: -0.004, bevelThickness: 0.013, bevelSegments: 5 }); q.translate(0, 0, -(w - 0.026) / 2); q.applyMatrix4(m); P.push(q); };
+  const g = new THREE.Group(), s = left ? -1 : 1, L: [V, V, number, number, number][] = [], link = (a: V, b: V, r0: number, r1: number, k = 0.005) => { L.push([a, b, r0, r1, k]); };
   if (vertical) { // Pistolengriff: Ballen hinten am Griff, Finger laufen vorn herum
-    palm([[-0.014, -0.004], [-0.004, 0.006], [0.014, 0.006], [0.024, -0.006], [0.026, -0.05], [0.016, -0.074], [0.004, -0.08], [-0.01, -0.076]], 0.044, new THREE.Matrix4().makeRotationX(0.22).setPosition(0.004, 0.002, 0.03));
-    for (let i = 0; i < 3; i++) { const y = -0.026 - i * 0.0195, z = 0.004 + i * 0.006; link(v(0.026, y, z + 0.012), v(0.024, y, z - 0.026), 0.0098, 0.0092); link(v(0.024, y, z - 0.026), v(-0.012, y - 0.001, z - 0.032), 0.0092, 0.0084); link(v(-0.012, y - 0.001, z - 0.032), v(-0.021, y, z - 0.012), 0.0084, 0.0074); }
-    link(v(0.024, -0.004, 0.012), v(0.023, -0.003, -0.026), 0.0094, 0.0086); link(v(0.023, -0.003, -0.026), v(0.008, -0.006, -0.043), 0.0086, 0.0074); link(v(-0.012, -0.004, 0.03), v(-0.024, 0.001, 0.008), 0.0112, 0.0098); link(v(-0.024, 0.001, 0.008), v(-0.024, 0.002, -0.02), 0.0098, 0.0082);
+    link([0.004, -0.008, 0.03], [0.006, -0.062, 0.048], 0.0215, 0.019, 0.014); link([0.02, -0.012, 0.014], [0.021, -0.062, 0.03], 0.0125, 0.012, 0.014); link([-0.008, -0.014, 0.03], [-0.006, -0.05, 0.044], 0.0145, 0.014, 0.012);
+    for (let i = 0; i < 3; i++) { const y = -0.026 - i * 0.0195, z = 0.004 + i * 0.006; link([0.026, y, z + 0.014], [0.0245, y, z - 0.026], 0.0098, 0.0092, 0.003); link([0.0245, y, z - 0.026], [-0.012, y - 0.001, z - 0.032], 0.0092, 0.0085, 0.0012); link([-0.012, y - 0.001, z - 0.032], [-0.021, y, z - 0.012], 0.0085, 0.0072, 0.0012); }
+    link([0.024, -0.004, 0.012], [0.023, -0.003, -0.026], 0.0098, 0.0088, 0.006); link([0.023, -0.003, -0.026], [0.008, -0.006, -0.043], 0.0088, 0.0076, 0.002); link([-0.012, -0.004, 0.03], [-0.024, 0.001, 0.008], 0.0122, 0.0104, 0.009); link([-0.024, 0.001, 0.008], [-0.024, 0.002, -0.02], 0.0104, 0.0084, 0.002);
   } else { // Vorderschaft von unten umgriffen
-    palm([[-0.03, -0.03], [0.026, -0.03], [0.034, -0.012], [0.026, -0.008], [-0.028, -0.012]], 0.078, new THREE.Matrix4().setPosition(0, 0, -0.002));
-    for (let i = 0; i < 4; i++) { const z = -0.031 + i * 0.0192, h = i === 3 ? 0.88 : 1; link(v(-0.02, -0.022, z), v(-0.036, -0.004, z - 0.003), 0.0096, 0.009); link(v(-0.036, -0.004, z - 0.003), v(-0.034, 0.017 * h, z - 0.005), 0.009, 0.0082); link(v(-0.034, 0.017 * h, z - 0.005), v(-0.027, 0.029 * h, z - 0.006), 0.0082, 0.0072); }
-    link(v(0.026, -0.018, 0.022), v(0.036, 0.004, 0.0), 0.0114, 0.0098); link(v(0.036, 0.004, 0.0), v(0.031, 0.022, -0.022), 0.0098, 0.0082);
+    link([-0.016, -0.022, -0.026], [-0.016, -0.022, 0.026], 0.0135, 0.0145, 0.012); link([0.012, -0.022, -0.02], [0.014, -0.022, 0.028], 0.0135, 0.0155, 0.014);
+    for (let i = 0; i < 4; i++) { const z = -0.031 + i * 0.0192, h = i === 3 ? 0.88 : 1; link([-0.02, -0.022, z], [-0.036, -0.004, z - 0.003], 0.0095, 0.009, 0.003); link([-0.036, -0.004, z - 0.003], [-0.034, 0.017 * h, z - 0.005], 0.009, 0.0083, 0.0012); link([-0.034, 0.017 * h, z - 0.005], [-0.027, 0.029 * h, z - 0.006], 0.0083, 0.0072, 0.0012); }
+    link([0.026, -0.018, 0.022], [0.036, 0.004, 0.0], 0.0122, 0.0104, 0.009); link([0.036, 0.004, 0.0], [0.031, 0.022, -0.022], 0.0104, 0.0084, 0.002);
   }
-  const glove = new THREE.Mesh(mergeGeometries(P.map((q) => { const n = q.index ? q.toNonIndexed() : q; n.deleteAttribute('uv'); return n; })), gloveMat); g.add(glove);
+  link(vertical ? [0.008, -0.045, 0.045] : [0.004, -0.024, 0.026], vertical ? [0.013, -0.056, 0.062] : [0.013, -0.034, 0.05], 0.02, 0.024, 0.016);
+  const f = (p: V): S => { let d = 1; for (const [a, b, r0, r1, k] of L) d = smin(d, cap(p, a, b, r0, r1), k); /* Falten im Leder */ d += Math.sin((p[1] + p[2] * 0.6 + p[0] * 0.3) * 620 + ns(p[0] * 90, p[1] * 90, p[2] * 90) * 7) * 0.00018; return { d, m: 0 }; };
+  const c = 0.0017, { P, I } = net(f, [-0.056, -0.092, -0.066], [0.058, 0.05, 0.09], c), N: number[] = [], e = c * 0.7; for (let i = 0; i < P.length; i += 3) { const x = P[i]!, y = P[i + 1]!, z = P[i + 2]!, nx = f([x + e, y, z]).d - f([x - e, y, z]).d, ny = f([x, y + e, z]).d - f([x, y - e, z]).d, nz = f([x, y, z + e]).d - f([x, y, z - e]).d, l = Math.hypot(nx, ny, nz) || 1; N.push((s * nx) / l, ny / l, nz / l); P[i] = s * x; }
+  if (left) for (let i = 0; i < I.length; i += 3) { const q = I[i]!; I[i] = I[i + 1]!; I[i + 1] = q; }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); hg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); hg.setIndex(I); g.add(new THREE.Mesh(hg, gloveMat));
   const A = new THREE.Group(), m = (r0: number, r1: number, h: number, y: number, mt: THREE.Material) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 18), mt); o.position.y = y; o.scale.z = 0.86; A.add(o); };
   m(0.028, 0.032, 0.05, -0.02, gloveMat); m(0.037, 0.0385, 0.012, -0.046, gloveMat); m(0.0385, 0.041, 0.034, -0.068, sleeveMat); m(0.0365, 0.056, 0.4, -0.27, sleeveMat); const btn = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), mats.brass); btn.position.set(-s * 0.038, -0.068, 0); A.add(btn);
   A.position.set(s * 0.014, vertical ? -0.05 : -0.022, vertical ? 0.036 : 0.034); A.rotation.set(vertical ? -1.0 : -0.95, 0, left ? -0.62 : 0.3); g.add(A); return g;

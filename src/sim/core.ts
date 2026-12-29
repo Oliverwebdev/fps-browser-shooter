@@ -20,7 +20,7 @@ export class Rng {
   range(a: number, b: number) { return a + (b - a) * this.next(); }
 }
 
-export type Mat = 'concrete' | 'floor' | 'metal' | 'wood' | 'tile' | 'paint';
+export type Mat = 'glass' | 'concrete' | 'floor' | 'metal' | 'wood' | 'tile' | 'paint';
 export interface Box { min: V3; max: V3; mat: Mat; tint?: number; noCollide?: boolean }
 export const box = (cx: number, y0: number, cz: number, sx: number, sy: number, sz: number, mat: Mat = 'concrete', tint?: number): Box =>
   ({ min: v3(cx - sx / 2, y0, cz - sz / 2), max: v3(cx + sx / 2, y0 + sy, cz + sz / 2), mat, tint });
