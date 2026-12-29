@@ -11,6 +11,9 @@
 
 - **Stufe 3, zweite Fassung (Branch `claude/stufe3-optik`):** Karte v2 "Die Stechuhr" nach GPTs Entwurf, neue Optik, Blut (abschaltbar), sichtbare Wandwaffen, Vollbild. Von GPT durch Ausfuehren geprueft (`gpt/pruefung-stufe3`, df71e02), Befunde behoben. **Nicht abgenommen:** Der Sammelaufruf verfehlt sein Ziel (siehe unten).
 
+- **Stufe 3, Leben und Licht (Branch `claude/stufe3-leben`), 29.12.2026:** Olivers dritte Rueckmeldung. Neues Skelett mit aufgesetzten Fuessen (`skeleton.ts`), Fallphysik, Zerfliessen zu Blutsuppe, bleibendes Blut mit Sohlenabdruecken (`bloodmap.ts`), jeder Untote ein eigener Mensch passend zur Ausgabe (`people.ts`), echte Lichtausbreitung als Lichtbild (`lightmap.ts`), Waffe mit Koerpergewicht, Munition am Waffenplatz zum halben Preis. **Von GPT noch nicht geprueft** (Kontingent erschoepft). Lichtberechnung und Bildzeit auf echter Grafikkarte noch **nicht** gemessen.
+- **Abweichungen von GPTs Entwurf, zur Entscheidung vorlegen:** Sprung dauert 0,85 statt 0,7 s (freier Fall aus 1,8 m), danach 0,55 s verlangsamt. Munition am Waffenplatz: halber Waffenpreis, nachgeruestet 900.
+
 ## Umfang der Version 1.0: was davon existiert
 | Bereich | Soll | Ist |
 |---|---|---|
@@ -57,7 +60,7 @@
 - Noch als Browsertest offen: verweigertes Vollbild, blockierter Speicher, Geraete mit Touchscreen und Maus.
 
 ## Genauer naechster Schritt (Stufe 3)
-1. **Oliver spielt die Einzeldatei.** Fragen: Bleibt die Maus im Spiel? Hat er das Gegenzeichnen verstanden und benutzt? Und den Sammelaufruf im Druckraum?
-2. **Sammelaufruf:** GPT ueberarbeitet Regel oder Versuch, bis die Richtung eine echte Entscheidung ist. Sonst streichen.
-3. Umfallen der Untoten mit Schwung statt steif, Haende feiner.
-4. Leistung mit voller Horde (24) und auf echten Handys messen.
+1. **GPT:** Entwurf `docs/karten/bunkerstadt.md` (eine grosse Karte mit Schleuse 1 als Anfang, Story, Geheimnisse, acht Perks, zehn Waffen, Regel fuer bleibendes Blut). Auftrag ist im Gespraech, die Antwort brach wegen des Kontingents ab. GPT hat den Sammelaufruf dort gestrichen und durch den Torzyklus am Bahnhof ersetzt.
+2. **Messen:** Licht und Bildzeit auf Olivers RX 5700 XT (F3, Wert `licht`), Horde 24 mit 34 Leichen.
+3. GPT prueft `claude/stufe3-leben` durch Ausfuehren.
+4. Etappe 1 der grossen Karte bauen (hoechstens drei Bereiche), dann Perks und Waffen.
