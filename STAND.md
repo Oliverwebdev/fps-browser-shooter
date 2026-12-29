@@ -46,6 +46,10 @@
 - Spielserver und Domain (laufende Kosten) vor Stufe 5.
 - Oeffentliche Seite zum Spielen.
 
+## Rueckmeldungen aus Olivers Spieltest
+- 29.12.2026: Umsehen mit der Maus ging nicht, wenn der Browser das Einfangen der Maus verweigert. Behoben (freie Maus, Werte von GPT). Merksatz: Tests waren gruen, weil die Testumgebung freundlicher war als ein echter Browser.
+- Noch als Browsertest offen: verweigertes Vollbild, blockierter Speicher, Geraete mit Touchscreen und Maus.
+
 ## Genauer naechster Schritt (Stufe 3)
 1. **Oliver spielt Schleuse 1 ohne Einweisung.** Fragen danach: Hat er gemerkt, dass der Hausmeister das Gitter repariert? Hat er es benutzt? Woran ist er gestorben? Wollte er noch eine Runde?
 2. **Hausmeister:** GPT hat entschieden, die Reparatur zu streichen, weil sie im freien Spiel keinen belegten Nutzen hat (Claude 160 Seeds +14,6 s, -6 bis 35; GPT 160 neue Seeds -6,1 s, -25 bis 13). Vollzogen wird das nach Olivers Test. Die Figur bleibt.

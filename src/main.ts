@@ -40,15 +40,15 @@ ui.onChange = () => { snd.setVolume(set.volume); if (set.quality !== 'auto') rat
 let lockInfo = 'nicht versucht', denied = 0;
 /** Maus einfangen: erst ohne Mausbeschleunigung, dann normal, sonst mit freier Maus weiterspielen. */
 function grab() {
-  if (denied >= 2) { ctl.free = true; document.body.classList.add('free'); return; }
-  const free = (why: string) => { if (document.pointerLockElement) return; denied++; lockInfo = 'verweigert: ' + why; ctl.free = true; document.body.classList.add('free'); if (denied === 1) ui.say(set.lang === 'de' ? 'Maus an den Bildrand bewegen, um weiterzudrehen. Esc: Pause.' : 'Move the mouse to the edge to keep turning. Esc: pause.', 6); };
+  if (denied >= 2) { ctl.setFree(true); document.body.classList.add('free'); return; }
+  const free = (why: string) => { if (document.pointerLockElement) return; denied++; lockInfo = 'verweigert: ' + why; ctl.setFree(true); document.body.classList.add('free'); if (denied === 1) ui.say(set.lang === 'de' ? 'Maus an den Bildrand bewegen, um weiterzudrehen. Esc: Pause.' : 'Move the mouse to the edge to keep turning. Esc: pause.', 6); };
   const C = cv as unknown as { requestPointerLock?(o?: object): Promise<void> | undefined }; const again = () => { try { const r = C.requestPointerLock!(); r?.catch?.((e: Error) => free(e.name + ' ' + e.message)); } catch (e) { free(String(e)); } };
   try { if (!C.requestPointerLock) return free('fehlt'); const q = C.requestPointerLock({ unadjustedMovement: true }); q?.catch?.((e: Error) => { if (e.name === 'NotSupportedError') again(); else free(e.name + ' ' + e.message); }); } catch (e) { free(String(e)); }
   setTimeout(() => { if (playing && !tuning && !document.pointerLockElement && !ctl.free) free('keine Antwort'); }, 700);
 }
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { denied = 0; lockInfo = 'eingefangen'; document.body.classList.remove('free'); } });
 document.addEventListener('pointerlockerror', () => { if (lockInfo === 'nicht versucht') lockInfo = 'Fehler'; });
-function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.free = false; document.body.classList.remove('free'); ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
+function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.setFree(false); document.body.classList.remove('free'); ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
 ctl.onPause = pause; ui.onPauseBtn = pause;
 ui.onPlay = (id) => {
   if (id !== stage.id) { show(id); void warm(); } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
@@ -123,7 +123,7 @@ function frame(now: number) {
   if (!manual) requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = clamp(raw, 0, 0.1);
   const player = stage.player, range = stage instanceof RangeStage ? stage.range : null;
   if (playing) {
-    if (raw > 0) frames.push(raw * 1000); if (frames.length > 7200) frames.shift(); ctl.edge(dt); assist(dt); acc += dt; const t0 = performance.now(); let n = 0;
+    if (raw > 0) frames.push(raw * 1000); if (frames.length > 7200) frames.shift(); ctl.ads = player.ads; ctl.edge(dt); assist(dt); acc += dt; const t0 = performance.now(); let n = 0;
     while (acc >= DT) { acc -= DT; const ev: SimEvent[] = [], inp = ctl.read(); const s = stage.step(inp, ev); if (Array.isArray(s)) mapEvents(s); const pr = player.takePermanent(); ctl.yaw += pr.yaw; ctl.pitch = clamp(ctl.pitch + pr.pitch, -1.5, 1.5); handle(ev, now); n++;
       if (s === 'start') { snd.play('gong', { gain: 0.5, wet: 0.5 }); } if (s === 'go') snd.play('beep', { gain: 0.7, wet: 0.3, rate: 1.5 });
       if (s === 'done') { const r = range!.result!, b = r.score > set.best; if (b) { set.best = r.score; save(set); } ui.certificate(r, b); snd.play('stamp', { gain: 0.8, delay: 0.62 }); } }
