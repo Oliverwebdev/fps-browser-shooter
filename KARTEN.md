@@ -2,8 +2,8 @@
 
 | Karte | Art | Gefuehl | Was man beherrschen lernt | Status |
 |---|---|---|---|---|
-| Schiessstand B | Uebung | Konzentration | Waffen | im Bau (Stufe 2) |
-| Schleuse 1 | Zombies | Platzangst | Sekunden und Entfernungen | Steckbrief offen (GPT) |
+| Schiessstand B | Uebung | Konzentration | Waffen | fertig, Pruefungsbuero mit Stempeluhr als Merkmal |
+| Schleuse 1 | Zombies | Platzangst | Sekunden und Entfernungen | entworfen, [Steckbrief](docs/karten/schleuse1.md) |
 | Volksbad | Zombies | Verlorene Geborgenheit | Bewegung und Raum | Idee |
 | Linie 0 | Zombies | Aufbruch, Unsicherheit | Versorgung und Entscheidungen | Idee |
 | Die Verwaltung | Zombies | Kontrollverlust | Regelverstaendnis | Idee |

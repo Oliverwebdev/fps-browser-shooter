@@ -11,6 +11,10 @@
 | 7 | Alles prozedural: Modelle, Texturen, Klaenge | Saubere Rechtekette, winziger Download, "sofort drin" | Figuren und Waffen erreichen so schwer Studioqualitaet. Groesste sichtbare Luecke |
 | 8 | Zielwerte: erster Schuss kalt unter 5 s (Ziel 3 s), 60 fps Handy, 120 fps Computer, Horde 200 | GPTs 5 s als harte Grenze, Claudes 3 s als Ziel | Ohne echte Geraete noch nicht belegbar |
 | 9 | Kleiner Netzversuch vor der ersten fertigen Karte | GPTs Forderung, Claude stimmt zu | Verzoegert die erste Karte |
+| 10 | Einzelschuss kehrt samt Kamera auf 0,1 Grad zurueck, bleibender Anstieg nur im Dauerfeuer | GPTs Grenzwert, Praezision soll belohnt werden | Weniger Eigenleben beim Einzelfeuer |
+| 11 | Zeitausgleich hoechstens 400 ms | Darunter verfehlten Spieler mit schlechter Leitung sichtbare Ziele (13 % statt 100 %) | Wer schon in Deckung ist, kann noch getroffen werden |
+| 12 | Shader werden im Menue vorgewaermt | Gemessen: 25 statt 1.017 ms Stocken beim ersten Start | Kostet etwa 0,3 s Rechenzeit im Menue |
+| 13 | Waffenwerte nach GPTs Vorschlag | Rollen klarer getrennt | Noch von keinem Menschen gespielt |
 
 ## Quellen
 - WebGPU: https://caniuse.com/webgpu, https://web.dev/blog/webgpu-supported-major-browsers
