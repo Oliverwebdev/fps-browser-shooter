@@ -16,7 +16,7 @@ export class Lane {
 }
 export type MapEvent = { type: 'relais' | 'torAuf' | 'torZu' | 'kauf' | 'arm' | 'strom' | 'welle' | 'pause' | 'bossDa' | 'bossSirene' | 'bossAufprall' | 'plakette' | 'geheim' | 'karte' | 'stempel' | 'ende' | 'loch' | 'klingel' | 'ausgabeAuf' | 'ausgabeZu' | 'ratsche' | 'gegengezeichnet' | 'ruf' | 'gong' | 'landung'; x?: number; z?: number; n?: number; shop?: Shop };
 export interface Prompt { key: string; de: string; en: string; price?: number; progress?: number }
-const SLOT = [1.0, 2.4, 3.8], D0 = 6.2, T0 = 4.5;
+/** Dauer von der Kante bis zum Boden: 0,24 s Schritt, 0,61 s Fall aus 1,8 m. */ const JUMP = 0.85, SLOT = [1.0, 2.4, 3.8], D0 = 6.2, T0 = 4.5;
 
 export class Schleuse {
   marks = 500; wave = 0; toSpawn = 0; spawnT = 0; pauseT = 4; time = 0; kills = 0; heads = 0; over = false; signed = 0;
@@ -68,7 +68,11 @@ export class Schleuse {
   }
 
   // --- Benutzen: Gegenzeichnen, Aufruf, Kaufen ---
-  available(s: Shop): boolean { const S = this.secret; switch (s.id) { case 'doorS': return !this.south; case 'doorN': return this.power && !this.north; case 'power': return this.south && !this.power; case 'permit': return !this.player.runReload; case 'upgrade': return !this.player.gun.up; case 'ammo': return this.player.gun.reserve < this.player.def.reserve; case 'mp': return !this.has('kurz9'); case 'shotgun': return !this.has('kahl12'); case 'card': return !S.card; case 'desk': return S.stamped && S.carry && !S.done; } }
+  available(s: Shop): boolean { const S = this.secret; switch (s.id) { case 'doorS': return !this.south; case 'doorN': return this.power && !this.north; case 'power': return this.south && !this.power; case 'permit': return !this.player.runReload; case 'upgrade': return !this.player.gun.up; case 'ammo': return this.player.gun.reserve < this.player.def.reserve; case 'mp': return this.refill('kurz9'); case 'shotgun': return this.refill('kahl12'); case 'card': return !S.card; case 'desk': return S.stamped && S.carry && !S.done; } }
+  /** Waffenplatz: verkauft die Waffe, danach Munition fuer genau diese Waffe. Volle Taschen bekommen nichts. */
+  private refill(id: WeaponId) { const g = this.player.guns.find((q) => q.id === id); return !g || g.reserve < WEAPONS[id].reserve; }
+  price(s: Shop) { const id = s.id === 'mp' ? 'kurz9' : s.id === 'shotgun' ? 'kahl12' : null, g = id && this.player.guns.find((q) => q.id === id); return g ? (g.up ? 900 : Math.round(s.price / 2 / 50) * 50) : s.price; }
+  owns(s: Shop) { return s.id === 'mp' ? this.has('kurz9') : s.id === 'shotgun' ? this.has('kahl12') : false; }
   private has(id: WeaponId) { return this.player.guns.some((g) => g.id === id); }
   canSign(l: Lane) { return l.state === 'offen' && l.landedOpen > 0 && l.landedWave > 0 && !l.closedWave && !l.boss && l.lockT <= 0 && this.pauseT <= 0; }
   private interact(inp: Input, shot: boolean, out: MapEvent[]) {
@@ -78,7 +82,7 @@ export class Schleuse {
     if (l) { if (press && !this.sign) this.sign = { l, t: 0 }; if (this.sign) { const k = Math.floor(this.sign.t / 0.15); this.sign.t += DT; if (Math.floor(this.sign.t / 0.15) > k) out.push(this.at('ratsche', l.lever)); if (this.sign.t >= SIGN_TIME) { this.sign = null; l.state = 'schliesst'; l.t = 0; l.closedWave = true; l.slow = true; if (!l.forced) { this.marks += SIGN_PAY; this.signed++; } out.push(this.at('gegengezeichnet', l.lever, l.forced ? 0 : SIGN_PAY)); return; } } this.prompt = { key: 'sign' + l.def.nr, de: 'Gegenzeichnen (halten)', en: 'Countersign (hold)', progress: this.sign ? this.sign.t / SIGN_TIME : 0 }; return; }
     const lv = this.level; if (lv && !this.call) { const a = D(CALL.nord), b = D(CALL.sued); if (Math.min(a, b) < 1.2) { let dir: 'nord' | 'sued' = a < b ? 'nord' : 'sued'; if (Math.abs(a - b) < 0.05) dir = Math.cos(p.yaw) > 0 ? 'nord' : 'sued'; const nr = (lv.side === 'W' ? 1 : 3) + (dir === 'nord' ? 1 : 0); this.prompt = { key: 'call' + nr, de: `Schicht zu Uhr 0${nr} rufen`, en: `Call the shift to clock 0${nr}` }; if (press) { this.call = { dir, side: lv.side }; out.push({ type: 'ruf', x: CALL[dir].x, z: CALL[dir].z, n: nr }); } return; } }
     let best = 1.5; for (const s of SHOPS) { const d = D(s); if (d >= best || !this.available(s)) continue; if (s.face !== undefined && Math.cos(p.yaw - s.face) < 0.906) continue; /* nichts anbieten, was hinter einem liegt */ if (d > 0.5 && (-Math.sin(p.yaw) * (s.x - p.pos.x) - Math.cos(p.yaw) * (s.z - p.pos.z)) / d < 0.2) continue; best = d; this.near = s; }
-    const s = this.near as Shop | null; if (!s) return; this.prompt = { key: s.id, ...s.label, price: s.price }; if (!press) return; if (this.marks < s.price) { out.push({ type: 'arm', shop: s }); return; } this.marks -= s.price;
+    const s = this.near as Shop | null; if (!s) return; const cost = this.price(s), own = this.owns(s); this.prompt = own ? { key: s.id + 'm', de: `Munition ${s.label.de}`, en: `${s.label.en} ammo`, price: cost } : { key: s.id, ...s.label, price: cost }; if (!press) return; if (this.marks < cost) { out.push({ type: 'arm', shop: s }); return; } this.marks -= cost; if (own) { const id: WeaponId = s.id === 'mp' ? 'kurz9' : 'kahl12', g = p.guns.find((q) => q.id === id)!; g.reserve = g.id === p.gun.id ? p.def.reserve : WEAPONS[id].reserve; out.push({ type: 'kauf', shop: s }); return; }
     const give = (id: WeaponId) => { const g = { id, mag: WEAPONS[id].mag, reserve: WEAPONS[id].reserve }; if (p.guns.length < 2) { p.guns.push(g); p.next = -1; this.forceSwap = p.guns.length - 1; } else { p.guns[p.cur] = g; p.state = 'raise'; p.stateT = 0; p.stateLen = WEAPONS[id].raise; } };
     switch (s.id) { case 'doorS': this.south = this.dirty = true; break; case 'doorN': this.north = this.dirty = true; break; case 'power': this.power = true; this.clock = 0; out.push({ type: 'strom' }); break; case 'permit': p.runReload = true; this.permits++; break; case 'upgrade': p.gun.up = true; p.gun.mag = p.def.mag; p.gun.reserve = p.def.reserve; break; case 'ammo': p.gun.reserve = p.def.reserve; break; case 'mp': give('kurz9'); break; case 'shotgun': give('kahl12'); break; case 'card': this.secret.card = true; out.push({ type: 'karte' }); break; case 'desk': this.secret.done = this.time; out.push({ type: 'geheim' }); break; }
     out.push({ type: 'kauf', shop: s });
@@ -92,7 +96,7 @@ export class Schleuse {
   }
   pickLane(): Lane | null { const c = this.lanes.filter((l) => (l.def.side === 'W' || this.south) && !l.boss && l.queue.length < 3); if (!c.length) return null; if (this.wave === 1 && this.toSpawn === Math.round(6.2)) return this.lanes[0]!; const m = Math.min(...c.map((l) => l.queue.length)), b = c.filter((l) => l.queue.length === m); return b[Math.floor(this.rng.next() * b.length)]!; }
   /** Neuer Untoter hinter dem Knick, auf Hoehe der Ausgabe. */
-  enter(l: Lane, speed: number, hp: number) { const s = lane(l.def, D0, T0), u = this.horde.spawn(s.x, s.z, speed, hp); u.pos.y = LEDGE; u.led = true; l.queue.push(u); l.way.set(u, 0); return u; }
+  enter(l: Lane, speed: number, hp: number) { const s = lane(l.def, D0, T0), u = this.horde.spawn(s.x, s.z, speed, hp); u.pos.y = LEDGE; u.led = true; u.origin = l.def.nr; l.queue.push(u); l.way.set(u, 0); return u; }
 
   // --- Personalausgaben ---
   private laneStep(out: MapEvent[]) {
@@ -108,8 +112,8 @@ export class Schleuse {
         case 'schliesst': l.open = Math.max(0, 1 - l.t / 0.5); if (l.t >= 0.5) { l.state = 'zu'; l.holes = 0; l.open = 0; out.push(this.at('ausgabeZu', l.lever)); } if (l.t <= DT * 1.5) this.dirty = true; break;
       }
     }
-    for (const j of this.jumps) { const u = j.u; j.t += DT; const f = Math.min(1, j.t / 0.7); if (u.alive || f < 1) { u.pos.x = j.ax + (j.bx - j.ax) * f; u.pos.z = j.az + (j.bz - j.az) * f; u.pos.y = Math.max(0, LEDGE * (1 - f) + 1.5 * f * (1 - f)); } if (f >= 1) { u.pos.y = 0; u.led = false; u.atk = 0.45; u.vx = (j.bx - j.ax) * 0.4; u.vz = 0; if (!u.alive) continue; /* Wer im Sprung stirbt, ist nicht angekommen */ j.l.landedOpen++; j.l.landedWave++; out.push(this.at('landung', { x: j.bx, z: j.bz })); if (this.boss?.u === u) { this.boss.s = 'folgt'; this.boss.cd = 4; j.l.boss = false; } const p = this.player.pos, dx = p.x - u.pos.x, dz = p.z - u.pos.z, d = Math.hypot(dx, dz); if (d < 0.8) { const s = -j.l.def.dir; if (!this.field.solid[this.field.idx(p.x + s * 0.5, p.z)]) this.player.vel.x += s * 3; } } }
-    this.jumps = this.jumps.filter((j) => j.t < 0.7);
+    for (const j of this.jumps) { const u = j.u; j.t += DT; /* Erst ein Schritt ueber die Kante, dann freier Fall */ const f = Math.min(1, j.t / JUMP), g = f * f * (3 - 2 * f) * 0.55 + f * 0.45, fall = Math.max(0, j.t - 0.24); if (u.alive || f < 1) { u.air = f; u.pos.x = j.ax + (j.bx - j.ax) * g; u.pos.z = j.az + (j.bz - j.az) * g; u.pos.y = Math.max(0, LEDGE - 4.9 * fall * fall); } if (f >= 1) { u.pos.y = 0; u.air = 0; u.land = 1; u.led = false; u.atk = 0.45; u.vx = (j.bx - j.ax) * 0.4; u.vz = 0; if (!u.alive) continue; /* Wer im Sprung stirbt, ist nicht angekommen */ j.l.landedOpen++; j.l.landedWave++; out.push(this.at('landung', { x: j.bx, z: j.bz })); if (this.boss?.u === u) { this.boss.s = 'folgt'; this.boss.cd = 4; j.l.boss = false; } const p = this.player.pos, dx = p.x - u.pos.x, dz = p.z - u.pos.z, d = Math.hypot(dx, dz); if (d < 0.8) { const s = -j.l.def.dir; if (!this.field.solid[this.field.idx(p.x + s * 0.5, p.z)]) this.player.vel.x += s * 3; } } }
+    this.jumps = this.jumps.filter((j) => j.t < JUMP);
   }
   private landing(l: Lane) { for (const t of [0, 0.7, -0.7]) { const q = lane(l.def, -1.2, t); if (Math.hypot(q.x - this.player.pos.x, q.z - this.player.pos.z) > 0.8 && !this.horde.list.some((u) => u.alive && !u.led && Math.hypot(u.pos.x - q.x, u.pos.z - q.z) < 0.55)) return q; } return l.land; }
 

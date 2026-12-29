@@ -8,6 +8,7 @@ import { LINES, Voice } from './audio/voice';
 import { AMBIENT, GORE, LOW } from './render/world';
 import { gpuSurfaces } from './render/surfaces';
 import { Post } from './render/post';
+import { BloodMap } from './render/bloodmap';
 import { glowTex } from './render/textures';
 import { ViewModel } from './render/view';
 import { Fx } from './render/fx';
@@ -28,16 +29,19 @@ const envS = new THREE.Scene(); envS.add(new THREE.Mesh(new THREE.BoxGeometry(12
 { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 3), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.95, 0.9, 0.78), side: THREE.DoubleSide })); m.position.set(0, 0.6, 5.6); envS.add(m); }
 mark('pmrem0'); const pm = new THREE.PMREMGenerator(R), env = pm.fromScene(envS, 0.03).texture; scene.environment = env; scene.environmentIntensity = 0.4;
 const hemi = new THREE.HemisphereLight(0xe8e2cc, 0x4a463a, 1.1); scene.add(hemi);
-const surf = gpuSurfaces(R, small ? 512 : R.capabilities.maxTextureSize >= 16384 && set.quality !== 'low' ? 2048 : 1024), post = new Post(R); mark('surfaces');
+const surf = gpuSurfaces(R, small ? 512 : R.capabilities.maxTextureSize >= 16384 && set.quality !== 'low' ? 2048 : 1024), post = new Post(R), blood = new BloodMap(R, small ? 1024 : 2048, small ? 512 : 1024); mark('surfaces');
 const flash = glowTex('flash'), fx = new Fx(flash), view = new ViewModel(flash, env); scene.add(fx.group); mark('fx'); view.preload(Object.keys(WEAPONS) as (keyof typeof WEAPONS)[]); mark('waffen');
 const snd = new Sound(() => mark('sound')); let stage!: Stage; const stages: Partial<Record<Stage['id'], Stage>> = {};
 const ctl = new Controls(cv, set, () => stage.player.guns.length, () => (stage.player.next >= 0 ? stage.player.next : stage.player.cur)), ui = new Ui(document.querySelector('#ui')!, set, ctl), voice = new Voice(snd, (t, s) => ui.say(t, s), () => set.volume);
-function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, surf, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small, surf); fx.clearBlood(); fx.light2 = (x, z, y) => stage.light(x, z, y); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.42; AMBIENT.value = id === 'range' ? 1 : 0.28; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
+function freshBlood() { fx.clearBlood(); fx.floor = (x, z, s, k, a) => blood.add(x, z, s, k, a ?? 1); if (stage.id === 'range') blood.reset(-8.5, -59, 17, 66); else blood.reset(-7.5, -14.8, 35, 17.6); }
+/** Untote hinterlassen Lachen und Sohlenabdruecke. */
+function wire() { const h = stage.hv; if (!h) return; h.onSoup = (x, z, y, r) => { if (y < 0.1) blood.add(x + (Math.random() - 0.5) * 0.08, z + (Math.random() - 0.5) * 0.08, r * 2.1, 3, 0.75); }; h.onStep = (x, z, yaw, left, id) => blood.step(`${id}${left ? 'l' : 'r'}`, x, z, yaw, left ? 1 : -1); }
+function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, surf, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small, surf); freshBlood(); wire(); fx.light2 = (x, z, y) => stage.light(x, z, y); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.42; AMBIENT.value = id === 'range' ? 1 : 0.28; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
 show(/range|horde|frisch/.test(location.hash) ? 'range' : 'schleuse'); mark('baked');
 fx.onCase = (x) => snd.play('case', { gain: 0.1, pan: clamp((x - stage.player.pos.x) * 0.3, -0.6, 0.6), wet: 0.2 });
 
 let playing = false, acc = 0, last = performance.now(), menuT = 0, ratio = 1, slow = 0, light = 1; const lat: number[] = [], frames: number[] = [], sim: number[] = [];
-function resize() { const cap = set.quality === 'low' ? 1 : set.quality === 'mid' ? 1.5 : set.quality === 'high' ? 2 : small ? 1.5 : 2; R.setPixelRatio(Math.min(devicePixelRatio, cap) * ratio); R.setSize(innerWidth, innerHeight, false); cam.aspect = view.cam.aspect = innerWidth / innerHeight; view.cam.updateProjectionMatrix(); post.on = set.quality !== 'low'; LOW.value = !post.on; post.useAo = !small && set.quality !== 'mid' && ratio > 0.7; if (post.on) post.size(cv.width, cv.height); GORE.value = set.gore ? 1 : 0; fx.gore = set.gore; if (!set.gore) fx.clearBlood(); }
+function resize() { const cap = set.quality === 'low' ? 1 : set.quality === 'mid' ? 1.5 : set.quality === 'high' ? 2 : small ? 1.5 : 2; R.setPixelRatio(Math.min(devicePixelRatio, cap) * ratio); R.setSize(innerWidth, innerHeight, false); cam.aspect = view.cam.aspect = innerWidth / innerHeight; view.cam.updateProjectionMatrix(); post.on = set.quality !== 'low'; LOW.value = !post.on; post.useAo = !small && set.quality !== 'mid' && ratio > 0.7; if (post.on) post.size(cv.width, cv.height); GORE.value = set.gore ? 1 : 0; fx.gore = set.gore; blood.on = set.gore; if (!set.gore) fx.clearBlood(); }
 addEventListener('resize', resize); resize();
 ui.onChange = () => { snd.setVolume(set.volume); if (set.quality !== 'auto') ratio = 1; resize(); };
 let lockInfo = 'nicht versucht', denied = 0;
@@ -56,7 +60,7 @@ let fsUntil = 0; function full() { const d = document.documentElement; if (!set.
 function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.setFree(false); document.body.classList.remove('free'); ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
 ctl.onPause = () => { if (performance.now() < fsUntil && !document.hidden) return; pause(); }; ui.onPauseBtn = pause;
 ui.onPlay = (id) => {
-  if (id !== stage.id) { show(id); void warm(); } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); fx.clearBlood(); toldOpen = 0; ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
+  if (id !== stage.id) { show(id); void warm(); } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); freshBlood(); toldOpen = 0; ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
   denied = 0; mark('play'); snd.start(); mark('audio'); last = performance.now(); snd.setVolume(set.volume); playing = true; ctl.active = true; ui.playing(true); last = performance.now(); acc = 0;
   if (ctl.touch) { void document.documentElement.requestFullscreen?.().then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}); }
   else { grab(); full(); }
@@ -75,16 +79,16 @@ function handle(ev: SimEvent[], stamp: number) {
     case 'tracer': if (tr++ === 0 || player.def.pellets > 1) { view.muzzleWorld(cam, tmp); fx.tracer(tmp, e.to); } break;
     case 'impact': fx.impact(e.p, e.n, e.mat); { const d = Math.hypot(e.p.x - player.pos.x, e.p.z - player.pos.z); snd.play('impact', { gain: 0.35 / (1 + d * 0.09), delay: d / 343, wet: 0.3, lp: 7000 - d * 90 }); } break;
     case 'melee': view.melee(); snd.play('swing', { gain: 0.7 }); break;
-    case 'hit': { if (stage.flesh) { const d = dirFrom(player.aimYaw, player.aimPitch); fx.blood(e.p, e.kill, d, stage.boxes(), e.zone === 'head'); if (e.kill) { const f = rayWorld(stage.boxes(), e.p, { x: 0, y: -1, z: 0 }, 6); if (f) fx.pool(e.p.x + d.x * 0.5, e.p.z + d.z * 0.5, e.p.y - f.t, stage.boxes()); } } else fx.impact(e.p, { x: 0, y: 0.2, z: 1 }, 'steel'); if (e.dmg > 0) ui.hit(e.zone, e.kill); snd.play(e.kill ? 'kill' : e.zone === 'head' ? 'head' : 'hit', { gain: e.kill ? 0.55 : 0.42 }); if (e.kill && e.zone === 'head') snd.play('head', { gain: 0.4 }); if (stage.flesh) { snd.play('flesh', { gain: 0.5 / (1 + e.dist * 0.08), wet: 0.1 }); if (e.kill) snd.play('zdie', { gain: 0.5 / (1 + e.dist * 0.1), ...where(e.p.x, e.p.z), wet: 0.35 }); } else snd.play('ping', { gain: 0.5 / (1 + e.dist * 0.05), rate: e.zone === 'head' ? 1.5 : 1, delay: e.dist / 343, wet: 0.6 }); break; }
+    case 'hit': { if (stage.flesh) { const d = dirFrom(player.aimYaw, player.aimPitch); fx.blood(e.p, e.kill, d, stage.boxes(), e.zone === 'head'); stage.hv?.hit(e.target, d, e.zone === 'head', Math.min(2.2, 0.6 + e.dmg / 70) * (player.def.pellets > 1 ? 1.5 : 1)); } else fx.impact(e.p, { x: 0, y: 0.2, z: 1 }, 'steel'); if (e.dmg > 0) ui.hit(e.zone, e.kill); snd.play(e.kill ? 'kill' : e.zone === 'head' ? 'head' : 'hit', { gain: e.kill ? 0.55 : 0.42 }); if (e.kill && e.zone === 'head') snd.play('head', { gain: 0.4 }); if (stage.flesh) { snd.play('flesh', { gain: 0.5 / (1 + e.dist * 0.08), wet: 0.1 }); if (e.kill) snd.play('zdie', { gain: 0.5 / (1 + e.dist * 0.1), ...where(e.p.x, e.p.z), wet: 0.35 }); } else snd.play('ping', { gain: 0.5 / (1 + e.dist * 0.05), rate: e.zone === 'head' ? 1.5 : 1, delay: e.dist / 343, wet: 0.6 }); break; }
     case 'dry': snd.play('dry', { gain: 0.6 }); break;
     case 'magOut': snd.play('magOut', { gain: 0.5 }); break; case 'boltBack': snd.play('bolt', { gain: 0.55, wet: 0.12 }); break;
     case 'magIn': snd.play('magIn', { gain: 0.6 }); break; case 'shellIn': snd.play('shellIn', { gain: 0.55 }); break;
     case 'reloadDone': if (player.def.reload.kind === 'shell' && player.reloadEmpty) snd.play('pump', { gain: 0.45 }); break;
     case 'swap': snd.play('raise', { gain: 0.7 }); break;
-    case 'step': snd.play('step', { gain: 0.16 * (e.v ?? 0.6), wet: 0.12 }); break; case 'jump': snd.play('step', { gain: 0.14 }); break; case 'land': view.landed(e.v ?? 4); snd.play('land', { gain: 0.3, wet: 0.1 }); break;
+    case 'step': { const L = (pstep = !pstep), c = Math.cos(ctl.yaw), q = Math.sin(ctl.yaw), o = L ? -0.11 : 0.11; blood.step(L ? 'pl' : 'pr', player.pos.x + c * o, player.pos.z - q * o, ctl.yaw, L ? 1 : -1); if (stage.flesh && blood.amount(player.pos.x, player.pos.z) > 0.5) snd.play('flesh', { gain: 0.11, rate: 0.7, wet: 0.1 }); } snd.play('step', { gain: 0.16 * (e.v ?? 0.6), wet: 0.12 }); break; case 'jump': snd.play('step', { gain: 0.14 }); break; case 'land': view.landed(e.v ?? 4); snd.play('land', { gain: 0.3, wet: 0.1 }); break;
   }
 }
-let toldOpen = 0, resumable = false, pendingLat = 0, firstShown = false;
+let pstep = false, toldOpen = 0, resumable = false, pendingLat = 0, firstShown = false;
 /** Richtung und Entfernung eines Geraeuschs relativ zum Blick. */
 function where(x: number, z: number) { const p = stage.player.pos, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, c = Math.cos(ctl.yaw), s = Math.sin(ctl.yaw); return { pan: ((dx * c - dz * s) / d) * Math.min(0.85, d * 0.4), lp: Math.max(900, 9000 - d * 520) }; }
 const near = (x: number, z: number, g: number, k = 0.13) => { const p = stage.player.pos; return g / (1 + Math.hypot(x - p.x, z - p.z) * k); };
@@ -126,7 +130,7 @@ const vfov = (h: number) => (2 * Math.atan(Math.tan((h * DEG) / 2) / (16 / 9))) 
 /** Lange Aufgaben des eigenen Programms. Eine Pause ohne Eintrag hier kommt vom Browser, nicht vom Spiel. */
 let busy = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (marks.play && e.startTime > marks.play - 5) { busy = Math.max(busy, e.duration); marks.longTaskAfterPlay = Math.round(busy); } }).observe({ entryTypes: ['longtask'] }); } catch { /* Safari kennt das nicht */ }
 let hiddenN = 0; document.addEventListener('visibilitychange', () => { marks.visChanges = ++hiddenN; });
-const manual = new URLSearchParams(location.search).has('manual');
+let gameT = 0; const manual = new URLSearchParams(location.search).has('manual');
 function frame(now: number) {
   if (!manual) requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = clamp(raw, 0, 0.1);
   const player = stage.player, range = stage instanceof RangeStage ? stage.range : null;
@@ -142,8 +146,8 @@ function frame(now: number) {
   if (playing || menuT === 0) e.set(clamp(ctl.pitch + p.recP * DEG, -1.55, 1.55) + (Math.random() - 0.5) * sk, ctl.yaw + p.recY * DEG + (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk * 1.6); else { e.set(-0.03, (stage.id === 'range' ? 0.12 : stage.yaw + 0.1) + Math.sin(menuT * 0.12) * 0.09, 0); }
   const base = vfov(set.fov), z = p.ads * p.ads * (3 - 2 * p.ads), f = (2 * Math.atan(Math.tan((base * DEG) / 2) * (1 + (p.def.adsFov - 1) * z))) / DEG; if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
   if ((menuT * 10) % 1 < 0.2 || frames.length % 8 === 0) { light = 0.45 + stage.light(ex, ez) * 0.55; }
-  if (playing) view.update(p, dt, ctl.dx, ctl.dy, light); ctl.dx = ctl.dy = 0; ctl.sync(); fx.update(dt, cam); stage.update(dt, now / 1000, a); ui.frame(p, dt, f, range?.mode ?? 'free', range?.t ?? 0, range?.kills ?? 0, stage instanceof SchleuseStage ? stage.sim : null);
-  R.info.reset(); post.hurt = Math.max(0, 1 - player.sinceHurt * 1.6) * 0.8 + (player.hp < 35 ? 0.25 : 0); post.render(scene, cam, playing ? { scene: view.scene, cam: view.cam } : null, now / 1000, R.toneMappingExposure);
+  if (playing) gameT += dt; if (playing) view.update(p, dt, ctl.dx, ctl.dy, light); ctl.dx = ctl.dy = 0; ctl.sync(); fx.update(dt, cam); stage.update(playing ? dt : 0, now / 1000, a); ui.frame(p, dt, f, range?.mode ?? 'free', range?.t ?? 0, range?.kills ?? 0, stage instanceof SchleuseStage ? stage.sim : null);
+  R.info.reset(); blood.flush(gameT); post.hurt = Math.max(0, 1 - player.sinceHurt * 1.6) * 0.8 + (player.hp < 35 ? 0.25 : 0); post.render(scene, cam, playing ? { scene: view.scene, cam: view.cam } : null, now / 1000, R.toneMappingExposure);
   if (firstShown) mark('firstShot');
   if (pendingLat) { lat.push(performance.now() - pendingLat); pendingLat = 0; }
   // Automatische Aufloesung: lieber etwas weicher als ruckelig

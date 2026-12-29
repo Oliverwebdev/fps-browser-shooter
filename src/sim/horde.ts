@@ -28,6 +28,7 @@ export class Undead implements Hittable {
   pos = v3(); vx = 0; vz = 0; yaw = 0; hp = 100; alive = true; phase = 0; speed = 1.5; flinch = 0; dead = 0; atk = 0; atkT = -1; kind = 0; seed = 0; lean = 0.28;
   /** Eigenes Ziel (Beruf). Wer arbeitet, greift nicht an. */
   goal: FlowField | null = null; goalT = 0; hold = false; /** Von der Karte gefuehrt (Warteschlange, Sprung): kein eigenes Laufen, kein Angriff. */ led = false; role: 'laeufer' | 'hausmeister' | 'pruefkoerper' = 'laeufer'; paid = 0; size = 1; /** Pruefkoerper: Messbalg am Heck, nur waehrend der Oeffnung treffbar. */ weak = false; weakHit = false;
+  /** Zaehlt jedes Leben hoch, damit das Bild einen neuen Menschen erkennt. */ gen = 0; /** Nummer der Ausgabe, aus der er kam. Bestimmt Beruf und Kleidung im Bild. */ origin = 0; /** Sprung 0 bis 1, sonst 0. */ air = 0; /** Erholung nach der Landung, 1 bis 0. */ land = 0;
   maxHp = 100; /** Abgetrennt: 1 Kopf, 2 rechter Arm, 4 linker Arm. */ gib = 0; /** Handlung an einer Sperre, 0 bis 1, sonst -1. */ act = -1;
   constructor(public id: number) {}
   /** Kopf und Rumpf folgen derselben Vorbeugung wie das Bild (render/undead.ts). */
@@ -47,7 +48,7 @@ export class Horde {
   blocked: (u: Undead) => boolean = () => false;
   list: Undead[] = []; private grid = new Map<number, Undead[]>(); private d = { x: 0, z: 0 }; hits = 0;
   constructor(public field: FlowField, private rng: Rng) {}
-  spawn(x: number, z: number, speed: number, hp = 100) { const u = this.list.find((q) => !q.alive && q.dead > 9) ?? (this.list.push(new Undead(1000 + this.list.length)), this.list[this.list.length - 1]!); const r = this.rng; Object.assign(u, { pos: v3(x, 0, z), vx: 0, vz: 0, goal: null, goalT: 0, hold: false, led: false, maxHp: hp, gib: 0, act: -1, role: 'laeufer', paid: 0, size: 1, weak: false, weakHit: false, hp, alive: true, dead: 0, flinch: 0, atkT: -1, atk: 0, speed: speed * r.range(0.85, 1.15), phase: r.next() * 6.28, seed: r.next(), kind: Math.floor(r.next() * 3), lean: r.range(0.16, 0.4) }); return u; }
+  spawn(x: number, z: number, speed: number, hp = 100) { const u = this.list.find((q) => !q.alive && q.dead > 9) ?? (this.list.push(new Undead(1000 + this.list.length)), this.list[this.list.length - 1]!); const r = this.rng; Object.assign(u, { gen: u.gen + 1, origin: 0, air: 0, land: 0, pos: v3(x, 0, z), vx: 0, vz: 0, goal: null, goalT: 0, hold: false, led: false, maxHp: hp, gib: 0, act: -1, role: 'laeufer', paid: 0, size: 1, weak: false, weakHit: false, hp, alive: true, dead: 0, flinch: 0, atkT: -1, atk: 0, speed: speed * r.range(0.85, 1.15), phase: r.next() * 6.28, seed: r.next(), kind: Math.floor(r.next() * 3), lean: r.range(0.16, 0.4) }); return u; }
   get living() { let n = 0; for (const u of this.list) if (u.alive) n++; return n; }
   step(p: Player) {
     const f = this.field, g = this.grid; f.update(p.pos.x, p.pos.z); this.fallback?.update(p.pos.x, p.pos.z); const near = 3.4 / f.cell; g.clear();
@@ -55,13 +56,13 @@ export class Horde {
     for (const u of this.list) {
       if (!u.alive) { u.dead += DT; continue; }
       if (u.led || (u.role === 'pruefkoerper' && u.hold)) continue; // wird von der Karte gefuehrt
-      const dx = p.pos.x - u.pos.x, dz = p.pos.z - u.pos.z, dist = Math.hypot(dx, dz); u.flinch = Math.max(0, u.flinch - DT * 3.4); u.atk -= DT;
+      const dx = p.pos.x - u.pos.x, dz = p.pos.z - u.pos.z, dist = Math.hypot(dx, dz); u.flinch = Math.max(0, u.flinch - DT * 3.4); u.atk -= DT; u.land = Math.max(0, u.land - DT / 0.55);
       if (u.goal && ((u.goalT -= DT) <= 0 || dist <= 2 || u.flinch > 0.3)) u.goal = null;
       const fd = f.dist[f.idx(u.pos.x, u.pos.z)]!, close = dist < 2.2 && fd < near && !u.goal && !this.blocked(u);
       if (u.goal) u.goal.dir(u.pos.x, u.pos.z, this.d); else if (fd === 65535 && this.fallback) this.fallback.dir(u.pos.x, u.pos.z, this.d); else if (close || fd < 4) { this.d.x = dx / (dist || 1); this.d.z = dz / (dist || 1); } else f.dir(u.pos.x, u.pos.z, this.d);
       let sx = 0, sz = 0; const cx = Math.floor(u.pos.x), cz = Math.floor(u.pos.z);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = g.get((cx + i) * 4096 + cz + j); if (l) for (const o of l) { if (o === u) continue; const ox = u.pos.x - o.pos.x, oz = u.pos.z - o.pos.z, q = ox * ox + oz * oz; if (q < 0.42 && q > 1e-6) { const e = Math.sqrt(q), m = (0.65 - e) / e; sx += ox * m; sz += oz * m; } } }
-      const go = u.hold ? 0 : u.atkT >= 0 ? 0.25 : dist < 0.85 ? 0 : 1, sp = u.speed * go * (1 - u.flinch * 0.75), a = Math.min(1, DT * 7); u.vx += (this.d.x * sp + sx * 5 - u.vx) * a; u.vz += (this.d.z * sp + sz * 5 - u.vz) * a;
+      const go = u.hold ? 0 : u.atkT >= 0 ? 0.25 : dist < 0.85 ? 0 : 1, sp = u.speed * go * (1 - u.flinch * 0.75) * (1 - u.land * 0.85), a = Math.min(1, DT * 7); u.vx += (this.d.x * sp + sx * 5 - u.vx) * a; u.vz += (this.d.z * sp + sz * 5 - u.vz) * a;
       const nx = u.pos.x + u.vx * DT + clamp(sx * 0.16, -0.05, 0.05), nz = u.pos.z + u.vz * DT + clamp(sz * 0.16, -0.05, 0.05); const free = f.solid[f.idx(u.pos.x, u.pos.z)]; if (free || !f.solid[f.idx(nx, u.pos.z)]) u.pos.x = nx; else u.vx = 0; if (free || !f.solid[f.idx(u.pos.x, nz)]) u.pos.z = nz; else u.vz = 0;
       { const ex = u.pos.x - p.pos.x, ez = u.pos.z - p.pos.z, e = Math.hypot(ex, ez); if (e < 0.92 && e > 1e-4) { const qx = p.pos.x + (ex / e) * 0.92, qz = p.pos.z + (ez / e) * 0.92; if (!f.solid[f.idx(qx, qz)]) { u.pos.x = qx; u.pos.z = qz; } } }
       const want = dist < 2.5 ? Math.atan2(-dx, -dz) : Math.atan2(-u.vx, -u.vz); let dy = want - u.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); u.yaw += dy * Math.min(1, DT * 6); u.phase += Math.hypot(u.vx, u.vz) * DT * 3.3;
