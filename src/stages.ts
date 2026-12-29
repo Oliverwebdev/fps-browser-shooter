@@ -7,7 +7,7 @@ import { Schleuse, type MapEvent } from './sim/schleuse';
 import { WEAPON_ORDER } from './data/weapons';
 import { OFFICE_LAMP, RANGE_BOXES, RANGE_LIGHTS, RANGE_SPAWN } from './data/range';
 import { LAMPS_DIM, LAMPS_ON, START, STATIC } from './data/maps/schleuse1';
-import { type Baker, POWER, TargetView, bakeObjects, buildWorld, rangeDressing } from './render/world';
+import { type Baker, LOW, POWER, TargetView, bakeObjects, buildWorld, rangeDressing } from './render/world';
 import type { Surf } from './render/surfaces';
 import { HordeView } from './render/undead';
 import { Office } from './render/office';
@@ -36,7 +36,7 @@ export class SchleuseStage implements Stage {
   restart() { const p = new Player(['amts58'], new Rng((Date.now() & 0xffff) | 1)); p.pos = v3(START.x, 0, START.z); p.prev = { ...p.pos }; this.player = p; this.sim = new Schleuse(p, new Rng((Date.now() >> 3) | 1)); if (this.view) this.view.reset(this.sim); else { this.view = new SchleuseView(this.sim); this.group.add(this.view.group); } this.pow = 0; }
   boxes() { return this.sim.shotWorld; }
   step(i: Input, ev: SimEvent[]) { if (this.sim.forceSwap >= 0) { i.swap = this.sim.forceSwap; this.sim.forceSwap = -1; } return this.sim.step(i, ev); }
-  update(dt: number, time: number, a: number) { const w = this.sim.power ? 1 : 0; this.pow += (w - this.pow) * Math.min(1, dt * (this.pow < 0.3 && w ? 1.2 : 5)); const fl = this.pow > 0.03 && this.pow < 0.93 ? (Math.sin(time * 47) > 0.1 ? 1 : 0.25) : 1; POWER.value = this.pow * fl; this.view.update(dt, time); this.hv.update(this.sim.horde, a, (u) => this.light(u.pos.x, u.pos.z, u.pos.y)); }
+  update(dt: number, time: number, a: number) { const w = this.sim.power ? 1 : 0; this.pow += (w - this.pow) * Math.min(1, dt * (this.pow < 0.3 && w ? 1.2 : 5)); const fl = this.pow > 0.03 && this.pow < 0.93 ? (Math.sin(time * 47) > 0.1 ? 1 : 0.25) : 1; POWER.value = this.pow * fl; this.view.glow = LOW.value ? 0.22 : 1; this.view.update(dt, time); this.hv.update(this.sim.horde, a, (u) => this.light(u.pos.x, u.pos.z, u.pos.y)); }
   aim() { return this.sim.horde.list.filter((u) => u.alive).map((u) => ({ x: u.pos.x, z: u.pos.z, lo: u.pos.y + 0.95, hi: u.pos.y + 1.55, ray: u.ray.bind(u) })); }
   /** Raumlicht an einer Stelle, einmal je halbem Meter gerechnet und gemerkt. */
   light(x: number, z: number, y = 0) { const i = Math.round(x * 2), j = Math.round(z * 2), h = y > 1 ? 1 : 0, k = (i + 100) * 1000 + (j + 100) * 2 + h; let c = this.lc.get(k); if (!c) { const g = (b: Baker) => { let m = 0; for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) m += b.at(i / 2, h * 1.8 + 1.2, j / 2, a, 0, d)[0] / 4; return (m + b.at(i / 2, h * 1.8 + 1.2, j / 2, 0, 1, 0)[0]) / 2; }; this.lc.set(k, (c = [g(this.b1), g(this.b2)])); } return c[0] * 1.3 + c[1] * this.pow; }

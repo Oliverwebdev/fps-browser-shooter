@@ -37,6 +37,8 @@ export const POWER = { value: 1 };
 export const AMBIENT = { value: 1 };
 /** 0 = kein Blut (Einstellung). */
 export const GORE = { value: 1 };
+/** Nachbearbeitung aus. */
+export const LOW = { value: false };
 export function bakedMaterial(p: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 0.55, ...p });
   m.onBeforeCompile = (s) => {

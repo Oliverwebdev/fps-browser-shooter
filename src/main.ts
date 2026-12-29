@@ -5,7 +5,7 @@ import type { MapEvent } from './sim/schleuse';
 import { WEAPONS } from './data/weapons';
 import { RangeStage, SchleuseStage, type Stage } from './stages';
 import { LINES, Voice } from './audio/voice';
-import { AMBIENT, GORE } from './render/world';
+import { AMBIENT, GORE, LOW } from './render/world';
 import { gpuSurfaces } from './render/surfaces';
 import { Post } from './render/post';
 import { glowTex } from './render/textures';
@@ -37,7 +37,7 @@ show(/range|horde|frisch/.test(location.hash) ? 'range' : 'schleuse'); mark('bak
 fx.onCase = (x) => snd.play('case', { gain: 0.1, pan: clamp((x - stage.player.pos.x) * 0.3, -0.6, 0.6), wet: 0.2 });
 
 let playing = false, acc = 0, last = performance.now(), menuT = 0, ratio = 1, slow = 0, light = 1; const lat: number[] = [], frames: number[] = [], sim: number[] = [];
-function resize() { const cap = set.quality === 'low' ? 1 : set.quality === 'mid' ? 1.5 : set.quality === 'high' ? 2 : small ? 1.5 : 2; R.setPixelRatio(Math.min(devicePixelRatio, cap) * ratio); R.setSize(innerWidth, innerHeight, false); cam.aspect = view.cam.aspect = innerWidth / innerHeight; view.cam.updateProjectionMatrix(); post.on = set.quality !== 'low'; post.useAo = !small && set.quality !== 'mid' && ratio > 0.7; if (post.on) post.size(cv.width, cv.height); GORE.value = set.gore ? 1 : 0; fx.gore = set.gore; if (!set.gore) fx.clearBlood(); }
+function resize() { const cap = set.quality === 'low' ? 1 : set.quality === 'mid' ? 1.5 : set.quality === 'high' ? 2 : small ? 1.5 : 2; R.setPixelRatio(Math.min(devicePixelRatio, cap) * ratio); R.setSize(innerWidth, innerHeight, false); cam.aspect = view.cam.aspect = innerWidth / innerHeight; view.cam.updateProjectionMatrix(); post.on = set.quality !== 'low'; LOW.value = !post.on; post.useAo = !small && set.quality !== 'mid' && ratio > 0.7; if (post.on) post.size(cv.width, cv.height); GORE.value = set.gore ? 1 : 0; fx.gore = set.gore; if (!set.gore) fx.clearBlood(); }
 addEventListener('resize', resize); resize();
 ui.onChange = () => { snd.setVolume(set.volume); if (set.quality !== 'auto') ratio = 1; resize(); };
 let lockInfo = 'nicht versucht', denied = 0;
