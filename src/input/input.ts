@@ -24,8 +24,8 @@ export class Controls {
     const i = emptyInput(), k = this.k, tp = this.tap, has = (b: TouchId) => [...this.btn.values()].includes(b);
     i.mx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + this.stick.mx; i.mz = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + this.stick.mz;
     i.yaw = this.yaw; i.pitch = this.pitch; i.fire = !!(this.mouse & 1) || has('fire') || tp.has('fire') || this.auto; i.ads = this.touch || this.set.toggleAds ? this.adsOn : !!(this.mouse & 4);
-    i.sprint = k.has('ShiftLeft') || (this.stick.mz > 0.92 && Math.abs(this.stick.mx) < 0.45); i.crouch = k.has('ControlLeft') || k.has('KeyC') || this.crouchT; i.jump = k.has('Space') || has('jump') || tp.has('Space') || tp.has('jump'); i.reload = k.has('KeyR') || has('reload') || tp.has('KeyR') || tp.has('reload'); tp.clear(); i.swap = this.swapTo; this.swapTo = -1;
-    if (i.sprint) { if (this.touch) this.adsOn = false; if (this.crouchT) this.crouchT = false; } return i;
+    i.sprint = k.has('ShiftLeft') || (this.stick.mz > 0.92 && Math.abs(this.stick.mx) < 0.45 && !this.adsOn && !i.fire); i.crouch = k.has('ControlLeft') || k.has('KeyC') || this.crouchT; i.jump = k.has('Space') || has('jump') || tp.has('Space') || tp.has('jump'); i.reload = k.has('KeyR') || has('reload') || tp.has('KeyR') || tp.has('reload'); tp.clear(); i.swap = this.swapTo; this.swapTo = -1;
+    if (i.sprint && this.crouchT) this.crouchT = false; return i;
   }
   private buildTouch() {
     const r = this.root; r.className = 'touch'; this.base.className = 'stick'; this.knob.className = 'knob'; this.base.append(this.knob); r.append(this.base);

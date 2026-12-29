@@ -19,7 +19,7 @@ export type SimEvent =
   | { type: 'impact'; p: V3; n: V3; mat: Mat }
   | { type: 'tracer'; to: V3 }
   | { type: 'hit'; target: number; zone: Zone; dmg: number; kill: boolean; p: V3; dist: number }
-  | { type: 'dry' | 'land' | 'jump' | 'step' | 'cycle' | 'reloadDone' | 'reloadCancel' | 'shellIn' | 'magIn'; v?: number }
+  | { type: 'dry' | 'land' | 'jump' | 'step' | 'cycle' | 'reloadDone' | 'reloadCancel' | 'shellIn' | 'magIn' | 'magOut' | 'boltBack'; v?: number }
   | { type: 'reloadStart'; empty: boolean; time: number }
   | { type: 'swap'; weapon: WeaponId };
 
@@ -41,7 +41,9 @@ export class Player {
   state: GunState = 'raise'; stateT = 0; stateLen = 0.3; reloadEmpty = false; inserted = false;
   cool = 0; ads = 0; sprintOut = 0; bloom = 0; burst = 0; sinceShot = 9; cycled = true;
   private fireHeld = false; private jumpHeld = false; private jumpBuf = 0; private coyote = 0; private stepAcc = 0; private queued = 0;
-  shots = 0;
+  shots = 0; hp = 100; sinceHurt = 9;
+  /** Schaden nehmen. Erholung beginnt nach 4 s Ruhe. */
+  hurt(d: number) { this.hp = Math.max(0, this.hp - d); this.sinceHurt = 0; }
 
   constructor(ids: WeaponId[], public rng: Rng) {
     this.guns = ids.map((id) => ({ id, mag: WEAPONS[id].mag, reserve: WEAPONS[id].reserve }));
@@ -61,6 +63,7 @@ export class Player {
   step(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
     this.prev = { ...this.pos }; this.prevEye = this.eye;
     this.yaw = inp.yaw; this.pitch = inp.pitch;
+    this.sinceHurt += DT; if (this.sinceHurt > 4 && this.hp > 0) this.hp = Math.min(100, this.hp + 45 * DT);
     this.move(inp, world, ev);
     this.weapon(inp, world, targets, ev);
   }
@@ -73,7 +76,7 @@ export class Player {
     const wantCrouch = inp.crouch;
     if (wantCrouch) this.crouching = true;
     else if (this.crouching && this.canStand(world)) this.crouching = false;
-    this.sprinting = inp.sprint && mz > 0.5 && !this.crouching && !inp.ads && !inp.fire && this.state !== 'reload' && this.state !== 'reloadStart';
+    this.sprinting = inp.sprint && mz > 0.5 && !this.crouching && !inp.ads && !inp.fire && this.queued <= 0 && this.sinceShot > 0.25 && this.state !== 'reload' && this.state !== 'reloadStart';
     if (this.sprinting) this.sprintOut = w.sprintOut; else this.sprintOut = Math.max(0, this.sprintOut - DT);
     const base = this.crouching ? MOVE.crouch : this.sprinting ? MOVE.sprint : MOVE.walk;
     const speed = base * w.moveMul * (1 - this.ads * (1 - w.adsMoveMul)) * (mz < 0 ? 0.88 : 1);
@@ -126,7 +129,9 @@ export class Player {
 
   private weapon(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
     let w = this.def;
-    this.cool = Math.max(-DT, this.cool - DT); this.sinceShot += DT; this.stateT += DT; this.queued -= DT;
+    this.cool = Math.max(-DT, this.cool - DT); this.sinceShot += DT; this.stateT += DT;
+    // Ein Klick wartet, solange Sprint, Ziehen oder Ladeende die Waffe noch sperren
+    if (this.sprintOut <= 0 && this.state !== 'raise' && this.state !== 'reloadEnd') this.queued -= DT;
     const pressed = inp.fire && !this.fireHeld; this.fireHeld = inp.fire;
     if (pressed) this.queued = 0.14; // Klick kurz vor Bereitschaft geht nicht verloren
 
@@ -152,6 +157,7 @@ export class Player {
     }
     if (this.state === 'reloadStart' && this.stateT >= this.stateLen) { this.state = 'reload'; this.stateT = 0; this.stateLen = w.reload.time; this.inserted = false; }
     if (this.state === 'reload') {
+      if (w.reload.kind === 'mag') { const at = (x: number) => this.stateT >= x && this.stateT - DT < x; if (at(w.reload.insert * 0.32)) ev.push({ type: 'magOut' }); if (this.reloadEmpty && at(w.reload.emptyTime * 0.76)) ev.push({ type: 'boltBack' }); }
       if (!this.inserted && this.stateT >= w.reload.insert) {
         this.inserted = true;
         const n = w.reload.kind === 'shell' ? 1 : Math.min(w.mag - g.mag, g.reserve);
@@ -197,9 +203,10 @@ export class Player {
   private permP = 0; private permY = 0;
 
   private shoot(w: WeaponDef, g: Gun, world: Box[], targets: Hittable[], ev: SimEvent[]) {
+    const sp = this.spreadNow() * DEG; // vor dem Zuruecksetzen von sinceShot, sonst streut der erste Schuss
     g.mag--; this.shots++; this.cool += 60 / w.rpm; this.sinceShot = 0; this.queued = 0; this.cycled = false;
     ev.push({ type: 'shot', weapon: w.id, last: g.mag === 0, ads: this.ads });
-    const o = this.eyePos(), sp = this.spreadNow() * DEG, base = dirFrom(this.aimYaw, this.aimPitch);
+    const o = this.eyePos(), base = dirFrom(this.aimYaw, this.aimPitch);
     const right = v3(Math.cos(this.aimYaw), 0, -Math.sin(this.aimYaw));
     const up = v3(right.y * base.z - right.z * base.y, right.z * base.x - right.x * base.z, right.x * base.y - right.y * base.x);
     const agg = new Map<number, { zone: Zone; dmg: number; kill: boolean; p: V3; dist: number }>();
@@ -226,8 +233,9 @@ export class Player {
     const [rp, ry] = rc.pattern[i]!, m = (1 - this.ads * (1 - rc.adsMul)) * (this.crouching ? 0.9 : 1);
     const jp = 1 + (this.rng.next() - 0.5) * rc.jitter, jy = (this.rng.next() - 0.5) * rc.jitter * 2;
     const p = rp * jp * m, y = (ry + jy) * m;
-    this.recGoalP += p * rc.returnFrac; this.recGoalY += y * rc.returnFrac;
-    this.permP += p * (1 - rc.returnFrac); this.permY += y * (1 - rc.returnFrac);
+    // Einzelschuesse kehren vollstaendig zurueck. Bleibender Anstieg entsteht erst im Dauerfeuer, dort will er gelernt werden.
+    const keep = (1 - rc.returnFrac) * (w.mode === 'auto' ? Math.min(1, this.burst / 3) : 0);
+    this.recGoalP += p * (1 - keep); this.recGoalY += y * (1 - keep); this.permP += p * keep; this.permY += y * keep;
     this.burst++; this.bloom = Math.min(w.spread.max, this.bloom + w.spread.perShot);
   }
 }

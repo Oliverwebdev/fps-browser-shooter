@@ -83,16 +83,22 @@ export function buildGun(id: WeaponId): GunModel {
   const body = b.build(); root.add(body); const add = (p?: Part) => { if (!p) return undefined; const g = p.build(); root.add(g); return g; };
   const r: GunModel = { root, body, ...o, mag: add(mag), bolt: add(bolt), pump: add(pump), shell: add(shell) }; if (r.shell) r.shell.visible = false; return r;
 }
-/** Hand mit Fingern, die einen Griff umschliessen. Aermel zeigt zum Koerper. */
+/** Behandschuhte Hand: Handruecken, je zwei Fingerglieder mit Knoechel, Daumen, Stulpe. Aermel zeigt zum Koerper. */
 export function buildHand(left: boolean, vertical: boolean): THREE.Group {
-  const g = new THREE.Group(), s = left ? -1 : 1, cap = (r: number, l: number, x: number, y: number, z: number, rx: number, rz: number) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 8), gloveMat); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m); };
-  if (vertical) { // Pistolengriff
-    cap(0.024, 0.045, s * 0.02, -0.045, 0.022, 0.25, 0); cap(0.02, 0.03, s * 0.004, -0.05, 0.034, 0.2, 0);
-    for (let i = 0; i < 3; i++) { cap(0.0088, 0.038, 0, -0.034 - i * 0.019, -0.026 + i * 0.006, 0, 1.57); cap(0.0088, 0.026, -s * 0.021, -0.034 - i * 0.019, -0.01 + i * 0.006, 1.57, 0); }
-    cap(0.0082, 0.034, s * 0.019, -0.006, -0.03, 1.5, 0); cap(0.0095, 0.03, -s * 0.021, -0.002, 0.004, 1.3, 0);
-  } else { // Vorderschaft von unten
-    cap(0.024, 0.05, s * 0.012, -0.03, 0.012, 1.5, 0.2); for (let i = 0; i < 4; i++) { cap(0.0088, 0.03, -s * 0.03, -0.004, -0.03 + i * 0.0195, 0, -s * 0.12); cap(0.0088, 0.022, -s * 0.016, -0.023, -0.03 + i * 0.0195, 0, s * 1.2); } cap(0.0098, 0.036, s * 0.031, 0.002, 0.0, 0.9, 0);
+  const g = new THREE.Group(), s = left ? -1 : 1, P: THREE.BufferGeometry[] = [], v = (x: number, y: number, z: number) => new THREE.Vector3(s * x, y, z);
+  const link = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) => { const l = a.distanceTo(b), c = new THREE.CylinderGeometry(r1, r0, l, 9, 1), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); c.applyQuaternion(q); const m = a.clone().add(b).multiplyScalar(0.5); c.translate(m.x, m.y, m.z); P.push(c); for (const [p, r] of [[a, r0], [b, r1]] as const) { const k = new THREE.SphereGeometry(r * 1.04, 9, 6); k.translate(p.x, p.y, p.z); P.push(k); } };
+  const palm = (pts: [number, number][], w: number, m: THREE.Matrix4) => { const q = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a * s, b))), { depth: w - 0.026, bevelEnabled: true, bevelSize: 0.004, bevelOffset: -0.004, bevelThickness: 0.013, bevelSegments: 5 }); q.translate(0, 0, -(w - 0.026) / 2); q.applyMatrix4(m); P.push(q); };
+  if (vertical) { // Pistolengriff: Ballen hinten am Griff, Finger laufen vorn herum
+    palm([[-0.014, -0.004], [-0.004, 0.006], [0.014, 0.006], [0.024, -0.006], [0.026, -0.05], [0.016, -0.074], [0.004, -0.08], [-0.01, -0.076]], 0.044, new THREE.Matrix4().makeRotationX(0.22).setPosition(0.004, 0.002, 0.03));
+    for (let i = 0; i < 3; i++) { const y = -0.026 - i * 0.0195, z = 0.004 + i * 0.006; link(v(0.026, y, z + 0.012), v(0.024, y, z - 0.026), 0.0098, 0.0092); link(v(0.024, y, z - 0.026), v(-0.012, y - 0.001, z - 0.032), 0.0092, 0.0084); link(v(-0.012, y - 0.001, z - 0.032), v(-0.021, y, z - 0.012), 0.0084, 0.0074); }
+    link(v(0.024, -0.004, 0.012), v(0.023, -0.003, -0.026), 0.0094, 0.0086); link(v(0.023, -0.003, -0.026), v(0.008, -0.006, -0.043), 0.0086, 0.0074); link(v(-0.012, -0.004, 0.03), v(-0.024, 0.001, 0.008), 0.0112, 0.0098); link(v(-0.024, 0.001, 0.008), v(-0.024, 0.002, -0.02), 0.0098, 0.0082);
+  } else { // Vorderschaft von unten umgriffen
+    palm([[-0.03, -0.03], [0.026, -0.03], [0.034, -0.012], [0.026, -0.008], [-0.028, -0.012]], 0.078, new THREE.Matrix4().setPosition(0, 0, -0.002));
+    for (let i = 0; i < 4; i++) { const z = -0.031 + i * 0.0192, h = i === 3 ? 0.88 : 1; link(v(-0.02, -0.022, z), v(-0.036, -0.004, z - 0.003), 0.0096, 0.009); link(v(-0.036, -0.004, z - 0.003), v(-0.034, 0.017 * h, z - 0.005), 0.009, 0.0082); link(v(-0.034, 0.017 * h, z - 0.005), v(-0.027, 0.029 * h, z - 0.006), 0.0082, 0.0072); }
+    link(v(0.026, -0.018, 0.022), v(0.036, 0.004, 0.0), 0.0114, 0.0098); link(v(0.036, 0.004, 0.0), v(0.031, 0.022, -0.022), 0.0098, 0.0082);
   }
-  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.05, 14), gloveMat), arm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.062, 0.42, 14), sleeveMat), A = new THREE.Group(); cuff.position.y = -0.045; arm.position.y = -0.27; A.add(cuff, arm);
-  A.position.set(s * 0.018, vertical ? -0.052 : -0.035, vertical ? 0.035 : 0.035); A.rotation.set(vertical ? -1.0 : -0.95, 0, left ? -0.62 : 0.3); g.add(A); return g;
+  const glove = new THREE.Mesh(mergeGeometries(P.map((q) => { const n = q.index ? q.toNonIndexed() : q; n.deleteAttribute('uv'); return n; })), gloveMat); g.add(glove);
+  const A = new THREE.Group(), m = (r0: number, r1: number, h: number, y: number, mt: THREE.Material) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 18), mt); o.position.y = y; o.scale.z = 0.86; A.add(o); };
+  m(0.028, 0.032, 0.05, -0.02, gloveMat); m(0.037, 0.0385, 0.012, -0.046, gloveMat); m(0.0385, 0.041, 0.034, -0.068, sleeveMat); m(0.0365, 0.056, 0.4, -0.27, sleeveMat); const btn = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), mats.brass); btn.position.set(-s * 0.038, -0.068, 0); A.add(btn);
+  A.position.set(s * 0.014, vertical ? -0.05 : -0.022, vertical ? 0.036 : 0.034); A.rotation.set(vertical ? -1.0 : -0.95, 0, left ? -0.62 : 0.3); g.add(A); return g;
 }

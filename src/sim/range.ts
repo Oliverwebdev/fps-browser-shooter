@@ -43,7 +43,7 @@ export class Range {
   mode: 'free' | 'countdown' | 'drill' = 'free';
   t = 0; kills = 0; hits = 0; heads = 0; shots = 0; spawned = 0; result: DrillResult | null = null; resultT = 0;
   private last = -1; private gap = 0;
-  constructor(public rng: Rng) { for (const t of this.targets) t.raise(); }
+  constructor(public rng: Rng) { for (const t of this.targets) { t.raise(); t.up = 1; } }
   startDrill() { this.mode = 'countdown'; this.t = 0; this.kills = this.hits = this.heads = this.shots = this.spawned = 0; this.result = null; for (const t of this.targets) if (!t.def.start) t.want = 0; }
   step(ev: SimEvent[]): 'start' | 'go' | 'done' | null {
     let sig: 'start' | 'go' | 'done' | null = null;

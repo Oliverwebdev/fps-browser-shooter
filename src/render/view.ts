@@ -19,6 +19,8 @@ export class ViewModel {
   }
   gun(id: WeaponId) { let g = this.guns.get(id); if (!g) { g = buildGun(id); g.root.visible = false; this.guns.set(id, g); this.rig.add(g.root); } return g; }
   preload(ids: WeaponId[]) { for (const i of ids) this.gun(i); this.rig.add(this.L, this.R, this.L2); }
+  /** Zum Vorwaermen alles sichtbar schalten. Rueckgabe stellt den Zustand wieder her. */
+  showAll() { const l: [THREE.Object3D, boolean, boolean][] = []; this.rig.traverse((o) => { l.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); return () => { for (const [o, v, f] of l) { o.visible = v; o.frustumCulled = f; } }; }
   shot(id: WeaponId, ads: number) { const k = WEAPONS[id].kick, m = this.tune.kick * (1 - ads * 0.5); for (const s of [this.back, this.up]) { s.k = k.stiff; s.c = k.damp; } this.back.v += k.back * 34 * m; this.up.v += k.up * 0.0175 * 30 * m * (1 - ads * 0.45); this.side = -this.side; this.roll.v += this.side * k.roll * 0.0175 * 26 * m; this.flashT = 0.045; this.cyc = 0; this.shake = Math.min(1.4, this.shake + k.shake); this.flash.rotation.z = Math.random() * 6.28; const s = id === 'kahl12' || id === 'fern8' ? 0.34 : id === 'regel76' ? 0.25 : 0.19; this.flash.scale.setScalar(s * (0.85 + Math.random() * 0.35)); }
   landed(v: number) { this.land.v -= Math.min(1.4, v * 0.14); }
   muzzleWorld(world: THREE.PerspectiveCamera, out: THREE.Vector3) { out.copy(this.flash.position); this.rig.localToWorld(out); const s = Math.tan((world.fov * Math.PI) / 360) / Math.tan((this.cam.fov * Math.PI) / 360); out.x *= s; out.y *= s; return out.multiplyScalar(2.2).applyMatrix4(world.matrixWorld); }
@@ -36,13 +38,13 @@ export class ViewModel {
     const mag = new THREE.Vector3(); let magVis = true, bolt = 0, pump = 0; const hand = g.left.clone(); let handOff = 0; if (g.shell) g.shell.visible = false;
     const f = p.stateT / p.stateLen;
     if (p.state === 'reload' && w.reload.kind === 'mag') {
-      const ins = w.reload.insert / p.stateLen, pose = pulse(0, 0.16, 0.86, 1, f); rot.z -= pose * 0.5; rot.x += pose * 0.3; rot.y += pose * 0.3; pos.y += pose * 0.062; pos.x -= pose * 0.03; pos.z -= pose * 0.05;
-      const out = ss(ins * 0.3, ins * 0.55, f), inn = ss(ins * 0.72, ins, f); magVis = !(f > ins * 0.6 && f < ins * 0.68); const d = f < ins * 0.64 ? out : 1 - inn; mag.set(-0.07 * d, -0.2 * d, 0.05 * d); hand.lerp(g.magHand, pulse(0.03, ins * 0.28, ins + 0.06, ins + 0.2, f)); hand.add(mag.clone().multiplyScalar(f > ins * 0.28 && f < ins + 0.04 ? 1 : 0));
+      const ins = w.reload.insert / p.stateLen, pose = pulse(0, 0.16, 0.86, 1, f); rot.z -= pose * 0.5; rot.x += pose * 0.3; rot.y += pose * 0.3; pos.y += pose * 0.085; pos.x -= pose * 0.03; pos.z -= pose * 0.05;
+      const out = ss(ins * 0.3, ins * 0.55, f), inn = ss(ins * 0.72, ins, f); magVis = !(f > ins * 0.6 && f < ins * 0.68); const dip = pulse(ins * 0.5, ins * 0.6, ins * 0.68, ins * 0.78, f); const d = f < ins * 0.64 ? out : 1 - inn; mag.set(-0.075 * d, -0.125 * d, -0.03 * d); mag.y -= dip * 0.12; hand.lerp(g.magHand, pulse(0.03, ins * 0.28, ins + 0.06, ins + 0.2, f)); hand.add(mag.clone().multiplyScalar(f > ins * 0.28 && f < ins + 0.04 ? 1 : 0));
       const slap = pulse(ins - 0.02, ins, ins + 0.01, ins + 0.09, f); pos.y += slap * 0.012; rot.x += slap * 0.05;
       if (p.reloadEmpty) { const bs = pulse(0.74, 0.8, 0.84, 0.87, f); bolt = f < 0.84 ? 1 : 0; if (p.gun.id !== 'amts58') bolt = bs; rot.z += bs * 0.3; pos.z += bs * 0.016; }
     } else if (w.reload.kind === 'shell' && (p.state === 'reloadStart' || p.state === 'reload' || p.state === 'reloadEnd')) {
       const pose = p.state === 'reloadStart' ? ss(0, 1, f) : p.state === 'reloadEnd' ? 1 - ss(0.35, 1, f) : 1; rot.z -= pose * 0.75; rot.x += pose * 0.3; rot.y += pose * 0.3; pos.y += pose * 0.08; pos.x -= pose * 0.045; pos.z -= pose * 0.05;
-      if (p.state === 'reload') { const ins = w.reload.insert / p.stateLen, h = ss(0, ins, f), low = new THREE.Vector3(-0.05, -0.2, 0.02); hand.copy(low).lerp(g.magHand, h).lerp(low, ss(ins + 0.05, 1, f)); if (g.shell && f < ins + 0.03) { g.shell.visible = true; g.shell.position.copy(hand).add(new THREE.Vector3(0.012, 0.028, 0)); } const sl = pulse(ins - 0.08, ins, ins + 0.05, ins + 0.3, f); pos.y += sl * 0.008; rot.x += sl * 0.03; }
+      if (p.state === 'reload') { const ins = w.reload.insert / p.stateLen, h = ss(0, ins, f), low = new THREE.Vector3(-0.07, -0.125, -0.02); hand.copy(low).lerp(g.magHand, h).lerp(low, ss(ins + 0.05, 1, f)); if (g.shell && f < ins + 0.03) { g.shell.visible = true; g.shell.position.copy(hand).add(new THREE.Vector3(0.012, 0.028, 0)); } const sl = pulse(ins - 0.08, ins, ins + 0.05, ins + 0.3, f); pos.y += sl * 0.008; rot.x += sl * 0.03; }
       else hand.lerp(g.magHand.clone().add(new THREE.Vector3(-0.03, -0.12, 0)), pose);
       if (p.state === 'reloadEnd' && p.reloadEmpty) pump = pulse(0.25, 0.45, 0.55, 0.75, f);
     }

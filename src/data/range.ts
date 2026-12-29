@@ -13,6 +13,8 @@ export const RANGE_BOXES: Box[] = [
   box(0, 2.72, -0.9, 4.96, 0.14, 0.3, 'metal', G),
   // Leitband auf 1,4 m Hoehe, Petrol fuer den Schleusentrakt
   { ...box(-7.985, 1.36, -26, 0.03, 0.1, 64, 'paint', P), noCollide: true }, { ...box(7.985, 1.36, -26, 0.03, 0.1, 64, 'paint', P), noCollide: true },
+  // Pruefungsbuero links
+  box(-6.95, 0, -4.8, 2.1, 0.95, 3.6, 'metal', G), box(-5.95, 0.95, -6.55, 0.1, 1.75, 0.1, 'metal', G), box(-5.95, 0.95, -3.05, 0.1, 1.75, 0.1, 'metal', G), box(-6.95, 2.7, -4.8, 2.1, 0.16, 3.6, 'metal', G), box(-6.95, 0.95, -6.55, 2.1, 1.75, 0.08, 'wood', 0x6b5236),
   // Stuetzen
   ...[-8, -20, -32, -44].flatMap((z) => [box(-7.3, 0, z, 0.9, 4.6, 0.9, 'concrete', W), box(7.3, 0, z, 0.9, 4.6, 0.9, 'concrete', W), box(0, 4.15, z, 16, 0.45, 0.6, 'concrete', W)]),
   // Deckungen zum Bewegen, Ducken und Springen
@@ -27,6 +29,8 @@ export const RANGE_BOXES: Box[] = [
 export const RANGE_LIGHTS = [3, -4, -14, -26, -38, -50].flatMap((z) => [
   { x: -3.4, y: 4.02, z, i: z === -26 ? 0.35 : 1 }, { x: 3.4, y: 4.02, z, i: 1 },
 ]);
+/** Schreibtischlampe im Buero, nur fuers Licht. */
+export const OFFICE_LAMP = { x: -6.9, y: 2.45, z: -4.6, i: 0.55 };
 export interface TargetDef { x: number; z: number; rail?: number; speed?: number; start?: boolean }
 export const RANGE_TARGETS: TargetDef[] = [
   { x: 3.7, z: -5, start: true },
