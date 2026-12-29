@@ -14,4 +14,7 @@
 **Testen:** `npm test` (Simulation), `npm run build && npm run test:browser` (echter Browser, Maus und Touch, Screenshots in `tmp/`).
 **Feinabstimmung:** im Spiel `F2` oeffnet die Regler fuer alle Spielgefuehl-Werte.
 
+**Messen:** `F3` zeigt Bildzeit und Verzoegerung. Adresse mit `#horde` startet 200 Untote, `#frisch` erzwingt einen echten Shader-Kaltstart.
+**Bilder:** `node tools/shots.mjs`, `tools/strip.sh 0 reload` (Ergebnis in `tmp/`).
+
 **Zuerst lesen:** STAND.md, dann ENTSCHEIDUNGEN.md, SPIELDESIGN.md, AUFTRAG.md.

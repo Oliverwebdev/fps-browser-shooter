@@ -18,6 +18,8 @@ import { HordeView } from './render/undead';
 
 const marks: Record<string, number> = {}; const mark = (n: string) => { marks[n] ??= Math.round(performance.now()); };
 mark('script');
+/** #frisch: macht jeden Shader einmalig. Nur so misst man einen echten Kaltstart, denn sonst hilft der Zwischenspeicher des Grafiktreibers. */
+if (location.hash.startsWith('#frisch')) THREE.ShaderChunk.opaque_fragment += `\ngl_FragColor.r += ${(Math.random() * 1e-6).toFixed(12)};\n`;
 const set = load(), cv = document.querySelector<HTMLCanvasElement>('#c')!, small = Math.min(screen.width, screen.height) < 500;
 const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.autoClear = false; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.info.autoReset = false;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1011); scene.fog = new THREE.FogExp2(0x1b1e1b, 0.0125); const cam = new THREE.PerspectiveCamera(60, 1, 0.05, 120);
@@ -42,7 +44,7 @@ ui.onChange = () => { snd.setVolume(set.volume); if (set.quality !== 'auto') rat
 function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.release(); ui.playing(false); }
 ctl.onPause = pause; ui.onPauseBtn = pause;
 ui.onPlay = () => {
-  mark('play'); snd.start(); mark('audio'); snd.setVolume(set.volume); playing = true; ctl.active = true; ui.playing(true); last = performance.now(); acc = 0;
+  mark('play'); snd.start(); mark('audio'); last = performance.now(); snd.setVolume(set.volume); playing = true; ctl.active = true; ui.playing(true); last = performance.now(); acc = 0;
   if (ctl.touch) { void document.documentElement.requestFullscreen?.().then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}); }
   else { const q = (cv as unknown as { requestPointerLock(o?: object): Promise<void> | undefined }).requestPointerLock({ unadjustedMovement: true }); q?.catch?.(() => cv.requestPointerLock()); }
 };
@@ -78,6 +80,9 @@ function assist(dt: number) {
 }
 const vfov = (h: number) => (2 * Math.atan(Math.tan((h * DEG) / 2) / (16 / 9))) / DEG; const fovRatio = () => Math.tan((cam.fov * DEG) / 2) / Math.tan((vfov(set.fov) * DEG) / 2);
 
+/** Lange Aufgaben des eigenen Programms. Eine Pause ohne Eintrag hier kommt vom Browser, nicht vom Spiel. */
+let busy = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (marks.play && e.startTime > marks.play - 5) { busy = Math.max(busy, e.duration); marks.longTaskAfterPlay = Math.round(busy); } }).observe({ entryTypes: ['longtask'] }); } catch { /* Safari kennt das nicht */ }
+let hiddenN = 0; document.addEventListener('visibilitychange', () => { marks.visChanges = ++hiddenN; });
 const manual = new URLSearchParams(location.search).has('manual');
 function frame(now: number) {
   if (!manual) requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = clamp(raw, 0, 0.1);
@@ -86,7 +91,7 @@ function frame(now: number) {
     while (acc >= DT) { acc -= DT; const ev: SimEvent[] = [], inp = ctl.read(); player.step(inp, RANGE_BOXES, horde ? horde.list : range.targets, ev); if (horde) { horde.step(player); hordeT += DT; if (horde.living < HN) horde.spawn(horde.list.length % 2 ? -5 : 5, -56, 1.5 + Math.min(2, hordeT / 60)); if (player.hp <= 0) { player.pos = v3(0, 0, 3.2); player.hp = 100; for (const u of horde.list) if (u.alive && u.pos.z > -14) u.damage(999, 'torso'); } } const s = horde ? null : range.step(ev), pr = player.takePermanent(); ctl.yaw += pr.yaw; ctl.pitch = clamp(ctl.pitch + pr.pitch, -1.5, 1.5); handle(ev, now); n++;
       if (s === 'start') { snd.play('gong', { gain: 0.5, wet: 0.5 }); } if (s === 'go') snd.play('beep', { gain: 0.7, wet: 0.3, rate: 1.5 });
       if (s === 'done') { const r = range.result!, b = r.score > set.best; if (b) { set.best = r.score; save(set); } ui.certificate(r, b); snd.play('stamp', { gain: 0.8, delay: 0.62 }); } }
-    if (n) mark('firstTick'); if (n) sim.push((performance.now() - t0) / n); if (sim.length > 3600) sim.shift();
+    if (n && !marks.firstTick) { mark('firstTick'); marks.firstFrameMs = Math.round(raw * 1000); } if (n) sim.push((performance.now() - t0) / n); if (sim.length > 3600) sim.shift();
   } else { menuT += dt; }
   const a = playing ? acc / DT : 1, p = player, pp = p.prev, ex = pp.x + (p.pos.x - pp.x) * a, ey = pp.y + p.prevEye + (p.pos.y + p.eye - pp.y - p.prevEye) * a, ez = pp.z + (p.pos.z - pp.z) * a, sk = view.shake * set.shake * 0.0045;
   cam.position.set(ex, ey, ez); const e = cam.rotation; e.order = 'YXZ';
@@ -103,7 +108,7 @@ function frame(now: number) {
 /** Shader aller Waffen und Effekte im Hintergrund uebersetzen und einmal klein zeichnen. Sonst stockt der erste Moment im Spiel. */
 async function warm() {
   view.update(player, 0.001, 0, 0, 1); const back = view.showAll(); fx.warm(true);
-  try { await Promise.all([R.compileAsync(scene, cam), R.compileAsync(view.scene, view.cam)]); /* Direkt auf die Leinwand, denn ein Zwischenziel braeuchte andere Shader. Der naechste Frame ueberzeichnet es sofort. */ R.setScissorTest(true); R.setScissor(0, 0, 2, 2); view.showAll(); R.render(scene, cam); R.render(view.scene, view.cam); } finally { R.setScissorTest(false); back(); fx.warm(false); mark('warm'); }
+  try { await Promise.all([R.compileAsync(scene, cam), R.compileAsync(view.scene, view.cam)]); /* Direkt auf die Leinwand, denn ein Zwischenziel braeuchte andere Shader. Der naechste Frame ueberzeichnet es sofort. */ if (location.hash !== '#frisch-ohne') { view.showAll(); R.render(scene, cam); R.render(view.scene, view.cam); } } finally { back(); fx.warm(false); mark('warm'); }
 }
 requestAnimationFrame((t) => { frame(t); document.querySelector('#boot')?.remove(); mark('ready'); void warm(); });
 const q = (a: number[], x: number) => { const s = [...a].sort((m, n) => m - n); return s.length ? +s[Math.min(s.length - 1, Math.floor(s.length * x))]!.toFixed(2) : 0; };

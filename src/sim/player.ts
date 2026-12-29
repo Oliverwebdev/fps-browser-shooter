@@ -40,7 +40,7 @@ export class Player {
   guns: Gun[]; cur = 0; next = -1;
   state: GunState = 'raise'; stateT = 0; stateLen = 0.3; reloadEmpty = false; inserted = false;
   cool = 0; ads = 0; sprintOut = 0; bloom = 0; burst = 0; sinceShot = 9; cycled = true;
-  private fireHeld = false; private jumpHeld = false; private jumpBuf = 0; private coyote = 0; private stepAcc = 0; private queued = 0;
+  private fireHeld = false; private jumpHeld = false; private jumpBuf = 0; private coyote = 0; private stepAcc = 0; private queued = 0; private armed = false;
   shots = 0; hp = 100; sinceHurt = 9;
   /** Schaden nehmen. Erholung beginnt nach 4 s Ruhe. */
   hurt(d: number) { this.hp = Math.max(0, this.hp - d); this.sinceHurt = 0; }
@@ -76,7 +76,7 @@ export class Player {
     const wantCrouch = inp.crouch;
     if (wantCrouch) this.crouching = true;
     else if (this.crouching && this.canStand(world)) this.crouching = false;
-    this.sprinting = inp.sprint && mz > 0.5 && !this.crouching && !inp.ads && !inp.fire && this.queued <= 0 && this.sinceShot > 0.25 && this.state !== 'reload' && this.state !== 'reloadStart';
+    this.sprinting = inp.sprint && mz > 0.5 && !this.crouching && !inp.ads && !inp.fire && this.queued <= 0 && !this.armed && this.sinceShot > 0.25 && this.state !== 'reload' && this.state !== 'reloadStart';
     if (this.sprinting) this.sprintOut = w.sprintOut; else this.sprintOut = Math.max(0, this.sprintOut - DT);
     const base = this.crouching ? MOVE.crouch : this.sprinting ? MOVE.sprint : MOVE.walk;
     const speed = base * w.moveMul * (1 - this.ads * (1 - w.adsMoveMul)) * (mz < 0 ? 0.88 : 1);
@@ -130,10 +130,11 @@ export class Player {
   private weapon(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
     let w = this.def;
     this.cool = Math.max(-DT, this.cool - DT); this.sinceShot += DT; this.stateT += DT;
-    // Ein Klick wartet, solange Sprint, Ziehen oder Ladeende die Waffe noch sperren
-    if (this.sprintOut <= 0 && this.state !== 'raise' && this.state !== 'reloadEnd') this.queued -= DT;
+    // Ein Klick wartet nur auf das Sprintende. Beim Ziehen und Laden verfaellt er nach 0,14 s, ausser der Abzug bleibt gehalten.
+    if (this.sprintOut <= 0 || this.state !== 'ready') this.queued -= DT;
+    if (!inp.fire) this.armed = false;
     const pressed = inp.fire && !this.fireHeld; this.fireHeld = inp.fire;
-    if (pressed) this.queued = 0.14; // Klick kurz vor Bereitschaft geht nicht verloren
+    if (pressed) { this.queued = 0.14; this.armed = true; } // Klick kurz vor Bereitschaft geht nicht verloren
 
     if (inp.swap >= 0 && inp.swap < this.guns.length && inp.swap !== (this.next >= 0 ? this.next : this.cur)) {
       if (this.state === 'reload' && !this.inserted) ev.push({ type: 'reloadCancel' });
@@ -178,7 +179,7 @@ export class Player {
     this.ads = approach(this.ads, canAds ? 1 : 0, DT / (canAds ? w.adsTime : w.adsTime * 0.75));
 
     // Feuern
-    const trigger = w.mode === 'auto' ? inp.fire || this.queued > 0 : this.queued > 0;
+    const trigger = w.mode === 'auto' ? inp.fire || this.queued > 0 : this.queued > 0 || this.armed;
     if (trigger && this.state === 'ready' && this.sprintOut <= 0 && this.cool <= 1e-9) {
       if (g.mag > 0) this.shoot(w, g, world, targets, ev);
       else if (pressed) { ev.push({ type: 'dry' }); this.queued = 0; }
@@ -204,7 +205,7 @@ export class Player {
 
   private shoot(w: WeaponDef, g: Gun, world: Box[], targets: Hittable[], ev: SimEvent[]) {
     const sp = this.spreadNow() * DEG; // vor dem Zuruecksetzen von sinceShot, sonst streut der erste Schuss
-    g.mag--; this.shots++; this.cool += 60 / w.rpm; this.sinceShot = 0; this.queued = 0; this.cycled = false;
+    g.mag--; this.shots++; this.cool += 60 / w.rpm; this.sinceShot = 0; this.queued = 0; this.armed = false; this.cycled = false;
     ev.push({ type: 'shot', weapon: w.id, last: g.mag === 0, ads: this.ads });
     const o = this.eyePos(), base = dirFrom(this.aimYaw, this.aimPitch);
     const right = v3(Math.cos(this.aimYaw), 0, -Math.sin(this.aimYaw));
