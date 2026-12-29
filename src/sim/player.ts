@@ -63,12 +63,12 @@ export class Player {
     return Math.min(s.max + (this.grounded ? 0 : 1.8), hip * (1 - this.ads) + (this.sinceShot > 0.3 && w1(this.def) ? 0 : s.ads) * this.ads + this.bloom * (1 - this.ads * 0.85));
   }
 
-  step(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[], moveWorld = world) {
+  step(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[], moveWorld = world, meleeWorld = world) {
     this.prev = { ...this.pos }; this.prevEye = this.eye;
     this.yaw = inp.yaw; this.pitch = inp.pitch;
     this.sinceHurt += DT; if (this.sinceHurt > 4 && this.hp > 0) this.hp = Math.min(100, this.hp + 45 * DT);
     this.move(inp, moveWorld, ev);
-    this.melee(inp, world, targets, ev);
+    this.melee(inp, meleeWorld, targets, ev);
     this.weapon(inp, world, targets, ev);
   }
 

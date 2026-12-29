@@ -16,14 +16,16 @@ export class Schleuse {
   grille = false; grilleT = 0; blows = 0; job: { u: Undead; s: JobState; t: number; waited: number; side: number } | null = null; jobDone = -1; janitorWaves = true;
   boss: { u: Undead; s: 'folgt' | 'zielt' | 'stoss' | 'offen'; t: number; cd: number; dx: number; dz: number; hit: boolean; max: number; belly: boolean } | null = null;
   secret = { card: false, in: false, stamped: false, badge: null as { x: number; z: number } | null, carry: false, done: 0 }; permits = 0; near: Shop | null = null; private useHeld = false;
+  /** Sekunden Anstehen vor dem Gitter, danach Umweg (GPTs Fassung). */
+  queueT = 6;
   field: FlowField; horde: Horde; private base: Uint8Array; private jobFields: FlowField[]; solids: Box[] = []; walls: Box[] = []; private dirty = true;
   constructor(public player: Player, private rng: Rng) {
-    const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.fallback = mk(); this.jobFields = [mk(), mk()]; this.refresh();
+    const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.fallback = mk(); this.jobFields = [mk(), mk()]; this.horde.detour = mk(); this.horde.blocked = (u) => { if (!this.grille) return false; const a = u.pos, b = player.pos; return (a.x - 10.1) * (b.x - 10.1) < 0 && a.z < -9.9 && b.z < -9.9; }; this.refresh();
   }
   /** Alle geschlossenen Sperren. */
   private refresh() {
     this.dirty = false; const d: Box[] = []; for (const g of this.gates) if (g.solid) d.push(g.box); if (!this.south) d.push(DOOR_S); if (!this.north) d.push(DOOR_N); if (this.grille) d.push(GRILLE);
-    this.solids = [...STATIC, ...d]; this.walls = [...this.solids, ...SILLS]; const df = [...d, ...this.gates.filter((g) => g.closing).map((g) => g.box)]; this.field.rebuild(this.base, df, 0.3, GRILLE); /* Untote achten die Sperrung und warten davor */ const nog = d.filter((b) => b !== GATE_A && b !== GATE_B); this.horde.fallback!.rebuild(this.base, nog); REPAIR.forEach((r, i) => { this.jobFields[i]!.rebuild(this.base, d); this.jobFields[i]!.update(r.x, r.z); });
+    this.solids = [...STATIC, ...d]; this.walls = [...this.solids, ...SILLS]; const df = [...d, ...this.gates.filter((g) => g.closing).map((g) => g.box)]; this.field.rebuild(this.base, df, 0.3, GRILLE); /* Untote achten die Sperrung und warten davor */ this.horde.detour!.rebuild(this.base, df); this.horde.queue = this.grille ? { until: this.queueT, at: (u) => u.pos.z < -9.9 && Math.abs(u.pos.x - 10.1) < 4.2 } : null; const nog = d.filter((b) => b !== GATE_A && b !== GATE_B); this.horde.fallback!.rebuild(this.base, nog); REPAIR.forEach((r, i) => { this.jobFields[i]!.rebuild(this.base, d); this.jobFields[i]!.update(r.x, r.z); });
   }
   /** Geschosse gehen durch das Gitter, Koerper nicht. */
   get shotWorld() { return this.grille ? this.solids.filter((b) => b !== GRILLE) : this.solids; }
@@ -32,7 +34,7 @@ export class Schleuse {
 
   step(inp: Input, ev: SimEvent[]): MapEvent[] {
     const out: MapEvent[] = [], p = this.player, h = this.horde; if (this.over) return out; this.time += DT; const n0 = ev.length;
-    p.step(inp, this.shotWorld, h.list, ev, this.walls);
+    p.step(inp, this.shotWorld, h.list, ev, this.walls, this.solids);
     for (let i = n0; i < ev.length; i++) { const e = ev[i]!; if (e.type !== 'hit') continue; const u = h.list.find((q) => q.id === e.target); if (!u) continue; if (u.paid < 40) { u.paid += 10; this.marks += 10; } if (e.kill) { this.kills++; this.marks += 60; if (e.zone === 'head') { this.marks += 30; this.heads++; } this.onKill(u, out); } }
     this.gateStep(out); this.shop(inp, out); if (this.dirty) this.refresh();
     this.waves(out); this.janitor(out); this.bossStep(out); h.step(p); this.secretStep(out);
@@ -76,12 +78,13 @@ export class Schleuse {
 
   // --- Wellen ---
   private waves(out: MapEvent[]) {
-    const h = this.horde; if (this.pauseT > 0) { this.pauseT -= DT; if (this.pauseT > 0) return; this.wave++; this.toSpawn = Math.min(60, Math.round(4 + this.wave * 2.2)); this.spawnT = 0.5; out.push({ type: 'welle', n: this.wave }); if (this.wave % 8 === 0) { this.toSpawn -= 5; this.spawnBoss(out); } }
-    if (this.toSpawn > 0) { this.spawnT -= DT; if (this.spawnT <= 0 && h.living < Math.min(24, 5 + this.wave * 1.6)) { const s = this.pickSpawn(); if (s) { const jan = this.janitorWaves && this.north && this.wave >= 3 && this.jobDone < this.wave && !this.job; const u = h.spawn(s.x + this.rng.range(-0.4, 0.4), s.z + this.rng.range(-0.4, 0.4), this.speed, this.runnerHp); if (jan) this.makeJanitor(u); this.toSpawn--; this.spawnT = Math.max(0.45, 2.1 - this.wave * 0.12) * this.rng.range(0.7, 1.3); } else this.spawnT = 0.3; } }
+    const h = this.horde; if (this.pauseT > 0) { this.pauseT -= DT; if (this.pauseT > 0) return; this.wave++; this.toSpawn = Math.min(60, Math.round(4 + this.wave * 2.2)); this.spawnT = 0.5; if (this.wave % 8) out.push({ type: 'welle', n: this.wave }); else { out.push({ type: 'welle', n: this.wave, x: 1 }); this.toSpawn -= 5; this.spawnBoss(out); } }
+    if (this.toSpawn > 0) { this.spawnT -= DT; if (this.spawnT <= 0 && h.living < Math.min(24, 5 + this.wave * 1.6)) { const s = this.pickSpawn(); if (s) { const jan = this.janitorWaves && this.north && this.wave >= 3 && this.jobDone < this.wave && !this.job; const u = h.spawn(s.x, s.z, this.speed, this.runnerHp); if (jan) this.makeJanitor(u); this.toSpawn--; this.spawnT = Math.max(0.45, 2.1 - this.wave * 0.12) * this.rng.range(0.7, 1.3); } else this.spawnT = 0.3; } }
     else if (h.living === 0) { this.pauseT = 8; out.push({ type: 'pause', n: this.wave }); }
   }
-  pickSpawn() { const p = this.player, c = SPAWNS.filter((s) => { if (s.side === 'O' && !this.south) return false; const dx = p.pos.x - s.x, dz = p.pos.z - s.z, d = Math.hypot(dx, dz); if (d < 6) return false; const o = v3(s.x, 1.5, s.z), e = p.eyePos(), l = Math.hypot(e.x - o.x, e.y - o.y, e.z - o.z); return !!rayWorld(this.solids, o, v3((e.x - o.x) / l, (e.y - o.y) / l, (e.z - o.z) / l), l); }); return c.length ? c[Math.floor(this.rng.next() * c.length)]! : null; }
-  private onKill(u: Undead, out: MapEvent[]) { if (this.job?.u === u) this.job = null; if (this.boss?.u === u) { this.boss = null; } void out; }
+  /** Endgueltiger Punkt samt Versatz. Abstand und Sicht werden am Ergebnis geprueft, nicht am Mittelpunkt. */
+  pickSpawn() { const p = this.player, all = SPAWNS.map((s) => ({ ...s, x: s.x + this.rng.range(-0.4, 0.4), z: s.z + this.rng.range(-0.4, 0.4) })), c = all.filter((s) => { if (s.side === 'O' && !this.south) return false; const dx = p.pos.x - s.x, dz = p.pos.z - s.z, d = Math.hypot(dx, dz); if (d < 6) return false; const o = v3(s.x, 1.5, s.z), e = p.eyePos(), l = Math.hypot(e.x - o.x, e.y - o.y, e.z - o.z); return !!rayWorld(this.solids, o, v3((e.x - o.x) / l, (e.y - o.y) / l, (e.z - o.z) / l), l); }); const n = c.filter((s) => s.x > -5 && s.x < 25), q = n.length ? n : c; return q.length ? q[Math.floor(this.rng.next() * q.length)]! : null; }
+  private onKill(u: Undead, out: MapEvent[]) { if (this.job?.u === u) { this.job = null; if (!this.grille) this.blows = 0; } if (this.boss?.u === u) { this.boss = null; } void out; }
 
   // --- Hausmeister ---
   makeJanitor(u: Undead) { u.role = 'hausmeister'; this.jobDone = this.wave; this.job = { u, s: 'suchen', t: 0, waited: 0, side: 0 }; }
@@ -99,8 +102,8 @@ export class Schleuse {
     const b = this.boss; if (!b) return; const u = b.u, p = this.player; if (!u.alive) { this.boss = null; return; } b.t += DT; b.cd -= DT; const dx = p.pos.x - u.pos.x, dz = p.pos.z - u.pos.z, d = Math.hypot(dx, dz);
     if (b.s === 'folgt') { if (b.cd <= 0 && d > 2.5 && d < 11) { const o = v3(u.pos.x, 1.3, u.pos.z); if (!rayWorld(this.solids, o, v3(dx / d, 0, dz / d), d)) { b.s = 'zielt'; b.t = 0; b.dx = dx / d; b.dz = dz / d; u.hold = true; u.yaw = Math.atan2(-dx, -dz); u.vx = u.vz = 0; out.push({ type: 'bossSirene', x: u.pos.x, z: u.pos.z }); } } }
     else if (b.s === 'zielt') { if (b.t >= 1.5) { b.s = 'stoss'; b.t = 0; b.hit = false; } }
-    else if (b.s === 'stoss') { const nx = u.pos.x + b.dx * 6 * DT, nz = u.pos.z + b.dz * 6 * DT, w = !!this.field.solid[this.field.idx(nx + b.dx * 0.35, nz + b.dz * 0.35)]; if (!w) { u.pos.x = nx; u.pos.z = nz; u.phase += DT * 14; } if (!b.hit && Math.hypot(p.pos.x - u.pos.x, p.pos.z - u.pos.z) < 1.05) { b.hit = true; p.hurt(40); } if (w) { b.s = 'offen'; b.t = 0; b.belly = true; u.armor = 3; out.push({ type: 'bossAufprall', x: u.pos.x, z: u.pos.z }); } else if (b.t >= 1) { b.s = 'folgt'; b.cd = 7; u.hold = false; } }
-    else if (b.s === 'offen') { if (u.paid > 0 && b.belly && u.flinch > 0.04 && this.secret.stamped && !this.secret.badge && !this.secret.carry && !this.secret.done) { this.secret.badge = { x: u.pos.x, z: u.pos.z }; out.push({ type: 'plakette', x: u.pos.x, z: u.pos.z }); } if (b.t >= 4) { b.s = 'folgt'; b.cd = 7; u.hold = false; u.armor = 1; b.belly = false; } }
+    else if (b.s === 'stoss') { const nx = u.pos.x + b.dx * 6 * DT, nz = u.pos.z + b.dz * 6 * DT, w = !!this.field.solid[this.field.idx(nx + b.dx * 0.35, nz + b.dz * 0.35)]; if (!w) { u.pos.x = nx; u.pos.z = nz; u.phase += DT * 14; } if (!b.hit && Math.hypot(p.pos.x - u.pos.x, p.pos.z - u.pos.z) < 1.05) { b.hit = true; p.hurt(40); } if (w) { b.s = 'offen'; b.t = 0; b.belly = true; u.weak = true; u.weakHit = false; out.push({ type: 'bossAufprall', x: u.pos.x, z: u.pos.z }); } else if (b.t >= 1) { b.s = 'folgt'; b.cd = 7; u.hold = false; } }
+    else if (b.s === 'offen') { if (u.weakHit && this.secret.stamped && !this.secret.badge && !this.secret.carry && !this.secret.done) { this.secret.badge = { x: u.pos.x, z: u.pos.z }; out.push({ type: 'plakette', x: u.pos.x, z: u.pos.z }); } if (b.t >= 4) { b.s = 'folgt'; b.cd = 7; u.hold = false; u.weak = false; b.belly = false; } }
   }
 
   // --- Geheimnis: Abloesung ---

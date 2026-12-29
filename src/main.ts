@@ -5,6 +5,7 @@ import type { MapEvent } from './sim/schleuse';
 import { WEAPONS } from './data/weapons';
 import { RangeStage, SchleuseStage, type Stage } from './stages';
 import { LINES, Voice } from './audio/voice';
+import { AMBIENT } from './render/world';
 import { glowTex } from './render/textures';
 import { ViewModel } from './render/view';
 import { Fx } from './render/fx';
@@ -28,7 +29,7 @@ const hemi = new THREE.HemisphereLight(0xe8e2cc, 0x4a463a, 1.1); scene.add(hemi)
 const flash = glowTex('flash'), fx = new Fx(flash), view = new ViewModel(flash, env); scene.add(fx.group); view.preload(Object.keys(WEAPONS) as (keyof typeof WEAPONS)[]);
 const snd = new Sound(() => mark('sound')); let stage!: Stage; const stages: Partial<Record<Stage['id'], Stage>> = {};
 const ctl = new Controls(cv, set, () => stage.player.guns.length, () => (stage.player.next >= 0 ? stage.player.next : stage.player.cur)), ui = new Ui(document.querySelector('#ui')!, set, ctl), voice = new Voice(snd, (t, s) => ui.say(t, s), () => set.volume);
-function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.85; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
+function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.85; AMBIENT.value = id === 'range' ? 1 : 0.28; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
 show(/range|horde|frisch/.test(location.hash) ? 'range' : 'schleuse'); mark('baked');
 fx.onCase = (x) => snd.play('case', { gain: 0.1, pan: clamp((x - stage.player.pos.x) * 0.3, -0.6, 0.6), wet: 0.2 });
 
@@ -36,7 +37,7 @@ let playing = false, acc = 0, last = performance.now(), menuT = 0, ratio = 1, sl
 function resize() { const cap = set.quality === 'low' ? 1 : set.quality === 'mid' ? 1.5 : set.quality === 'high' ? 2 : small ? 1.5 : 2; R.setPixelRatio(Math.min(devicePixelRatio, cap) * ratio); R.setSize(innerWidth, innerHeight, false); cam.aspect = view.cam.aspect = innerWidth / innerHeight; view.cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 ui.onChange = () => { snd.setVolume(set.volume); if (set.quality !== 'auto') ratio = 1; resize(); };
-function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.release(); ui.playing(false); }
+function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
 ctl.onPause = pause; ui.onPauseBtn = pause;
 ui.onPlay = (id) => {
   if (id !== stage.id) { show(id); void warm(); } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
@@ -78,14 +79,14 @@ function mapEvents(l: MapEvent[]) {
     case 'torAuf': snd.play('lock', { ...w, gain: near(x, z, 0.9, 0.07), wet: 0.6 }); snd.play('hiss', { ...w, gain: near(x, z, 0.6), wet: 0.4, delay: 0.08 }); snd.play('grind', { ...w, gain: near(x, z, 0.7), wet: 0.4, delay: 0.1 }); break;
     case 'torZu': snd.play('grind', { ...w, gain: near(x, z, 0.7), wet: 0.4 }); snd.play('lock', { ...w, gain: near(x, z, 1, 0.07), wet: 0.6, delay: 0.95 }); break;
     case 'hammer': snd.play('hammer', { ...w, gain: near(x, z, 0.9, 0.06), wet: 0.7 }); break;
-    case 'gitterZu': snd.play('lock', { ...w, gain: near(x, z, 1, 0.06), wet: 0.6 }); voice.speak(LINES.gitter[L], L, false); break; case 'gitterAuf': snd.play('grind', { ...w, gain: near(x, z, 0.8), wet: 0.4 }); break;
+    case 'gitterZu': snd.play('lock', { ...w, gain: near(x, z, 1, 0.06), wet: 0.6 }); voice.speak(LINES.gitter[L], L, false, 2); break; case 'gitterAuf': snd.play('grind', { ...w, gain: near(x, z, 0.8), wet: 0.4 }); break;
     case 'kauf': snd.play('stamp', { gain: 0.7 }); snd.play('coin', { gain: 0.35, delay: 0.05 }); if (e.shop?.id === 'doorS' || e.shop?.id === 'doorN') { snd.play('grind', { gain: 0.7, wet: 0.4, delay: 0.1 }); snd.play('lock', { gain: 0.7, wet: 0.5, delay: 1.1 }); } break;
     case 'arm': snd.play('deny', { gain: 0.5 }); ui.say(L === 'de' ? 'Nicht genügend Marken.' : 'Not enough coupons.', 1.4); break;
-    case 'strom': snd.play('relay', { gain: 0.9, wet: 0.7 }); snd.play('lock', { gain: 0.6, wet: 0.7, delay: 0.3 }); voice.speak(LINES.strom[L], L); break;
-    case 'welle': voice.speak(LINES.welle[L](e.n!), L); ui.wave(e.n!); if (e.n! > set.bestWave) { set.bestWave = e.n!; save(set); } break; case 'pause': voice.dry(s.time, L); break;
-    case 'bossDa': voice.speak(LINES.boss[L], L); break; case 'bossSirene': snd.play('siren', { ...w, gain: 0.6, wet: 0.4 }); break; case 'bossAufprall': snd.play('lock', { ...w, gain: 1, wet: 0.7 }); snd.play('hiss', { ...w, gain: 0.8, wet: 0.4 }); view.shake = 1.2; break;
+    case 'strom': snd.play('relay', { gain: 0.9, wet: 0.7 }); snd.play('lock', { gain: 0.6, wet: 0.7, delay: 0.3 }); voice.speak(LINES.strom[L], L, true, 2); break;
+    case 'welle': if (!e.x) voice.speak(LINES.welle[L](e.n!), L); ui.wave(e.n!); if (e.n! > set.bestWave) { set.bestWave = e.n!; save(set); } break; case 'pause': voice.dry(s.time, L); break;
+    case 'bossDa': voice.speak(LINES.boss[L], L, true, 3); break; case 'bossSirene': snd.play('siren', { ...w, gain: 0.6, wet: 0.4 }); break; case 'bossAufprall': snd.play('lock', { ...w, gain: 1, wet: 0.7 }); snd.play('hiss', { ...w, gain: 0.8, wet: 0.4 }); view.shake = 1.2; break;
     case 'karte': case 'stempel': snd.play('stamp', { gain: 0.8 }); break; case 'plakette': snd.play('coin', { ...w, gain: 0.8, wet: 0.5 }); break;
-    case 'geheim': voice.speak(LINES.geheim[L], L); if (!set.bestSecret || s.secret.done < set.bestSecret) { set.bestSecret = Math.round(s.secret.done); save(set); } break;
+    case 'geheim': voice.speak(LINES.geheim[L], L, true, 4); if (!set.bestSecret || s.secret.done < set.bestSecret) { set.bestSecret = Math.round(s.secret.done); save(set); } break;
     case 'ende': resumable = false; snd.play('zdie', { gain: 0.6, rate: 0.7, wet: 0.6 }); ctl.release(); ui.endShift(s, () => { snd.play('stamp', { gain: 0.8 }); }); setTimeout(() => { if (stage instanceof SchleuseStage && stage.sim.over) { resumable = false; pause(); } }, 6500); break;
   } }
 }

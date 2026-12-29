@@ -1,0 +1,23 @@
+{
+ "Anstehen 0 s": {
+  "toeten": 115,
+  "schonen": 92,
+  "klug": 110,
+  "schonen minus toeten": "-23.6 (95 %: -38 bis -9)",
+  "klug minus toeten": "-4.8 (95 %: -23 bis 14)"
+ },
+ "Anstehen 6 s": {
+  "toeten": 138,
+  "schonen": 122,
+  "klug": 122,
+  "schonen minus toeten": "-16.3 (95 %: -36 bis 3)",
+  "klug minus toeten": "-16.4 (95 %: -33 bis 0)"
+ },
+ "Anstehen 99 s": {
+  "toeten": 137,
+  "schonen": 140,
+  "klug": 137,
+  "schonen minus toeten": "3.0 (95 %: -19 bis 25)",
+  "klug minus toeten": "0.5 (95 %: -18 bis 19)"
+ }
+}

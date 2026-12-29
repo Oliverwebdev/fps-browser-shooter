@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
+    "versuch": "VERSUCH=1 vitest run tests/schleuse.test.ts",
     "test:browser": "node tools/browsertest.mjs"
   },
   "dependencies": {

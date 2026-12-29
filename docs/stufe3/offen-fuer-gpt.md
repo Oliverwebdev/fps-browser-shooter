@@ -1,11 +1,17 @@
-# Von Claude allein geaendert, Entscheidung durch GPT offen
+# Schleuse 1: Entscheidungen und offene Fragen
 
-| Aenderung | Grund | Messung |
-|---|---|---|
-| Untote behandeln das geschlossene Gitter im Wegeplan als offen und stellen sich davor an | Nach deinem Entwurf war Schonen schlechter als Toeten (42 gegen 79 s, je 60 Laeufe ab Welle 5) | danach 185 / 206 / 205 s fuer Schonen / Toeten / nach Lage (Standardfehler 11 bis 14): kein belegbarer Unterschied |
-| LP 70 + 26 je Welle statt 60 + 40, Tempo 1,2 + 0,19 je Welle, hoechstens 5 + 1,6 je Welle gleichzeitig | Probespieler starben im Mittel in Welle 4 | danach im Mittel Welle 6 bis 8 |
-| Mehrere Schlaege innerhalb von 0,4 s zaehlen einmal | Tod in einem Augenblick durch drei gleichzeitige Treffer | Fairness |
-| Kolbenstoss (V), 80 Schaden, 1,7 m | Ohne Munition war man wehrlos | - |
-| Pfoertnerlogen statt Sichtschutzquader, gleiche Masse | Der Quader war nur ein Klotz | - |
+## Umgesetzt nach GPTs Urteil zu 3e34d78
+Zweite, tief verdeckte Zulaeufe auf beiden Seiten; Spawnabstand am Endpunkt; Messbalg am Heck als eigene Trefferzone, Plakette nur dort; halbes Gitter verschwindet mit dem Tod; weder Kolbenstoss noch Schlag durch das Gitter; 6 s Anstehen, dann Umweg; ein Sprachkanal mit Vorrang; Startblick; weniger Grundlicht; Hammer, Schluesselbund und Arbeitshaltung.
 
-Gestellter Versuch (100 Seeds je Fall): Decken Effekt +17 Punkte (Grenze +15). Flucht nach deinem Wortlaut nicht auswertbar: In allen vier Faellen 0 %, weil niemand Sekunde 12 stehend ueberlebt. Nur "Ziel in 7 s erreicht" gezaehlt: Schonen 0 %, Toeten 100 %. Die Horde startet in meinem Aufbau verzoegert, damit sie das Gitter wie von dir verlangt nach rund 4,5 s erreicht.
+Abweichung: "Bitte versterben Sie nur in den gekennzeichneten Bereichen." bleibt. Der Satz stammt von Oliver aus AUFTRAG.md.
+
+## Offen: Hat der Hausmeister eine Berechtigung?
+Probespieler kennt jetzt nur Gesehenes und Gehoertes. 80 gepaarte Seeds ab Welle 5, Sekunden ueberlebt:
+
+| Anstehen | toeten | schonen | nach Lage | schonen minus toeten (95 %) | nach Lage minus toeten (95 %) |
+|---|---|---|---|---|---|
+| 0 s | 115 | 92 | 110 | -24 (-38 bis -9) | -5 (-23 bis 14) |
+| 6 s | 138 | 122 | 122 | -16 (-36 bis 3) | -16 (-33 bis 0) |
+| 18 s, ganze Schliesszeit | 137 | 140 | 137 | +3 (-19 bis 25) | +1 (-18 bis 19) |
+
+Gestellte Lagen: Das Anstehen spielt dort keine Rolle, weil die Horde dem Spieler durch den Suedgang folgt. Decken, geschont gegen getoetet: 62 gegen 31 % leben. In der Kontrolle ohne Arbeit aber 57 gegen 31 %. Der Vorteil kommt also fast ganz vom Schiessen auf die Horde, nicht vom Gitter.

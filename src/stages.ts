@@ -30,7 +30,7 @@ export class RangeStage implements Stage {
 }
 export class SchleuseStage implements Stage {
   id = 'schleuse' as const; group = new THREE.Group(); sim!: Schleuse; player!: Player; yaw = START.yaw; flesh = true; private hv = new HordeView(64); private view!: SchleuseView; private b1: Baker; private b2: Baker; private pow = 0; private menuT = 0;
-  constructor(small: boolean) { const w = buildWorld(STATIC, LAMPS_DIM, small ? 1 : 0.6, { lamps2: LAMPS_ON, ambient: 0.1, outside: (x, y, z) => y < 0 || y > 4.02 || x < -4.05 || x > 24.05 || z > 0.05 || z < -12.05 }); this.b1 = w.baker; this.b2 = w.baker2!; this.group.add(w.group, this.hv.mesh); this.restart(); }
+  constructor(small: boolean) { const w = buildWorld(STATIC, LAMPS_DIM, small ? 1 : 0.6, { lamps2: LAMPS_ON, ambient: 0.07, outside: (x, y, z) => y < 0 || y > 4.02 || x < -4.05 || x > 24.05 || z > 0.05 || z < -12.05 }); this.b1 = w.baker; this.b2 = w.baker2!; this.group.add(w.group, this.hv.mesh); this.restart(); }
   restart() { if (this.view) { this.group.remove(this.view.group); this.view.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); } const p = new Player(['amts58'], new Rng((Date.now() & 0xffff) | 1)); p.pos = v3(START.x, 0, START.z); p.prev = { ...p.pos }; this.player = p; this.sim = new Schleuse(p, new Rng((Date.now() >> 3) | 1)); this.view = new SchleuseView(this.sim); this.group.add(this.view.group); this.pow = 0; }
   boxes() { return this.sim.shotWorld; }
   step(i: Input, ev: SimEvent[]) { if (this.sim.forceSwap >= 0) { i.swap = this.sim.forceSwap; this.sim.forceSwap = -1; } return this.sim.step(i, ev); }

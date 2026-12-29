@@ -32,12 +32,14 @@ export class Baker {
 }
 /** 0 = nur Notlicht, 1 = Strom an. Gilt fuer alle gebackenen Flaechen. */
 export const POWER = { value: 1 };
+/** Anteil des gleichmaessigen Raumlichts auf gebackenen Flaechen. Klein = Lichtinseln und Schatten. */
+export const AMBIENT = { value: 1 };
 export function bakedMaterial(p: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ ...p, vertexColors: true, envMapIntensity: 0.32 });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uPower = POWER;
+    s.uniforms.uPower = POWER; s.uniforms.uAmb = AMBIENT;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bake; attribute vec3 bake2; uniform float uPower; varying vec3 vBake;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBake = bake + bake2 * uPower;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBake;').replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\nirradiance += vBake * 2.4;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBake; uniform float uAmb;').replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\nirradiance = irradiance * uAmb + vBake * 2.4;')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectSpecular *= min(1.0, dot(vBake, vec3(0.4)));');
   };
   return m;

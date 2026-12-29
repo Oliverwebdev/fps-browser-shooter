@@ -1,0 +1,134 @@
+{
+ "decken, Anstehen 0 s": {
+  "Arbeitet, geschont": {
+   "ankunft": 5.7,
+   "schaden": 66,
+   "lebt": 62
+  },
+  "Arbeitet, getoetet": {
+   "ankunft": 5.7,
+   "schaden": 89,
+   "lebt": 31
+  },
+  "Kontrolle geschont": {
+   "ankunft": 5.7,
+   "schaden": 84,
+   "lebt": 57
+  },
+  "Kontrolle getoetet": {
+   "ankunft": 5.7,
+   "schaden": 110,
+   "lebt": 31
+  }
+ },
+ "flucht, Anstehen 0 s": {
+  "Arbeitet, geschont": {
+   "ankunft": 8.7,
+   "schaden": 17,
+   "lebt": 100
+  },
+  "Arbeitet, getoetet": {
+   "ankunft": 6.1,
+   "schaden": 96,
+   "lebt": 11
+  },
+  "Kontrolle geschont": {
+   "ankunft": 11.6,
+   "schaden": 100,
+   "lebt": 0
+  },
+  "Kontrolle getoetet": {
+   "ankunft": 6.1,
+   "schaden": 96,
+   "lebt": 11
+  }
+ },
+ "decken, Anstehen 6 s": {
+  "Arbeitet, geschont": {
+   "ankunft": 5.7,
+   "schaden": 66,
+   "lebt": 62
+  },
+  "Arbeitet, getoetet": {
+   "ankunft": 5.7,
+   "schaden": 89,
+   "lebt": 31
+  },
+  "Kontrolle geschont": {
+   "ankunft": 5.7,
+   "schaden": 84,
+   "lebt": 57
+  },
+  "Kontrolle getoetet": {
+   "ankunft": 5.7,
+   "schaden": 110,
+   "lebt": 31
+  }
+ },
+ "flucht, Anstehen 6 s": {
+  "Arbeitet, geschont": {
+   "ankunft": 8.7,
+   "schaden": 17,
+   "lebt": 100
+  },
+  "Arbeitet, getoetet": {
+   "ankunft": 6.1,
+   "schaden": 96,
+   "lebt": 11
+  },
+  "Kontrolle geschont": {
+   "ankunft": 11.6,
+   "schaden": 100,
+   "lebt": 0
+  },
+  "Kontrolle getoetet": {
+   "ankunft": 6.1,
+   "schaden": 96,
+   "lebt": 11
+  }
+ },
+ "decken, Anstehen 99 s": {
+  "Arbeitet, geschont": {
+   "ankunft": 5.7,
+   "schaden": 66,
+   "lebt": 62
+  },
+  "Arbeitet, getoetet": {
+   "ankunft": 5.7,
+   "schaden": 89,
+   "lebt": 31
+  },
+  "Kontrolle geschont": {
+   "ankunft": 5.7,
+   "schaden": 84,
+   "lebt": 57
+  },
+  "Kontrolle getoetet": {
+   "ankunft": 5.7,
+   "schaden": 110,
+   "lebt": 31
+  }
+ },
+ "flucht, Anstehen 99 s": {
+  "Arbeitet, geschont": {
+   "ankunft": 8.7,
+   "schaden": 17,
+   "lebt": 100
+  },
+  "Arbeitet, getoetet": {
+   "ankunft": 6.1,
+   "schaden": 96,
+   "lebt": 11
+  },
+  "Kontrolle geschont": {
+   "ankunft": 11.6,
+   "schaden": 100,
+   "lebt": 0
+  },
+  "Kontrolle getoetet": {
+   "ankunft": 6.1,
+   "schaden": 96,
+   "lebt": 11
+  }
+ }
+}
