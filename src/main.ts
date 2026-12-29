@@ -79,9 +79,10 @@ function mapEvents(l: MapEvent[]) {
     case 'torAuf': snd.play('lock', { ...w, gain: near(x, z, 0.9, 0.07), wet: 0.6 }); snd.play('hiss', { ...w, gain: near(x, z, 0.6), wet: 0.4, delay: 0.08 }); snd.play('grind', { ...w, gain: near(x, z, 0.7), wet: 0.4, delay: 0.1 }); break;
     case 'torZu': snd.play('grind', { ...w, gain: near(x, z, 0.7), wet: 0.4 }); snd.play('lock', { ...w, gain: near(x, z, 1, 0.07), wet: 0.6, delay: 0.95 }); break;
     case 'hammer': snd.play('hammer', { ...w, gain: near(x, z, 0.9, 0.06), wet: 0.7 }); break;
+    case 'gitterBereit': snd.play('relay', { ...w, gain: near(x, z, 0.9, 0.05), wet: 0.5 }); snd.play('lock', { ...w, gain: near(x, z, 0.7, 0.05), wet: 0.5, delay: 0.2 }); voice.speak(LINES.bereit[L], L, false, 1); break;
     case 'gitterZu': snd.play('lock', { ...w, gain: near(x, z, 1, 0.06), wet: 0.6 }); voice.speak(LINES.gitter[L], L, false, 2); break; case 'gitterAuf': snd.play('grind', { ...w, gain: near(x, z, 0.8), wet: 0.4 }); break;
     case 'kauf': snd.play('stamp', { gain: 0.7 }); snd.play('coin', { gain: 0.35, delay: 0.05 }); if (e.shop?.id === 'doorS' || e.shop?.id === 'doorN') { snd.play('grind', { gain: 0.7, wet: 0.4, delay: 0.1 }); snd.play('lock', { gain: 0.7, wet: 0.5, delay: 1.1 }); } break;
-    case 'arm': snd.play('deny', { gain: 0.5 }); ui.say(L === 'de' ? 'Nicht genügend Marken.' : 'Not enough coupons.', 1.4); break;
+    case 'arm': snd.play('deny', { gain: 0.5 }); ui.say(e.shop ? (L === 'de' ? 'Nicht genügend Marken.' : 'Not enough coupons.') : L === 'de' ? 'Durchgang nicht frei.' : 'Passage not clear.', 1.4); break;
     case 'strom': snd.play('relay', { gain: 0.9, wet: 0.7 }); snd.play('lock', { gain: 0.6, wet: 0.7, delay: 0.3 }); voice.speak(LINES.strom[L], L, true, 2); break;
     case 'welle': if (!e.x) voice.speak(LINES.welle[L](e.n!), L); ui.wave(e.n!); if (e.n! > set.bestWave) { set.bestWave = e.n!; save(set); } break; case 'pause': voice.dry(s.time, L); break;
     case 'bossDa': voice.speak(LINES.boss[L], L, true, 3); break; case 'bossSirene': snd.play('siren', { ...w, gain: 0.6, wet: 0.4 }); break; case 'bossAufprall': snd.play('lock', { ...w, gain: 1, wet: 0.7 }); snd.play('hiss', { ...w, gain: 0.8, wet: 0.4 }); view.shake = 1.2; break;

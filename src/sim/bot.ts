@@ -3,7 +3,8 @@ import { type Input, type SimEvent, emptyInput } from './player';
 import { FlowField, type Undead } from './horde';
 import { type MapEvent, Schleuse, aimAt, visible } from './schleuse';
 import { BOUNDS, SHOPS, STATIC, type ShopId } from '../data/maps/schleuse1';
-export type HausmeisterPolitik = 'toeten' | 'schonen' | 'klug' | 'egal';
+/** 'ungenutzt': schont ihn, drueckt aber nie. Trennt den Nutzen des Schalters vom Nutzen des Schonens. */
+export type HausmeisterPolitik = 'toeten' | 'schonen' | 'ungenutzt' | 'egal';
 /** Probespieler fuer Simulationen. Zielt mit Streuung und Reaktionszeit, sieht nur, was sichtbar ist, und plant Wege, die nicht durch die Horde fuehren. */
 export class SchleuseBot {
   private pts: { x: number; z: number; f: FlowField }[]; private shopF = new Map<ShopId, FlowField>(); private solidsRef: Box[] | null = null; private goal = 0; private think = 0; private i = emptyInput(); private k = 0; private err = { x: 0, y: 0, t: 0 }; private target: Undead | null = null; private react = 0; private base: Uint8Array;
@@ -22,11 +23,12 @@ export class SchleuseBot {
     if (--this.think <= 0) { this.think = 14; let best = -1e9; this.pts.forEach((q, n) => { const c = this.clear(q.f, live); if (c < -8) return; const end = live.reduce((m, u) => Math.min(m, Math.hypot(u.pos.x - q.x, u.pos.z - q.z)), 9), sc = Math.min(c, 2.6) * 3 + end * 0.7 + (n === this.goal ? 1.2 : 0); if (sc > best) { best = sc; this.goal = n; } }); }
     f ??= this.pts[this.goal]!.f;
     // Hausmeister: toeten, schonen, oder klug (schonen, wenn die Horde auf der anderen Seite des Gitters steht)
-    const j = s.job; let avoid: Undead | null = null, prio: Undead | null = null; if (j) { const sideP = p.pos.x < 10.1, viaN = live.filter((u) => u !== j.u && u.pos.x < 10.1 !== sideP && u.pos.z < -8.5).length, chase = live.filter((u) => u !== j.u && u.pos.x < 10.1 === sideP && D(u) < 6).length, good = viaN > 0 && viaN >= chase; if (this.hm === 'schonen' || (this.hm === 'klug' && good)) avoid = j.u; else if (this.hm === 'toeten' || this.hm === 'klug') prio = j.u; if (avoid && D(avoid) < 1.6) avoid = null; }
+    const j = s.job; let avoid: Undead | null = null, prio: Undead | null = null; if (j) { const sideP = p.pos.x < 10.1, viaN = live.filter((u) => u !== j.u && u.pos.x < 10.1 !== sideP && u.pos.z < -8.5).length, chase = live.filter((u) => u !== j.u && u.pos.x < 10.1 === sideP && D(u) < 6).length, good = viaN > 0 && viaN >= chase; void good; if (this.hm === 'schonen' || this.hm === 'ungenutzt') avoid = j.u; else if (this.hm === 'toeten') prio = j.u; if (avoid && D(avoid) < 1.6) avoid = null; }
     const see = live.filter((u) => u !== avoid && visible(s.shotWorld, p, u)).sort((a, b) => D(a) - D(b)), t = prio && see.includes(prio) && near > 2 ? prio : see[0] ?? null; if (t !== this.target) { this.target = t; this.react = 0.32 - this.skill * 0.2; } this.react -= DT; this.err.t -= DT; if (this.err.t <= 0) { this.err.t = 0.25; const e = (1 - this.skill) * 0.11; this.err.x = this.rng.range(-e, e); this.err.y = this.rng.range(-e, e); }
     const flee = near < 2.1 + s.speed * 0.25; if (t && !(flee && D(t) > 3.4 && near < 1.4)) { const head = this.skill > 0.5 && D(t) < 9; aimAt(p, t.pos.x - Math.sin(t.yaw) * 0.12, head ? 1.52 : 1.15, t.pos.z - Math.cos(t.yaw) * 0.12, i); i.yaw += this.err.x; i.pitch += this.err.y; const w = p.def; if (this.react <= 0) i.fire = w.mode === 'auto' ? p.burst < (D(t) < 5 ? 9 : 4) || this.k % 16 < 6 : this.k % (w.mode === 'pump' ? 52 : 11) < 2; if (D(t) < 1.5 && (p.gun.mag === 0 || p.state.startsWith('reload'))) i.melee = this.k % 42 < 2; }
     if (near < 1.5 && s.speed < 3.8) i.fire = false; if (!t && p.gun.mag < p.def.mag * 0.5 && near > 4) i.reload = true;
     const d = { x: 0, z: 0 }; f.dir(p.pos.x, p.pos.z, d); const go = f !== this.pts[this.goal]!.f || flee || near < 5; if (go && (d.x || d.z)) { if ((flee || !t) && !i.fire) { i.yaw = Math.atan2(-d.x, -d.z); i.mz = 1; i.sprint = true; } else { const c = Math.cos(i.yaw), q = Math.sin(i.yaw); i.mx = d.x * c - d.z * q; i.mz = -d.x * q - d.z * c; } }
+    if (s.near?.id === 'gitter' && this.hm !== 'ungenutzt') { const l = p.pos.x < 10.1, X = (u: Undead) => u.pos.z < -9.8 && Math.abs(u.pos.x - 10.1) < 6, other = live.filter((u) => X(u) && u.pos.x < 10.1 !== l).length, own = live.filter((u) => u.pos.x < 10.1 === l && D(u) < 4).length; if (other >= 2 && own === 0 && Math.abs(p.pos.x - 10.1) > 0.6) i.use = this.k % 6 < 2; }
     if (s.near && (s.near === shop || (s.near.id === 'ammo' && low))) i.use = this.k % 6 < 2; if (p.gun.mag + p.gun.reserve === 0 && p.guns.length > 1 && this.k % 50 === 0) i.swap = 1 - p.cur;
     return s.step(i as Input, ev);
   }

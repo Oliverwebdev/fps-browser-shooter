@@ -19,8 +19,8 @@ export const SPAWNS = [{ ...at(-3, 8), side: 'W' as const }, { ...at(23, 4), sid
 export const START = { ...at(1.25, 1.3), yaw: 0.06 };
 export const REPAIR = [at(9, 11), at(11, 11)];
 export const BOUNDS = [-11, -13, 31, 1] as const;
-export type ShopId = 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'permit' | 'upgrade' | 'card' | 'desk';
-export interface Shop { id: ShopId; x: number; z: number; price: number; label: { de: string; en: string } }
+export type ShopId = 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'permit' | 'upgrade' | 'card' | 'desk' | 'gitter';
+export interface Shop { reach?: number; id: ShopId; x: number; z: number; price: number; label: { de: string; en: string } }
 export const SHOPS: Shop[] = [
   { id: 'ammo', ...at(0.6, 9), price: 250, label: { de: 'Munition für die aktive Waffe', en: 'Ammo for current weapon' } },
   { id: 'mp', ...at(2.2, 11.5), price: 900, label: { de: 'Kurz 9', en: 'Kurz 9' } },
@@ -30,6 +30,7 @@ export const SHOPS: Shop[] = [
   { id: 'shotgun', ...at(19.5, 2), price: 1200, label: { de: 'Kahlschlag 12', en: 'Kahlschlag 12' } },
   { id: 'permit', ...at(10, 7.6), price: 1500, label: { de: 'Sondergenehmigung: Nachladen im Laufschritt', en: 'Special permit: reload while sprinting' } },
   { id: 'upgrade', ...at(10, 4.4), price: 3000, label: { de: 'Aktive Waffe nachrüsten', en: 'Upgrade current weapon' } },
+  { id: 'gitter', ...at(10.1, 11), reach: 2, price: 0, label: { de: 'Gitter schließen', en: 'Close the grille' } },
   { id: 'card', ...at(0.6, 11), price: 0, label: { de: 'Stempelkarte ziehen', en: 'Take time card' } },
   { id: 'desk', ...at(19.5, 9), price: 0, label: { de: 'Karte und Prüfplakette abgeben', en: 'Hand in card and test badge' } },
 ];

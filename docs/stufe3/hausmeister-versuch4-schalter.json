@@ -1,0 +1,9 @@
+{
+ "laeufe": 160,
+ "toeten": 185,
+ "ungenutzt": 187,
+ "genutzt": 202,
+ "schliessungen": 325,
+ "genutzt minus ungenutzt": "14.6 (95 %: -6 bis 35)",
+ "genutzt minus toeten": "17.1 (95 %: -7 bis 41)"
+}
