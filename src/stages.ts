@@ -10,6 +10,7 @@ import { LAMPS_DIM, LAMPS_ON, START, STATIC } from './data/maps/schleuse1';
 import { type Baker, LOW, POWER, TargetView, bakeObjects, buildWorld, rangeDressing } from './render/world';
 import type { Surf } from './render/surfaces';
 import { HordeView } from './render/undead';
+import { Lightmap } from './render/lightmap';
 import { Office } from './render/office';
 import { SchleuseView } from './render/schleuseView';
 /** Was die Zielhilfe und das automatische Feuern sehen duerfen. */
@@ -31,8 +32,8 @@ export class RangeStage implements Stage {
   warm(on: boolean) { this.hv?.warm(on); }
 }
 export class SchleuseStage implements Stage {
-  id = 'schleuse' as const; group = new THREE.Group(); sim!: Schleuse; player!: Player; yaw = START.yaw; flesh = true; hv: HordeView; private view!: SchleuseView; private b1: Baker; private b2: Baker; private pow = 0; ready: Promise<unknown>; private lc = new Map<number, [number, number]>(); ms = [0, 0];
-  constructor(small: boolean, surf: Record<string, Surf>) { const t0 = performance.now(), w = buildWorld(STATIC, LAMPS_DIM, small ? 0.8 : 0.4, surf, { lamps2: LAMPS_ON, ambient: 0.1, paint: true, hull: [-7.45, -0.02, -14.75, 27.45, 5.42, 2.75] }), t1 = performance.now(); this.b1 = w.baker; this.b2 = w.baker2!; this.hv = new HordeView(72, small ? 0.022 : 0.0145, () => this.sim.shotWorld, small ? 14 : 34); this.ready = this.hv.done; this.group.add(w.group, this.hv.mesh); this.restart(); bakeObjects(this.view.group, this.b1, this.b2, surf, small); this.ms = [t1 - t0, performance.now() - t1]; }
+  id = 'schleuse' as const; group = new THREE.Group(); sim!: Schleuse; player!: Player; yaw = START.yaw; flesh = true; hv: HordeView; private view!: SchleuseView; private b1: Baker; private b2: Baker; private pow = 0; ready: Promise<unknown>; private lc = new Map<number, [number, number]>(); ms = [0, 0]; lm: Lightmap | null = null;
+  constructor(small: boolean, surf: Record<string, Surf>, R: THREE.WebGLRenderer | null = null, atlas = 0) { const t0 = performance.now(), w = buildWorld(STATIC, LAMPS_DIM, small ? 0.8 : 0.4, surf, { lamps2: LAMPS_ON, ambient: 0.1, paint: true, hull: [-7.45, -0.02, -14.75, 27.45, 5.42, 2.75], atlas: R && atlas ? { size: atlas, texel: atlas >= 1024 ? 0.08 : atlas >= 512 ? 0.17 : 0.35 } : undefined }), t1 = performance.now(); this.b1 = w.baker; this.b2 = w.baker2!; this.hv = new HordeView(72, small ? 0.022 : 0.0145, () => this.sim.shotWorld, small ? 14 : 34); this.ready = this.hv.done; this.group.add(w.group, this.hv.mesh); this.restart(); bakeObjects(this.view.group, this.b1, this.b2, surf, small); if (R && atlas) this.lm = new Lightmap(R, atlas, w.solid, w.faces, LAMPS_DIM, LAMPS_ON); this.ms = [t1 - t0, performance.now() - t1]; }
   restart() { const p = new Player(['amts58'], new Rng((Date.now() & 0xffff) | 1)); p.pos = v3(START.x, 0, START.z); p.prev = { ...p.pos }; this.player = p; this.sim = new Schleuse(p, new Rng((Date.now() >> 3) | 1)); this.hv.clear(); if (this.view) this.view.reset(this.sim); else { this.view = new SchleuseView(this.sim); this.group.add(this.view.group); } this.pow = 0; }
   boxes() { return this.sim.shotWorld; }
   step(i: Input, ev: SimEvent[]) { if (this.sim.forceSwap >= 0) { i.swap = this.sim.forceSwap; this.sim.forceSwap = -1; } return this.sim.step(i, ev); }

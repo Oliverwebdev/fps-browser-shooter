@@ -7,6 +7,7 @@ import { RangeStage, SchleuseStage, type Stage } from './stages';
 import { LINES, Voice } from './audio/voice';
 import { AMBIENT, GORE, LOW } from './render/world';
 import { gpuSurfaces } from './render/surfaces';
+import { LM } from './render/lightmap';
 import { Post } from './render/post';
 import { BloodMap } from './render/bloodmap';
 import { glowTex } from './render/textures';
@@ -25,6 +26,8 @@ const set = load(), cv = document.querySelector<HTMLCanvasElement>('#c')!, small
 const R = new THREE.WebGLRenderer({ canvas: cv, antialias: set.quality === 'low', powerPreference: 'high-performance' }); R.autoClear = false; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.info.autoReset = false;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1011); scene.fog = new THREE.FogExp2(0x1b1e1b, 0.0125); const cam = new THREE.PerspectiveCamera(60, 1, 0.05, 120);
 // Umgebungslicht fuer Metall: dunkler Raum mit Leuchtbaendern
+/** Lichtberechnung nur mit echter Grafikkarte. ?licht=512 erzwingt sie fuer Pruefbilder. */
+const gpuName = (() => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); })(), atlas = +(new URLSearchParams(location.search).get('licht') ?? (small || set.quality === 'low' || /swiftshader|llvmpipe|basic render/i.test(gpuName) ? 0 : 1024));
 const envS = new THREE.Scene(); envS.add(new THREE.Mesh(new THREE.BoxGeometry(12, 5, 12), new THREE.MeshBasicMaterial({ color: 0x2b2d28, side: THREE.BackSide }))); for (const [x, z] of [[-2, -2], [2, -2], [-2, 3], [2, 3]] as const) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 3), new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 14.5, 11.5) })); m.position.set(x, 2.3, z); envS.add(m); }
 { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 3), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.95, 0.9, 0.78), side: THREE.DoubleSide })); m.position.set(0, 0.6, 5.6); envS.add(m); }
 mark('pmrem0'); const pm = new THREE.PMREMGenerator(R), env = pm.fromScene(envS, 0.03).texture; scene.environment = env; scene.environmentIntensity = 0.4;
@@ -36,7 +39,7 @@ const ctl = new Controls(cv, set, () => stage.player.guns.length, () => (stage.p
 function freshBlood() { fx.clearBlood(); fx.floor = (x, z, s, k, a) => blood.add(x, z, s, k, a ?? 1); if (stage.id === 'range') blood.reset(-8.5, -59, 17, 66); else blood.reset(-7.5, -14.8, 35, 17.6); }
 /** Untote hinterlassen Lachen und Sohlenabdruecke. */
 function wire() { const h = stage.hv; if (!h) return; h.onSoup = (x, z, y, r) => { if (y < 0.1) blood.add(x + (Math.random() - 0.5) * 0.08, z + (Math.random() - 0.5) * 0.08, r * 2.1, 3, 0.75); }; h.onStep = (x, z, yaw, left, id) => blood.step(`${id}${left ? 'l' : 'r'}`, x, z, yaw, left ? 1 : -1); }
-function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, surf, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small, surf); freshBlood(); wire(); fx.light2 = (x, z, y) => stage.light(x, z, y); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.42; AMBIENT.value = id === 'range' ? 1 : 0.28; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
+function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, surf, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small, surf, R, atlas); freshBlood(); wire(); fx.light2 = (x, z, y) => stage.light(x, z, y); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.42; AMBIENT.value = id === 'range' ? 1 : 0.28; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
 show(/range|horde|frisch/.test(location.hash) ? 'range' : 'schleuse'); mark('baked');
 fx.onCase = (x) => snd.play('case', { gain: 0.1, pan: clamp((x - stage.player.pos.x) * 0.3, -0.6, 0.6), wet: 0.2 });
 
@@ -147,7 +150,7 @@ function frame(now: number) {
   const base = vfov(set.fov), z = p.ads * p.ads * (3 - 2 * p.ads), f = (2 * Math.atan(Math.tan((base * DEG) / 2) * (1 + (p.def.adsFov - 1) * z))) / DEG; if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
   if ((menuT * 10) % 1 < 0.2 || frames.length % 8 === 0) { light = 0.45 + stage.light(ex, ez) * 0.55; }
   if (playing) gameT += dt; if (playing) view.update(p, dt, ctl.dx, ctl.dy, light); ctl.dx = ctl.dy = 0; ctl.sync(); fx.update(dt, cam); stage.update(playing ? dt : 0, now / 1000, a); ui.frame(p, dt, f, range?.mode ?? 'free', range?.t ?? 0, range?.kills ?? 0, stage instanceof SchleuseStage ? stage.sim : null);
-  R.info.reset(); blood.flush(gameT); post.hurt = Math.max(0, 1 - player.sinceHurt * 1.6) * 0.8 + (player.hp < 35 ? 0.25 : 0); post.render(scene, cam, playing ? { scene: view.scene, cam: view.cam } : null, now / 1000, R.toneMappingExposure);
+  R.info.reset(); blood.flush(gameT); if (stage instanceof SchleuseStage && stage.lm) { if (!stage.lm.done) { if (marks.warm || manual) stage.lm.step(playing ? 2 : 8); if (stage.lm.done) mark('licht'); } else LM.on.value = Math.min(1, LM.on.value + dt * 0.8); } else LM.on.value = 0; post.hurt = Math.max(0, 1 - player.sinceHurt * 1.6) * 0.8 + (player.hp < 35 ? 0.25 : 0); post.render(scene, cam, playing ? { scene: view.scene, cam: view.cam } : null, now / 1000, R.toneMappingExposure);
   if (firstShown) mark('firstShot');
   if (pendingLat) { lat.push(performance.now() - pendingLat); pendingLat = 0; }
   // Automatische Aufloesung: lieber etwas weicher als ruckelig
