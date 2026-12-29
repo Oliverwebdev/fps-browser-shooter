@@ -1,0 +1,20 @@
+# Entscheidungen
+
+| # | Entscheidung | Warum | Staerkstes Gegenargument |
+|---|---|---|---|
+| 1 | Repo bleibt vorerst oeffentlich | Von Oliver am 29.12.2026 ausdruecklich so gewaehlt, abweichend von AUFTRAG.md | Code und Ideen sind fuer jeden sichtbar, bevor das Spiel verkauft wird |
+| 2 | Leitsatz C von GPT, dazu die eiserne Regel "Jede Waffe macht im leeren Raum Spass" | Deckt sich mit Claudes unabhaengigem Punkt "Der Bunker ist Gegenspieler mit Regeln" | Bunkersimulation koennte den direkten Shooter verdraengen. Deshalb Gunplay zuerst |
+| 3 | Kernidee: Untote haben Aufgaben, die man ausnutzen kann. Test mit genau einem Beruf (Hausmeister) auf Schleuse 1 | Beide kamen getrennt auf "Welt als Mechanik" | Kann unlesbar werden. Bringt der Test keine besseren Entscheidungen, wird sie gestrichen |
+| 4 | Verwaltungs-Karte: Architektur bleibt, nur wenige Verbindungen wechseln nach erkennbarem Verfahren | GPTs Widerspruch ist richtig: Kartenkenntnis ist der eigentliche Fortschritt | Weniger spektakulaer als "alles neu" |
+| 5 | WebGL2 als Basis, WebGPU spaeter als Ausbaustufe, nur mit Messvorteil | caniuse fuehrt Safari als teilweise und Firefox als standardmaessig aus. Eine Ausweichloesung braucht es also ohnehin, und die muss gut sein | Compute-Shader fehlen, etwa fuer sehr grosse Horden |
+| 6 | Netz: WebSocket zuerst, WebTransport-Datagramme als zweiter Weg hinter derselben Schnittstelle | WebTransport ist seit Maerz 2026 in allen Browsern, der Serverteil fuer Node aber noch jung | WebSocket (TCP) staut sich bei Paketverlust |
+| 7 | Alles prozedural: Modelle, Texturen, Klaenge | Saubere Rechtekette, winziger Download, "sofort drin" | Figuren und Waffen erreichen so schwer Studioqualitaet. Groesste sichtbare Luecke |
+| 8 | Zielwerte: erster Schuss kalt unter 5 s (Ziel 3 s), 60 fps Handy, 120 fps Computer, Horde 200 | GPTs 5 s als harte Grenze, Claudes 3 s als Ziel | Ohne echte Geraete noch nicht belegbar |
+| 9 | Kleiner Netzversuch vor der ersten fertigen Karte | GPTs Forderung, Claude stimmt zu | Verzoegert die erste Karte |
+
+## Quellen
+- WebGPU: https://caniuse.com/webgpu, https://web.dev/blog/webgpu-supported-major-browsers
+- WebTransport: https://developer.mozilla.org/docs/Web/API/WebTransport/datagrams, https://echo.semantic-ui.com/compat
+
+## Offen
+- Titelpruefung DAUERDIENST: Eine erste Websuche fand kein gleichnamiges Spiel. Das ist **keine** Markenrecherche (DPMA, EUIPO, Steam fehlen).
