@@ -9,6 +9,8 @@
 
 - **Stufe 3, in Arbeit (Branch `claude/stufe3-schleuse1`):** Schleuse 1 ist komplett spielbar (Wellen, Kaeufe, Torzyklus, Boss, Geheimnis, Durchsagen). GPT: **freigegeben fuer Olivers ersten Spieltest**, noch keine Abnahme der Stufe. Drei Pruefrunden, Verlauf in `docs/stufe3/offen-fuer-gpt.md`.
 
+- **Stufe 3, zweite Fassung (Branch `claude/stufe3-optik`):** Karte v2 "Die Stechuhr" nach GPTs Entwurf, neue Optik, Blut (abschaltbar), sichtbare Wandwaffen, Vollbild. Von GPT durch Ausfuehren geprueft (`gpt/pruefung-stufe3`, df71e02), Befunde behoben. **Nicht abgenommen:** Der Sammelaufruf verfehlt sein Ziel (siehe unten).
+
 ## Umfang der Version 1.0: was davon existiert
 | Bereich | Soll | Ist |
 |---|---|---|
@@ -29,7 +31,8 @@
 | Bildzeit Schiessstand | Mitte 16,7, p99 16,8 ms | wie oben, 60-Hz-Grenze |
 | Bildzeit mit 200 Untoten | Mitte 16,7, p99 25 ms, Simulation p99 1 ms | wie oben, 521 Bilder |
 | Eingabe bis Renderabgabe (ohne Anzeige des Monitors) | Mitte 11,9 bis 14,1, p95 15,4 bis 17,6 ms | nur 8 bis 9 Schuesse, Ziel 17 ms knapp |
-| Download | rund 187 KB gepackt | HTML, CSS und Skript, nachgemessen von GPT |
+| Bildzeit Schleuse 1 v2 mit neuer Optik, 6 Untote | Mitte 8,4, p99 16,8 ms | RX 5700 XT, 846x1204, 920 Bilder, ein Lauf |
+| Download | rund 222 KB gepackt, davor 187 KB gepackt | HTML, CSS und Skript, nachgemessen von GPT |
 | Vorhersagefehler | hoechstens 3 mm | nur in drei nachgestellten Szenarien, bis 160 ms und 8 % Verlust, 4 Spieler, 30 s |
 | Treffer auf das gesehene Ziel | 100 % (ohne Ausgleich 12 %) | nachgestellt, 100 ms, bis 10 ms Schwankung, 2 % Verlust |
 | dasselbe bei schlechter Leitung | 100 % (vor der Korrektur 13 %) | nachgestellt, 160 ms, bis 50 ms Schwankung je Richtung, 8 % Verlust |
@@ -39,7 +42,10 @@
 - Kein echtes Handy getestet, Touch nur nachgestellt. Waerme und Akku unbekannt.
 - Latenz mit 100 Schuessen, 20 Kaltstarts und Dauerlauf von 60 s stehen aus.
 - Netz nur im Test, noch kein echter Server und kein echtes Internet.
-- Haende und Untote sind sauber, aber einfach. Groesste sichtbare Luecke zur Messlatte.
+- **Sammelaufruf:** 600 gepaarte Fluchten von GPT, alle 100 % erfolgreich, 0 statt 15 Prozentpunkte Vorteil. Spart nur 6,8 bis 8,5 Lebenspunkte. Der Versuch ist zu leicht oder die Regel zu schwach. Kartenabnahme bleibt offen.
+- **Gegenzeichnen:** Nutzen fuer Probespieler nicht belegt, auch nach GPTs Aenderung auf 6 s nicht gesichert (24 Laeufe je Gruppe).
+- **Eingebettete Seite (Artefakt):** verweigert auf Olivers Rechner Mausfang (WrongDocumentError) und Vollbild (TypeError). Loesung: Einzeldatei aus `tools/einzeldatei.mjs`, im Test mit Mausfang und Vollbild bestaetigt.
+- Haende noch einfach, Leichen kippen steif um.
 - Titel: keine Markenrecherche.
 
 ## Freigaben, die sich fuer Oliver sammeln
@@ -51,8 +57,7 @@
 - Noch als Browsertest offen: verweigertes Vollbild, blockierter Speicher, Geraete mit Touchscreen und Maus.
 
 ## Genauer naechster Schritt (Stufe 3)
-1. **Oliver spielt Schleuse 1 ohne Einweisung.** Fragen danach: Hat er gemerkt, dass der Hausmeister das Gitter repariert? Hat er es benutzt? Woran ist er gestorben? Wollte er noch eine Runde?
-2. **Hausmeister:** GPT hat entschieden, die Reparatur zu streichen, weil sie im freien Spiel keinen belegten Nutzen hat (Claude 160 Seeds +14,6 s, -6 bis 35; GPT 160 neue Seeds -6,1 s, -25 bis 13). Vollzogen wird das nach Olivers Test. Die Figur bleibt.
-3. **Groesste Luecke laut GPT:** ein eigenes Kartenmerkmal mit belegbarem Nutzen. Naheliegend ist der Torzyklus. GPT entwirft, Claude baut und misst.
-4. Probespieler hoert Gegner noch zu genau durch Waende (`src/sim/bot.ts`).
-5. Leistung mit voller Horde in Bewegung und auf echten Handys messen.
+1. **Oliver spielt die Einzeldatei.** Fragen: Bleibt die Maus im Spiel? Hat er das Gegenzeichnen verstanden und benutzt? Und den Sammelaufruf im Druckraum?
+2. **Sammelaufruf:** GPT ueberarbeitet Regel oder Versuch, bis die Richtung eine echte Entscheidung ist. Sonst streichen.
+3. Umfallen der Untoten mit Schwung statt steif, Haende feiner.
+4. Leistung mit voller Horde (24) und auf echten Handys messen.

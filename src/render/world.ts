@@ -11,7 +11,9 @@ const LAMP_COL = [1.0, 0.93, 0.76] as const;
 /** Licht wird beim Laden in die Eckpunkte gebacken: direkte Lampen mit Schatten, Umgebungsverdeckung, ein grober Bodenabprall.
  *  Kostet einmal Rechenzeit und danach nichts. Deshalb schafft das auch ein Handy. */
 export class Baker {
-  private dirs: [number, number, number][] = [];
+  private dirs: [number, number, number][] = []; private cells = new Map<number, Box[]>(); private last: Box | null = null;
+  /** Nur Quader in Reichweite der kurzen Verdeckungsstrahlen (1,6 m), je Kubikmeter einmal gesucht. */
+  private close(x: number, y: number, z: number) { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), id = (i + 512) * 1048576 + (j + 512) * 1024 + k + 512; let l = this.cells.get(id); if (!l) this.cells.set(id, (l = this.boxes.filter((b) => b.max.x > i - 1.7 && b.min.x < i + 2.7 && b.max.y > j - 1.7 && b.min.y < j + 2.7 && b.max.z > k - 1.7 && b.min.z < k + 2.7))); return l; }
   constructor(private boxes: Box[], private lamps: Lamp[], private amb = 0.52) { const r = new Rng(77); for (let i = 0; i < 14; i++) { const a = i * 2.39996, z = 1 - (i + 0.5) / 14, q = Math.sqrt(1 - z * z); this.dirs.push([Math.cos(a) * q, z, Math.sin(a) * q]); } r.next(); }
   at(x: number, y: number, z: number, nx: number, ny: number, nz: number): [number, number, number] {
     const o = v3(x + nx * 0.03, y + ny * 0.03, z + nz * 0.03), near = this.boxes; let L = 0;
@@ -19,14 +21,14 @@ export class Baker {
       const dx = l.x - o.x, dy = l.y - o.y, dz = l.z - o.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > 340) continue;
       const d = Math.sqrt(d2), cos = (dx * nx + dy * ny + dz * nz) / d; if (cos <= 0) continue;
       const dir = v3(dx / d, dy / d, dz / d); let vis = 1;
-      for (const b of near) if (rayBox(o, dir, b.min, b.max, d - 0.05) >= 0) { vis = 0; break; }
+      if (this.last && rayBox(o, dir, this.last.min, this.last.max, d - 0.05) >= 0) vis = 0; else for (const b of near) if (rayBox(o, dir, b.min, b.max, d - 0.05) >= 0) { vis = 0; this.last = b; break; }
       if (vis) L += (l.i * cos * 15) / (d2 + 1.6) * (0.35 + 0.65 * Math.max(0, dy / d));
     }
     // Verdeckung auf der Halbkugel um die Normale
-    let ao = 0; const tx = Math.abs(ny) > 0.9 ? 1 : 0, ty = tx ? 0 : 1;
+    let ao = 0; const nb = this.close(o.x, o.y, o.z), tx = Math.abs(ny) > 0.9 ? 1 : 0, ty = tx ? 0 : 1;
     let ux = ty * nz, uy = -tx * nz, uz = tx * ny - ty * nx; if (tx) { ux = 0 * nz - 0 * ny; uy = 0 * nx - 1 * nz; uz = 1 * ny - 0 * nx; } const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
     const vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
-    for (const [a, c, b] of this.dirs) { const dir = v3(ux * a + nx * c + vx * b, uy * a + ny * c + vy * b, uz * a + nz * c + vz * b); let t = 1.6; for (const bx of near) { const h = rayBox(o, dir, bx.min, bx.max, t); if (h >= 0) t = h; } ao += t / 1.6; }
+    for (const [a, c, b] of this.dirs) { const dir = v3(ux * a + nx * c + vx * b, uy * a + ny * c + vy * b, uz * a + nz * c + vz * b); let t = 1.6; for (const bx of nb) { const h = rayBox(o, dir, bx.min, bx.max, t); if (h >= 0) t = h; } ao += t / 1.6; }
     ao /= this.dirs.length; const e = L * (0.55 + 0.45 * ao) + ao * ao * this.amb;
     return [e * LAMP_COL[0], e * LAMP_COL[1], e * LAMP_COL[2] + ao * 0.05];
   }

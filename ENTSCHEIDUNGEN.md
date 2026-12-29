@@ -17,6 +17,10 @@
 | 13 | Waffenwerte nach GPTs Vorschlag | Rollen klarer getrennt | Noch von keinem Menschen gespielt |
 | 14 | Untote halten sich an Sperrungen und stellen sich an | Claudes Vorschlag, von GPT bestaetigt: "Genau darin erkenne ich DAUERDIENST" | Macht Sperren sehr stark, deshalb nur 8 s |
 | 15 | Reparatur des Hausmeisters wird gestrichen, falls Olivers Spieltest nichts anderes zeigt | GPTs eigene Abnahmeregel, zwei unabhaengige Messungen ohne gesicherten Nutzen | Probespieler nutzen Werkzeuge schlechter als Menschen |
+| 16 | Statt Barrikaden "Die Stechuhr": Tote stempeln sich ein, der Spieler zeichnet gegen (GPT) | Loest offene Zulaeufe und passt nur zu diesem Spiel | Nutzen fuer Probespieler bisher nicht belegt |
+| 17 | Reparatur des Hausmeisters ist gestrichen, die Figur bleibt | Entscheidung 15, vollzogen mit Karte v2 | Ein Beruf mit Folgen fehlt damit wieder |
+| 18 | Nach dem Gegenzeichnen dauert die naechste Pruefung 6 statt 3 s (GPT) | Verlaesslicheres Zeitfenster | Von GPT ungetestet beschlossen, Messung nicht eindeutig |
+| 19 | Blut und Abtrennung, abschaltbar | Olivers Wunsch | Hebt vermutlich die Altersfreigabe, vor Verkauf pruefen |
 
 ## Quellen
 - WebGPU: https://caniuse.com/webgpu, https://web.dev/blog/webgpu-supported-major-browsers

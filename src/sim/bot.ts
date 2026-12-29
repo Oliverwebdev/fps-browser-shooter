@@ -28,6 +28,7 @@ export class SchleuseBot {
     const flee = near < 2.1 + s.speed * 0.25; if (t && !(flee && D(t) > 3.4 && near < 1.4)) { const head = this.skill > 0.5 && D(t) < 9; aimAt(p, t.pos.x - Math.sin(t.yaw) * 0.12, t.pos.y + (head ? 1.52 : 1.15), t.pos.z - Math.cos(t.yaw) * 0.12, i); i.yaw += this.err.x; i.pitch += this.err.y; const w = p.def; if (this.react <= 0) i.fire = w.mode === 'auto' ? p.burst < (D(t) < 5 ? 9 : 4) || this.k % 16 < 6 : this.k % (w.mode === 'pump' ? 52 : 11) < 2; if (D(t) < 1.5 && (p.gun.mag === 0 || p.state.startsWith('reload'))) i.melee = this.k % 42 < 2; }
     if (near < 1.5 && s.speed < 3.8) i.fire = false; if (!t && p.gun.mag < p.def.mag * 0.5 && near > 4) i.reload = true;
     const d = { x: 0, z: 0 }; f.dir(p.pos.x, p.pos.z, d); const go = f !== this.pts[this.goal]!.f || flee || near < 5; if (go && (d.x || d.z)) { if ((flee || !t) && !i.fire) { i.yaw = Math.atan2(-d.x, -d.z); i.mz = 1; i.sprint = true; } else { const c = Math.cos(i.yaw), q = Math.sin(i.yaw); i.mx = d.x * c - d.z * q; i.mz = -d.x * q - d.z * c; } }
+    if (shop && Math.hypot(shop.x - p.pos.x, shop.z - p.pos.z) < 1.5 && !t) i.yaw = shop.face ?? Math.atan2(-(shop.x - p.pos.x), -(shop.z - p.pos.z));
     if (atL) { i.fire = i.melee = i.reload = false; i.use = true; i.sprint = false; i.mx = i.mz = 0; }
     if (s.near && (s.near === shop || (s.near.id === 'ammo' && low))) i.use = this.k % 6 < 2; if (p.gun.mag + p.gun.reserve === 0 && p.guns.length > 1 && this.k % 50 === 0) i.swap = 1 - p.cur;
     return s.step(i as Input, ev);
