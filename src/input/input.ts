@@ -13,13 +13,21 @@ export class Controls {
     cv.addEventListener('mousedown', (e) => { if (!this.active || this.touch) return; this.mouse |= 1 << e.button; if (e.button === 0) { this.lastFireAt = e.timeStamp; this.tap.add('fire'); } if (e.button === 2 && set.toggleAds) this.adsOn = !this.adsOn; });
     addEventListener('mouseup', (e) => { this.mouse &= ~(1 << e.button); }); addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('wheel', (e) => { if (this.active) this.next(Math.sign(e.deltaY)); }, { passive: true });
-    addEventListener('mousemove', (e) => { if (this.active && document.pointerLockElement) this.turn(e.movementX * 0.0022 * set.sens, e.movementY * 0.0022 * set.sens); });
-    document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && this.active && !this.touch) this.onPause(); });
+    addEventListener('mousemove', (e) => { if (!this.active || this.touch) return; if (document.pointerLockElement) { this.turn(e.movementX * 0.0022 * set.sens, e.movementY * 0.0022 * set.sens); return; } if (!this.free) return;
+      // Ohne eingefangene Maus: normale Bewegung dreht den Blick, am Rand dreht er weiter
+      const m = this.mouseAt; if (m) this.turn((e.clientX - m.x) * 0.0022 * set.sens, (e.clientY - m.y) * 0.0022 * set.sens); this.mouseAt = { x: e.clientX, y: e.clientY }; });
+    document.documentElement.addEventListener('mouseleave', () => { this.left = true; }); document.documentElement.addEventListener('mouseenter', (e) => { this.left = false; this.mouseAt = { x: e.clientX, y: e.clientY }; });
+    addEventListener('keydown', (e) => { if (e.code === 'Escape' && this.active && this.free) this.onPause(); });
+    document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { this.free = false; return; } if (!document.pointerLockElement && this.active && !this.touch) this.onPause(); });
     this.buildTouch();
   }
+  /** Ersatz, wenn der Browser das Einfangen der Maus verweigert (etwa in einer eingebetteten Seite). */
+  free = false; private mouseAt: { x: number; y: number } | null = null; private left = false;
+  /** Am Bildrand weiterdrehen, je naeher am Rand, desto schneller. Einmal je Bild aufrufen. */
+  edge(dt: number) { const m = this.mouseAt; if (!this.free || !this.active || !m || document.pointerLockElement) return; const f = (v: number, s: number, b: number) => (v < b ? -(1 - Math.max(0, v) / b) : v > s - b ? 1 - Math.max(0, s - v) / b : 0), x = f(m.x, innerWidth, innerWidth * 0.14), y = f(m.y, innerHeight, innerHeight * 0.12), k = this.left ? 1.25 : 1; if (x || y) this.turn(Math.sign(x) * x * x * 3.4 * k * dt * this.set.sens, Math.sign(y) * y * y * 1.7 * k * dt * this.set.sens); }
   private next(d: number) { this.swapTo = (this.cur() + d + this.weapons()) % this.weapons(); }
   turn(x: number, y: number) { x *= this.lookMul; y *= this.lookMul * (this.set.invertY ? -1 : 1); this.yaw -= x; this.pitch = clamp(this.pitch - y, -1.5, 1.5); this.dx += x; this.dy += y; }
-  release() { this.k.clear(); this.tap.clear(); this.mouse = 0; this.stick.id = -1; this.stick.mx = this.stick.mz = 0; this.look.clear(); this.btn.clear(); this.base.style.opacity = '0'; for (const e of Object.values(this.els)) e.classList.remove('on'); }
+  release() { this.k.clear(); this.tap.clear(); this.mouseAt = null; this.mouse = 0; this.stick.id = -1; this.stick.mx = this.stick.mz = 0; this.look.clear(); this.btn.clear(); this.base.style.opacity = '0'; for (const e of Object.values(this.els)) e.classList.remove('on'); }
   read(): Input {
     const i = emptyInput(), k = this.k, tp = this.tap, has = (b: TouchId) => [...this.btn.values()].includes(b);
     i.mx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + this.stick.mx; i.mz = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + this.stick.mz;

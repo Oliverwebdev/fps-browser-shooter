@@ -37,16 +37,27 @@ let playing = false, acc = 0, last = performance.now(), menuT = 0, ratio = 1, sl
 function resize() { const cap = set.quality === 'low' ? 1 : set.quality === 'mid' ? 1.5 : set.quality === 'high' ? 2 : small ? 1.5 : 2; R.setPixelRatio(Math.min(devicePixelRatio, cap) * ratio); R.setSize(innerWidth, innerHeight, false); cam.aspect = view.cam.aspect = innerWidth / innerHeight; view.cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 ui.onChange = () => { snd.setVolume(set.volume); if (set.quality !== 'auto') ratio = 1; resize(); };
-function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
+let lockInfo = 'nicht versucht', denied = 0;
+/** Maus einfangen: erst ohne Mausbeschleunigung, dann normal, sonst mit freier Maus weiterspielen. */
+function grab() {
+  if (denied >= 2) { ctl.free = true; document.body.classList.add('free'); return; }
+  const free = (why: string) => { if (document.pointerLockElement) return; denied++; lockInfo = 'verweigert: ' + why; ctl.free = true; document.body.classList.add('free'); if (denied === 1) ui.say(set.lang === 'de' ? 'Maus an den Bildrand bewegen, um weiterzudrehen. Esc: Pause.' : 'Move the mouse to the edge to keep turning. Esc: pause.', 6); };
+  const C = cv as unknown as { requestPointerLock?(o?: object): Promise<void> | undefined }; const again = () => { try { const r = C.requestPointerLock!(); r?.catch?.((e: Error) => free(e.name + ' ' + e.message)); } catch (e) { free(String(e)); } };
+  try { if (!C.requestPointerLock) return free('fehlt'); const q = C.requestPointerLock({ unadjustedMovement: true }); q?.catch?.((e: Error) => { if (e.name === 'NotSupportedError') again(); else free(e.name + ' ' + e.message); }); } catch (e) { free(String(e)); }
+  setTimeout(() => { if (playing && !tuning && !document.pointerLockElement && !ctl.free) free('keine Antwort'); }, 700);
+}
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { denied = 0; lockInfo = 'eingefangen'; document.body.classList.remove('free'); } });
+document.addEventListener('pointerlockerror', () => { if (lockInfo === 'nicht versucht') lockInfo = 'Fehler'; });
+function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.free = false; document.body.classList.remove('free'); ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
 ctl.onPause = pause; ui.onPauseBtn = pause;
 ui.onPlay = (id) => {
   if (id !== stage.id) { show(id); void warm(); } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
-  mark('play'); snd.start(); mark('audio'); last = performance.now(); snd.setVolume(set.volume); playing = true; ctl.active = true; ui.playing(true); last = performance.now(); acc = 0;
+  denied = 0; mark('play'); snd.start(); mark('audio'); last = performance.now(); snd.setVolume(set.volume); playing = true; ctl.active = true; ui.playing(true); last = performance.now(); acc = 0;
   if (ctl.touch) { void document.documentElement.requestFullscreen?.().then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}); }
-  else { const q = (cv as unknown as { requestPointerLock(o?: object): Promise<void> | undefined }).requestPointerLock({ unadjustedMovement: true }); q?.catch?.(() => cv.requestPointerLock()); }
+  else grab();
 };
-cv.addEventListener('click', () => { if (playing && !ctl.touch && !document.pointerLockElement && !tuning) void cv.requestPointerLock(); });
-let tuning = false; addEventListener('keydown', (e) => { if (e.code === 'F2') { e.preventDefault(); tuning = ui.toggleTune(stage.player.def, view.tune); if (tuning) { const a = ctl.onPause; ctl.onPause = () => {}; document.exitPointerLock(); setTimeout(() => { ctl.onPause = a; }, 200); } else if (playing) void cv.requestPointerLock(); } });
+cv.addEventListener('click', () => { if (playing && !ctl.touch && !document.pointerLockElement && !tuning) grab(); });
+let tuning = false; addEventListener('keydown', (e) => { if (e.code === 'F2') { e.preventDefault(); tuning = ui.toggleTune(stage.player.def, view.tune); if (tuning) { const a = ctl.onPause; ctl.onPause = () => {}; document.exitPointerLock(); setTimeout(() => { ctl.onPause = a; }, 200); } else if (playing) grab(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
 const tmp = new THREE.Vector3(), right = new THREE.Vector3();
@@ -112,7 +123,7 @@ function frame(now: number) {
   if (!manual) requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = clamp(raw, 0, 0.1);
   const player = stage.player, range = stage instanceof RangeStage ? stage.range : null;
   if (playing) {
-    if (raw > 0) frames.push(raw * 1000); if (frames.length > 7200) frames.shift(); assist(dt); acc += dt; const t0 = performance.now(); let n = 0;
+    if (raw > 0) frames.push(raw * 1000); if (frames.length > 7200) frames.shift(); ctl.edge(dt); assist(dt); acc += dt; const t0 = performance.now(); let n = 0;
     while (acc >= DT) { acc -= DT; const ev: SimEvent[] = [], inp = ctl.read(); const s = stage.step(inp, ev); if (Array.isArray(s)) mapEvents(s); const pr = player.takePermanent(); ctl.yaw += pr.yaw; ctl.pitch = clamp(ctl.pitch + pr.pitch, -1.5, 1.5); handle(ev, now); n++;
       if (s === 'start') { snd.play('gong', { gain: 0.5, wet: 0.5 }); } if (s === 'go') snd.play('beep', { gain: 0.7, wet: 0.3, rate: 1.5 });
       if (s === 'done') { const r = range!.result!, b = r.score > set.best; if (b) { set.best = r.score; save(set); } ui.certificate(r, b); snd.play('stamp', { gain: 0.8, delay: 0.62 }); } }
@@ -140,5 +151,5 @@ const q = (a: number[], x: number) => { const s = [...a].sort((m, n) => m - n); 
 const stats = () => ({ marks, latP50: q(lat, 0.5), latP95: q(lat, 0.95), latN: lat.length, frameP50: q(frames, 0.5), frameP99: q(frames, 0.99), frameN: frames.length, simP99: q(sim, 0.99), calls: R.info.render.calls, tris: R.info.render.triangles, ratio, px: `${cv.width}x${cv.height}`, gpu: (() => { const g = R.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); })() });
 /** F3: Leistungsanzeige. Oeffnen setzt die Messung zurueck. */
 let perf: HTMLElement | null = null; addEventListener('keydown', (e) => { if (e.code !== 'F3') return; e.preventDefault(); if (perf) { perf.remove(); perf = null; return; } lat.length = frames.length = sim.length = 0; perf = document.createElement('pre'); perf.className = 'perf'; document.body.append(perf); });
-setInterval(() => { if (perf) { const s = stats(); perf.textContent = `Bildzeit ms   Mitte ${s.frameP50}   p99 ${s.frameP99}   n ${s.frameN}\nKlick bis Bild ms   Mitte ${s.latP50}   p95 ${s.latP95}   n ${s.latN}\n${stage instanceof SchleuseStage ? `Untote ${stage.sim.horde.living}   ` : stage instanceof RangeStage && stage.horde ? `Untote ${stage.horde.living}   ` : ''}Simulation p99 ms ${s.simP99}   Aufrufe ${s.calls}   Dreiecke ${s.tris}   Skala ${s.ratio.toFixed(2)}   ${s.px}\nStart ms ${JSON.stringify(marks)}\n${s.gpu}`; } }, 500);
+setInterval(() => { if (perf) { const s = stats(); perf.textContent = `Bildzeit ms   Mitte ${s.frameP50}   p99 ${s.frameP99}   n ${s.frameN}\nKlick bis Bild ms   Mitte ${s.latP50}   p95 ${s.latP95}   n ${s.latN}\n${stage instanceof SchleuseStage ? `Untote ${stage.sim.horde.living}   ` : stage instanceof RangeStage && stage.horde ? `Untote ${stage.horde.living}   ` : ''}Simulation p99 ms ${s.simP99}   Aufrufe ${s.calls}   Dreiecke ${s.tris}   Skala ${s.ratio.toFixed(2)}   ${s.px}\nStart ms ${JSON.stringify(marks)}\nMaus: ${lockInfo}   Fokus ${document.hasFocus()}\n${s.gpu}`; } }, 500);
 Object.assign(window, { __dd: { tick: (n = 1, ms = 1000 / 60) => { for (let i = 0; i < n; i++) frame(last + ms); }, get player() { return stage.player; }, get range() { return (stage as RangeStage).range; }, get sim() { return (stage as SchleuseStage).sim; }, get stage() { return stage; }, ctl, set, view, marks, stats } });
