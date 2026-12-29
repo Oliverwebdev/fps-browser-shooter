@@ -4,7 +4,7 @@ import { WEAPONS, type WeaponDef, type WeaponId, type Zone, damageAt } from '../
 
 export interface Input {
   mx: number; mz: number; yaw: number; pitch: number;
-  fire: boolean; ads: boolean; sprint: boolean; crouch: boolean; jump: boolean; reload: boolean; swap: number;
+  use?: boolean; melee?: boolean; fire: boolean; ads: boolean; sprint: boolean; crouch: boolean; jump: boolean; reload: boolean; swap: number;
 }
 export const emptyInput = (): Input => ({ mx: 0, mz: 0, yaw: 0, pitch: 0, fire: false, ads: false, sprint: false, crouch: false, jump: false, reload: false, swap: -1 });
 
@@ -12,14 +12,14 @@ export const emptyInput = (): Input => ({ mx: 0, mz: 0, yaw: 0, pitch: 0, fire: 
 const w1 = (w: WeaponDef) => w.pellets === 1;
 
 export type GunState = 'ready' | 'raise' | 'drop' | 'reload' | 'reloadStart' | 'reloadEnd';
-export interface Gun { id: WeaponId; mag: number; reserve: number }
+export interface Gun { id: WeaponId; mag: number; reserve: number; up?: boolean }
 
 export type SimEvent =
   | { type: 'shot'; weapon: WeaponId; last: boolean; ads: number }
   | { type: 'impact'; p: V3; n: V3; mat: Mat }
   | { type: 'tracer'; to: V3 }
   | { type: 'hit'; target: number; zone: Zone; dmg: number; kill: boolean; p: V3; dist: number }
-  | { type: 'dry' | 'land' | 'jump' | 'step' | 'cycle' | 'reloadDone' | 'reloadCancel' | 'shellIn' | 'magIn' | 'magOut' | 'boltBack'; v?: number }
+  | { type: 'dry' | 'land' | 'jump' | 'step' | 'cycle' | 'reloadDone' | 'reloadCancel' | 'shellIn' | 'magIn' | 'magOut' | 'boltBack' | 'melee'; v?: number }
   | { type: 'reloadStart'; empty: boolean; time: number }
   | { type: 'swap'; weapon: WeaponId };
 
@@ -41,6 +41,9 @@ export class Player {
   state: GunState = 'raise'; stateT = 0; stateLen = 0.3; reloadEmpty = false; inserted = false;
   cool = 0; ads = 0; sprintOut = 0; bloom = 0; burst = 0; sinceShot = 9; cycled = true;
   private fireHeld = false; private jumpHeld = false; private jumpBuf = 0; private coyote = 0; private stepAcc = 0; private queued = 0; private armed = false;
+  meleeT = 9; private meleeHeld = false;
+  /** Sondergenehmigung: Nachladen im Sprint. */
+  runReload = false;
   shots = 0; hp = 100; sinceHurt = 9;
   /** Schaden nehmen. Erholung beginnt nach 4 s Ruhe. */
   hurt(d: number) { this.hp = Math.max(0, this.hp - d); this.sinceHurt = 0; }
@@ -60,11 +63,12 @@ export class Player {
     return Math.min(s.max + (this.grounded ? 0 : 1.8), hip * (1 - this.ads) + (this.sinceShot > 0.3 && w1(this.def) ? 0 : s.ads) * this.ads + this.bloom * (1 - this.ads * 0.85));
   }
 
-  step(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
+  step(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[], moveWorld = world) {
     this.prev = { ...this.pos }; this.prevEye = this.eye;
     this.yaw = inp.yaw; this.pitch = inp.pitch;
     this.sinceHurt += DT; if (this.sinceHurt > 4 && this.hp > 0) this.hp = Math.min(100, this.hp + 45 * DT);
-    this.move(inp, world, ev);
+    this.move(inp, moveWorld, ev);
+    this.melee(inp, world, targets, ev);
     this.weapon(inp, world, targets, ev);
   }
 
@@ -76,7 +80,7 @@ export class Player {
     const wantCrouch = inp.crouch;
     if (wantCrouch) this.crouching = true;
     else if (this.crouching && this.canStand(world)) this.crouching = false;
-    this.sprinting = inp.sprint && mz > 0.5 && !this.crouching && !inp.ads && !inp.fire && this.queued <= 0 && !this.armed && this.sinceShot > 0.25 && this.state !== 'reload' && this.state !== 'reloadStart';
+    this.sprinting = inp.sprint && mz > 0.5 && !this.crouching && !inp.ads && !inp.fire && this.queued <= 0 && !this.armed && this.sinceShot > 0.25 && (this.runReload || (this.state !== 'reload' && this.state !== 'reloadStart'));
     if (this.sprinting) this.sprintOut = w.sprintOut; else this.sprintOut = Math.max(0, this.sprintOut - DT);
     const base = this.crouching ? MOVE.crouch : this.sprinting ? MOVE.sprint : MOVE.walk;
     const speed = base * w.moveMul * (1 - this.ads * (1 - w.adsMoveMul)) * (mz < 0 ? 0.88 : 1);
@@ -125,6 +129,15 @@ export class Player {
       this.pos[ax] = d > 0 ? b.min[ax] - MOVE.radius - 1e-4 : b.max[ax] + MOVE.radius + 1e-4;
       this.vel[ax] = 0;
     }
+  }
+
+  /** Kolbenstoss: 0,12 s Ausholen, 1,7 m Reichweite, 0,65 s bis zum naechsten. Rettet, ersetzt aber keine Munition. */
+  private melee(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
+    const pressed = !!inp.melee && !this.meleeHeld; this.meleeHeld = !!inp.melee; const was = this.meleeT; this.meleeT += DT;
+    if (pressed && was > 0.65) { this.meleeT = 0; ev.push({ type: 'melee' }); if (this.state === 'reload' && !this.inserted) { this.state = 'ready'; ev.push({ type: 'reloadCancel' }); } }
+    if (was < 0.12 && this.meleeT >= 0.12) { const o = this.eyePos(); let best = 1.7, who: Hittable | null = null, zone: Zone = 'torso';
+      for (const [a, b] of [[0, 0], [0, -0.25], [0.22, -0.1], [-0.22, -0.1], [0, -0.5]] as const) { const d = dirFrom(this.yaw + a, clamp(this.pitch + b, -1.5, 1.5)), wall = rayWorld(world, o, d, best); for (const t of targets) { if (!t.alive) continue; const h = t.ray(o, d, wall ? wall.t : best); if (h && h.t < best) { best = h.t; who = t; zone = h.zone; } } }
+      if (who) { const kill = who.damage(80, zone), d = dirFrom(this.yaw, this.pitch); ev.push({ type: 'hit', target: who.id, zone: 'torso', dmg: 80, kill, p: v3(o.x + d.x * best, o.y + d.y * best, o.z + d.z * best), dist: best }); } }
   }
 
   private weapon(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
@@ -180,7 +193,7 @@ export class Player {
 
     // Feuern
     const trigger = w.mode === 'auto' ? inp.fire || this.queued > 0 : this.queued > 0 || this.armed;
-    if (trigger && this.state === 'ready' && this.sprintOut <= 0 && this.cool <= 1e-9) {
+    if (trigger && this.state === 'ready' && this.meleeT > 0.45 && this.sprintOut <= 0 && this.cool <= 1e-9) {
       if (g.mag > 0) this.shoot(w, g, world, targets, ev);
       else if (pressed) { ev.push({ type: 'dry' }); this.queued = 0; }
     }
@@ -225,7 +238,7 @@ export class Player {
       const p = v3(o.x + d.x * best, o.y + d.y * best, o.z + d.z * best);
       if (i < 3) ev.push({ type: 'tracer', to: p });
       if (who) {
-        const dmg = damageAt(w, best) * w.zone[zone], kill = who.damage(dmg, zone), e = agg.get(who.id);
+        const dmg = damageAt(w, best) * w.zone[zone] * (g.up ? 1.35 : 1), kill = who.damage(dmg, zone), e = agg.get(who.id);
         if (e) { e.dmg += dmg; e.kill ||= kill; if (zone === 'head') e.zone = 'head'; } else agg.set(who.id, { zone, dmg, kill, p, dist: best });
       } else if (wh) ev.push({ type: 'impact', p, n: wh.n, mat: wh.mat });
     }

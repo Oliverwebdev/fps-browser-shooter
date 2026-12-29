@@ -1,0 +1,20 @@
+{
+ "toeten": {
+  "sekundenUeberlebt": 79,
+  "standardfehler": 8.5,
+  "welle": 5.67,
+  "gitter": 29
+ },
+ "schonen": {
+  "sekundenUeberlebt": 42,
+  "standardfehler": 3.9,
+  "welle": 5.2,
+  "gitter": 67
+ },
+ "klug": {
+  "sekundenUeberlebt": 50,
+  "standardfehler": 6.7,
+  "welle": 5.3,
+  "gitter": 66
+ }
+}

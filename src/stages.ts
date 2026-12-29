@@ -1,0 +1,42 @@
+import * as THREE from 'three';
+import { DT, Rng, v3, type Box } from './sim/core';
+import { Player, type Input, type SimEvent } from './sim/player';
+import { Range } from './sim/range';
+import { FlowField, Horde } from './sim/horde';
+import { Schleuse, type MapEvent } from './sim/schleuse';
+import { WEAPON_ORDER } from './data/weapons';
+import { OFFICE_LAMP, RANGE_BOXES, RANGE_LIGHTS, RANGE_SPAWN } from './data/range';
+import { BOUNDS, LAMPS_DIM, LAMPS_ON, START, STATIC } from './data/maps/schleuse1';
+import { type Baker, POWER, TargetView, buildWorld, rangeDressing } from './render/world';
+import { HordeView } from './render/undead';
+import { Office } from './render/office';
+import { SchleuseView } from './render/schleuseView';
+/** Was die Zielhilfe und das automatische Feuern sehen duerfen. */
+export interface AimTarget { x: number; z: number; lo: number; hi: number; ray(o: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, m: number): unknown }
+export interface Stage { id: 'range' | 'schleuse'; group: THREE.Group; player: Player; yaw: number; flesh: boolean; boxes(): Box[]; step(i: Input, ev: SimEvent[]): MapEvent[] | 'start' | 'go' | 'done' | null; update(dt: number, time: number, alpha: number): void; aim(): AimTarget[]; light(x: number, z: number): number; warm(on: boolean): void }
+
+export class RangeStage implements Stage {
+  id = 'range' as const; group = new THREE.Group(); player = new Player(WEAPON_ORDER, new Rng(42)); yaw = RANGE_SPAWN.yaw; range = new Range(new Rng((Date.now() & 0xffff) | 1)); flesh = false; horde: Horde | null = null; private hv: HordeView | null = null; private tv: TargetView; private office: Office; private baker: Baker; private t = 0; private N: number;
+  constructor(small: boolean, onStamp: () => void, private best: () => number, private lang: () => 'de' | 'en') {
+    const w = buildWorld(RANGE_BOXES, [...RANGE_LIGHTS, OFFICE_LAMP], small ? 1.6 : 1); this.baker = w.baker; this.tv = new TargetView(this.range); this.office = new Office(onStamp); this.group.add(w.group, rangeDressing(RANGE_LIGHTS), this.tv.group, this.office.group); this.player.pos = v3(RANGE_SPAWN.x, 0, RANGE_SPAWN.z); this.player.prev = { ...this.player.pos };
+    this.N = location.hash === '#horde' ? 200 : 0; if (this.N) { this.flesh = true; this.horde = new Horde(new FlowField(RANGE_BOXES, -8, -58, 8, 6), new Rng(5)); this.hv = new HordeView(this.N + 40); this.group.add(this.hv.mesh); this.tv.group.visible = false; const r = new Rng(3); while (this.horde.list.length < this.N) { const x = r.range(-7, 7), z = r.range(-57, -12); if (!this.horde.field.solid[this.horde.field.idx(x, z)]) this.horde.spawn(x, z, 1.5); } }
+  }
+  boxes() { return RANGE_BOXES; }
+  step(i: Input, ev: SimEvent[]) { const p = this.player, h = this.horde; p.step(i, RANGE_BOXES, h ? h.list : this.range.targets, ev); for (const e of ev) if (e.type === 'reloadDone' || (e.type === 'shot' && e.last)) p.gun.reserve = p.def.reserve; if (!h) return this.range.step(ev); h.step(p); this.t += DT; if (h.living < this.N) h.spawn(h.list.length % 2 ? -5 : 5, -56, 1.5 + Math.min(2, this.t / 60)); if (p.hp <= 0) { p.pos = v3(0, 0, 3.2); p.hp = 100; for (const u of h.list) if (u.alive && u.pos.z > -14) u.damage(999, 'torso'); } return null; }
+  update(dt: number, time: number, a: number) { POWER.value = 1; this.tv.update(time); this.office.update(dt, this.range, this.best(), this.lang()); if (this.hv && this.horde) this.hv.update(this.horde, a); }
+  aim() { return this.horde ? this.horde.list.filter((u) => u.alive).map((u) => ({ x: u.pos.x, z: u.pos.z, lo: 0.95, hi: 1.6, ray: u.ray.bind(u) })) : this.range.targets.filter((t) => t.alive).map((t) => ({ x: t.pos.x, z: t.pos.z, lo: t.def.start ? 1.2 : 0.95, hi: t.def.start ? 1.75 : 1.68, ray: t.def.start ? () => null : t.ray.bind(t) })); }
+  light(x: number, z: number) { return this.baker.at(x, 1.2, z, 0, 1, 0)[0]; }
+  warm(on: boolean) { if (this.hv) this.hv.mesh.count = on ? 1 : 0; }
+}
+export class SchleuseStage implements Stage {
+  id = 'schleuse' as const; group = new THREE.Group(); sim!: Schleuse; player!: Player; yaw = START.yaw; flesh = true; private hv = new HordeView(64); private view!: SchleuseView; private b1: Baker; private b2: Baker; private pow = 0; private menuT = 0;
+  constructor(small: boolean) { const w = buildWorld(STATIC, LAMPS_DIM, small ? 1 : 0.6, { lamps2: LAMPS_ON, ambient: 0.1, outside: (x, y, z) => y < 0 || y > 4.02 || x < -4.05 || x > 24.05 || z > 0.05 || z < -12.05 }); this.b1 = w.baker; this.b2 = w.baker2!; this.group.add(w.group, this.hv.mesh); this.restart(); }
+  restart() { if (this.view) { this.group.remove(this.view.group); this.view.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); } const p = new Player(['amts58'], new Rng((Date.now() & 0xffff) | 1)); p.pos = v3(START.x, 0, START.z); p.prev = { ...p.pos }; this.player = p; this.sim = new Schleuse(p, new Rng((Date.now() >> 3) | 1)); this.view = new SchleuseView(this.sim); this.group.add(this.view.group); this.pow = 0; }
+  boxes() { return this.sim.shotWorld; }
+  step(i: Input, ev: SimEvent[]) { if (this.sim.forceSwap >= 0) { i.swap = this.sim.forceSwap; this.sim.forceSwap = -1; } return this.sim.step(i, ev); }
+  update(dt: number, time: number, a: number) { const w = this.sim.power ? 1 : 0; this.pow += (w - this.pow) * Math.min(1, dt * (this.pow < 0.3 && w ? 1.2 : 5)); const fl = this.pow > 0.03 && this.pow < 0.93 ? (Math.sin(time * 47) > 0.1 ? 1 : 0.25) : 1; POWER.value = this.pow * fl; this.menuT += dt; this.view.update(dt, time); this.hv.update(this.sim.horde, a); }
+  aim() { return this.sim.horde.list.filter((u) => u.alive).map((u) => ({ x: u.pos.x, z: u.pos.z, lo: 0.95, hi: 1.55, ray: u.ray.bind(u) })); }
+  light(x: number, z: number) { return this.b1.at(x, 1.2, z, 0, 1, 0)[0] * 1.3 + this.b2.at(x, 1.2, z, 0, 1, 0)[0] * this.pow; }
+  warm(on: boolean) { this.hv.mesh.count = on ? 1 : 0; this.view.warm(on); }
+}
+void BOUNDS;

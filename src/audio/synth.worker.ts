@@ -49,5 +49,19 @@ for (const id of ['regel76', 'kurz9', 'kahl12', 'fern8', 'amts58'] as WeaponId[]
     m('stamp', 0.4, (t, r) => Math.sin(6.283 * (110 - t * 180) * t) * Math.exp(-t / 0.05) + nz(r, t, 0.02) * 0.6 + click(t - 0.12, 300, 0.02) * 0.25);
     m('beep', 0.14, (t) => Math.sin(6.283 * 880 * t) * Math.min(1, t * 200) * (t < 0.12 ? 0.4 : 0));
 
+    // Untote: raue Stimmbaender durch zwei Formanten
+    { const voice = (len: number, f0: number, dir: number, seed: number) => { let ph = 0, a1 = 0, a2 = 0, b1 = 0, b2 = 0; return make(len, (t, r) => { const u = t / len, f = f0 * (1 + dir * u * 0.35 + 0.05 * Math.sin(t * 31 + seed)) * (1 + (r.next() - 0.5) * 0.09); ph += f / SR; const src = ((ph % 1) * 2 - 1) * 0.7 + (r.next() * 2 - 1) * 0.35, w1 = (6.283 * (430 + 170 * Math.sin(u * 3))) / SR, w2 = (6.283 * (1050 - 250 * u)) / SR; a1 += w1 * (src - a2 - a1 * 0.22); a2 += w1 * a1; b1 += w2 * (src - b2 - b1 * 0.2); b2 += w2 * b1; return Math.tanh((a1 + b1 * 0.55) * 1.1) * 0.6 * Math.min(1, t * 12) * Math.min(1, (len - t) * 5) * (0.7 + 0.3 * Math.sin(t * (17 + seed))); }, seed); };
+      send('groan', [0, 1, 2, 3, 4, 5].map((k) => voice(1.1 + (k % 3) * 0.35, 62 + k * 9, k % 2 ? -1 : 0.6, k + 3))); send('snarl', [0, 1, 2].map((k) => voice(0.45, 118 + k * 16, 0.9, k + 21))); send('zdie', [0, 1, 2].map((k) => voice(0.8, 104 + k * 12, -1.7, k + 41))); }
+    m('flesh', 0.16, (t, r) => Math.sin(6.283 * (150 - t * 500) * t) * Math.exp(-t / 0.03) * 0.8 + nz(r, t, 0.02) * 0.35, 3);
+    m('relay', 0.5, (t, r) => click(t, 1500, 0.01) * 0.7 + nz(r, t, 0.006) * 0.8 + click(t - 0.16, 900, 0.02) * 0.9 + nz(r, t - 0.16, 0.012) * 0.7 + Math.sin(6.283 * 100 * t) * (t > 0.18 ? 0.12 : 0));
+    m('lock', 0.7, (t, r) => Math.sin(6.283 * (62 - t * 25) * t) * Math.exp(-t / 0.14) * 1.1 + click(t, 210, 0.09) * 0.7 + nz(r, t, 0.03) * 0.6 + click(t - 0.11, 330, 0.06) * 0.35, 2);
+    { let l = 0; m('hiss', 1.6, (t, r) => { l += (r.next() * 2 - 1 - l) * (0.75 * Math.exp(-t * 1.4) + 0.08); return l * Math.exp(-t / 0.6) * Math.min(1, t * 40) * 0.9; }); }
+    { let l = 0; m('grind', 1.25, (t, r) => { l += (r.next() * 2 - 1 - l) * 0.06; return (l * 1.8 + Math.sin(6.283 * 47 * t) * 0.25 + Math.sin(6.283 * 94 * t + Math.sin(t * 60)) * 0.2) * Math.min(1, t * 8) * Math.min(1, (1.25 - t) * 8); }); }
+    m('hammer', 0.5, (t, r) => click(t, 780, 0.06) * 0.8 + click(t, 1930, 0.03) * 0.5 + nz(r, t, 0.008) * 0.8 + Math.sin(6.283 * 140 * t) * Math.exp(-t / 0.03) * 0.5, 3);
+    m('siren', 1.5, (t) => { const f = 330 + 190 * t; return (Math.sin(6.283 * f * t) * 0.5 + Math.sin(6.283 * f * 2 * t) * 0.25) * Math.min(1, t * 10) * Math.min(1, (1.5 - t) * 10) * 0.7; });
+    m('swing', 0.22, (t, r) => nz(r, t, 0.07) * 0.22 * Math.sin(Math.min(1, t / 0.16) * 3.14));
+    m('hurt', 0.35, (t, r) => Math.sin(6.283 * (88 - t * 110) * t) * Math.exp(-t / 0.08) * 1.1 + nz(r, t, 0.03) * 0.4);
+    m('coin', 0.3, (t) => click(t, 2100, 0.03) * 0.5 + click(t - 0.07, 2650, 0.05) * 0.5);
+    m('deny', 0.3, (t) => Math.sign(Math.sin(6.283 * 130 * t)) * 0.18 * (t < 0.1 || (t > 0.14 && t < 0.26) ? 1 : 0));
 send('hall', hall(1.7));
 let lp = 0; send('hum', [make(6, (t, r) => { lp += (r.next() * 2 - 1 - lp) * 0.02; return lp * 1.1 * (0.8 + 0.2 * Math.sin((6.283 * t) / 6)) + Math.sin(6.283 * 50 * t) * 0.012 + Math.sin(6.283 * 100 * t) * 0.008; }, 3)]);

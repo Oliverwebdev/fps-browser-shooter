@@ -1,0 +1,22 @@
+{
+ "decken A schonen": 7,
+ "decken A toeten": 7,
+ "decken B schonen": 24,
+ "decken B toeten": 7,
+ "decken EFFEKT": 17,
+ "flucht A schonen": 0,
+ "flucht A toeten": 0,
+ "flucht B schonen": 0,
+ "flucht B toeten": 0,
+ "flucht EFFEKT": 0,
+ "zielIn7s": {
+  "decken A schonen": 100,
+  "decken A toeten": 100,
+  "decken B schonen": 100,
+  "decken B toeten": 100,
+  "flucht A schonen": 100,
+  "flucht A toeten": 100,
+  "flucht B schonen": 0,
+  "flucht B toeten": 100
+ }
+}

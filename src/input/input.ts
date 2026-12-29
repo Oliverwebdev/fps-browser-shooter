@@ -7,8 +7,8 @@ export class Controls {
   yaw = 0; pitch = 0; active = false; touch = isTouch(); lookMul = 1; dx = 0; dy = 0; swapTo = -1; adsOn = false; lastFireAt = 0; onPause = () => {}; editing = false;
   private k = new Set<string>(); /** Kurze Tipper zwischen zwei Bildern: gelten genau einen Simulationsschritt. */ private tap = new Set<string>(); private mouse = 0; private stick = { id: -1, x: 0, y: 0, mx: 0, mz: 0 }; private look = new Map<number, { x: number; y: number; t: number }>(); private btn = new Map<number, TouchId>(); private crouchT = false; auto = false;
   root = document.createElement('div'); private els = {} as Record<TouchId, HTMLElement>; private base = document.createElement('div'); private knob = document.createElement('div');
-  constructor(cv: HTMLElement, private set: Settings, private weapons: number, private cur: () => number) {
-    addEventListener('keydown', (e) => { if (!this.active) return; if (['Space', 'Tab', 'ControlLeft', 'KeyC'].includes(e.code)) e.preventDefault(); if (e.repeat) return; this.k.add(e.code); this.tap.add(e.code); const n = /^Digit([1-9])$/.exec(e.code); if (n && +n[1]! <= weapons) this.swapTo = +n[1]! - 1; if (e.code === 'KeyQ') this.next(1); });
+  constructor(cv: HTMLElement, private set: Settings, private weapons: () => number, private cur: () => number) {
+    addEventListener('keydown', (e) => { if (!this.active) return; if (['Space', 'Tab', 'ControlLeft', 'KeyC'].includes(e.code)) e.preventDefault(); if (e.repeat) return; this.k.add(e.code); this.tap.add(e.code); const n = /^Digit([1-9])$/.exec(e.code); if (n && +n[1]! <= weapons()) this.swapTo = +n[1]! - 1; if (e.code === 'KeyQ') this.next(1); });
     addEventListener('keyup', (e) => this.k.delete(e.code)); addEventListener('blur', () => this.release());
     cv.addEventListener('mousedown', (e) => { if (!this.active || this.touch) return; this.mouse |= 1 << e.button; if (e.button === 0) { this.lastFireAt = e.timeStamp; this.tap.add('fire'); } if (e.button === 2 && set.toggleAds) this.adsOn = !this.adsOn; });
     addEventListener('mouseup', (e) => { this.mouse &= ~(1 << e.button); }); addEventListener('contextmenu', (e) => e.preventDefault());
@@ -17,19 +17,19 @@ export class Controls {
     document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && this.active && !this.touch) this.onPause(); });
     this.buildTouch();
   }
-  private next(d: number) { this.swapTo = (this.cur() + d + this.weapons) % this.weapons; }
+  private next(d: number) { this.swapTo = (this.cur() + d + this.weapons()) % this.weapons(); }
   turn(x: number, y: number) { x *= this.lookMul; y *= this.lookMul * (this.set.invertY ? -1 : 1); this.yaw -= x; this.pitch = clamp(this.pitch - y, -1.5, 1.5); this.dx += x; this.dy += y; }
   release() { this.k.clear(); this.tap.clear(); this.mouse = 0; this.stick.id = -1; this.stick.mx = this.stick.mz = 0; this.look.clear(); this.btn.clear(); this.base.style.opacity = '0'; for (const e of Object.values(this.els)) e.classList.remove('on'); }
   read(): Input {
     const i = emptyInput(), k = this.k, tp = this.tap, has = (b: TouchId) => [...this.btn.values()].includes(b);
     i.mx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + this.stick.mx; i.mz = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + this.stick.mz;
     i.yaw = this.yaw; i.pitch = this.pitch; i.fire = !!(this.mouse & 1) || has('fire') || tp.has('fire') || this.auto; i.ads = this.touch || this.set.toggleAds ? this.adsOn : !!(this.mouse & 4);
-    i.sprint = k.has('ShiftLeft') || (this.stick.mz > 0.92 && Math.abs(this.stick.mx) < 0.45 && !this.adsOn && !i.fire); i.crouch = k.has('ControlLeft') || k.has('KeyC') || this.crouchT; i.jump = k.has('Space') || has('jump') || tp.has('Space') || tp.has('jump'); i.reload = k.has('KeyR') || has('reload') || tp.has('KeyR') || tp.has('reload'); tp.clear(); i.swap = this.swapTo; this.swapTo = -1;
+    i.sprint = k.has('ShiftLeft') || (this.stick.mz > 0.92 && Math.abs(this.stick.mx) < 0.45 && !this.adsOn && !i.fire); i.crouch = k.has('ControlLeft') || k.has('KeyC') || this.crouchT; i.jump = k.has('Space') || has('jump') || tp.has('Space') || tp.has('jump'); i.reload = k.has('KeyR') || has('reload') || tp.has('KeyR') || tp.has('reload'); i.use = k.has('KeyE') || k.has('KeyF') || has('use') || tp.has('KeyE') || tp.has('KeyF') || tp.has('use'); i.melee = k.has('KeyV') || has('melee') || tp.has('KeyV') || tp.has('melee'); i.swap = this.swapTo; this.swapTo = -1; tp.clear();
     if (i.sprint && this.crouchT) this.crouchT = false; return i;
   }
   private buildTouch() {
     const r = this.root; r.className = 'touch'; this.base.className = 'stick'; this.knob.className = 'knob'; this.base.append(this.knob); r.append(this.base);
-    const ico: Record<TouchId, string> = { fire: '<circle cx="12" cy="12" r="4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', ads: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.4"/>', reload: '<path d="M19 12a7 7 0 1 1-2-5M17 2v5h-5"/>', jump: '<path d="M5 14l7-7 7 7M5 20l7-7 7 7"/>', crouch: '<path d="M5 6l7 7 7-7M4 19h16"/>', swap: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>' };
+    const ico: Record<TouchId, string> = { fire: '<circle cx="12" cy="12" r="4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', ads: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.4"/>', reload: '<path d="M19 12a7 7 0 1 1-2-5M17 2v5h-5"/>', jump: '<path d="M5 14l7-7 7 7M5 20l7-7 7 7"/>', crouch: '<path d="M5 6l7 7 7-7M4 19h16"/>', swap: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>', use: '<path d="M7 12V6a1.6 1.6 0 0 1 3.200 0v5V4.500a1.600 1.600 0 0 1 3.200 0V11V6a1.600 1.600 0 0 1 3.200 0v8a6 6 0 0 1-6 6c-3 0-4.500-2-6.500-6"/>', melee: '<path d="M4 20l9-9M13 11l5-7 2 2-7 5zM9 11l4 4"/>' };
     for (const id of Object.keys(ico) as TouchId[]) { const b = document.createElement('div'); b.className = 'tb ' + id; b.dataset.id = id; b.innerHTML = `<svg viewBox="0 0 24 24">${ico[id]}</svg>`; r.append(b); this.els[id] = b; }
     this.layout(); addEventListener('resize', () => this.layout());
     r.addEventListener('pointerdown', (e) => {
@@ -48,5 +48,7 @@ export class Controls {
   }
   selected: TouchId = 'fire'; onSelect: (id: TouchId) => void = () => {};
   layout() { const s = Math.min(innerWidth, innerHeight) / 100; for (const [id, e] of Object.entries(this.els)) { const t = this.set.touch[id as TouchId], d = Math.max(48, 15 * s * t.s); e.style.width = e.style.height = d + 'px'; e.style.right = t.x * s - d / 2 + 'px'; e.style.bottom = t.y * s - d / 2 + 'px'; } }
+  /** Tasten, die nur manchmal Sinn haben, erscheinen nur dann. */
+  context(use: boolean, melee: boolean) { if (this.editing) return; this.els.use.style.visibility = use ? '' : 'hidden'; this.els.melee.style.visibility = melee ? '' : 'hidden'; }
   sync() { this.els.ads.classList.toggle('held', this.adsOn); this.els.crouch.classList.toggle('held', this.crouchT); }
 }

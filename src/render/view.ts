@@ -11,7 +11,7 @@ const pulse = (a: number, b: number, c: number, d: number, x: number) => ss(a, b
 /** Waffe in der Hand. Alles hier ist reine Darstellung und haengt nur von der Simulation ab, nie umgekehrt. */
 export class ViewModel {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(54, 1, 0.01, 5); private rig = new THREE.Group(); private guns = new Map<WeaponId, GunModel>(); private L = buildHand(true, false); private R = buildHand(false, true); private L2 = buildHand(true, true); private fill = new THREE.DirectionalLight(0xe9e6da, 0.9);
-  private back = new Spring(300, 20); private up = new Spring(300, 20); private roll = new Spring(260, 18); private sx = new Spring(120, 15); private sy = new Spring(120, 15); private land = new Spring(170, 15); private sprint = 0; private walk = 0; private move = 0; private side = 1; private t = 0; cyc = 9; private flash: THREE.Mesh; private flashT = 0; private key: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private fl: THREE.PointLight; last = false; shake = 0; private bright = 1;
+  private back = new Spring(300, 20); private up = new Spring(300, 20); private roll = new Spring(260, 18); private sx = new Spring(120, 15); private sy = new Spring(120, 15); private land = new Spring(170, 15); private sprint = 0; private walk = 0; private move = 0; private side = 1; private t = 0; cyc = 9; private flash: THREE.Mesh; private flashT = 0; private key: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private fl: THREE.PointLight; last = false; shake = 0; private bright = 1; private jab = 9;
   tune = { kick: 1, sway: 1, bob: 1 };
   constructor(flash: THREE.Texture, env: THREE.Texture) {
     this.scene.environment = env; this.scene.environmentIntensity = 1.1; this.scene.add(this.rig); this.key = new THREE.DirectionalLight(0xfff0d2, 2.1); this.key.position.set(-0.5, 1.4, 0.5); this.hemi = new THREE.HemisphereLight(0xdfe4d8, 0x39352c, 1.0); this.fill.position.set(0.1, 0.35, 1); this.scene.add(this.key, this.hemi, this.fill);
@@ -22,6 +22,8 @@ export class ViewModel {
   /** Zum Vorwaermen alles sichtbar schalten. Rueckgabe stellt den Zustand wieder her. */
   showAll() { const l: [THREE.Object3D, boolean, boolean][] = []; this.rig.traverse((o) => { l.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); return () => { for (const [o, v, f] of l) { o.visible = v; o.frustumCulled = f; } }; }
   shot(id: WeaponId, ads: number) { const k = WEAPONS[id].kick, m = this.tune.kick * (1 - ads * 0.5); for (const s of [this.back, this.up]) { s.k = k.stiff; s.c = k.damp; } this.back.v += k.back * 34 * m; this.up.v += k.up * 0.0175 * 30 * m * (1 - ads * 0.45); this.side = -this.side; this.roll.v += this.side * k.roll * 0.0175 * 26 * m; this.flashT = 0.045; this.cyc = 0; this.shake = Math.min(1.4, this.shake + k.shake); this.flash.rotation.z = Math.random() * 6.28; const s = id === 'kahl12' || id === 'fern8' ? 0.34 : id === 'regel76' ? 0.25 : 0.19; this.flash.scale.setScalar(s * (0.85 + Math.random() * 0.35)); }
+  /** Kolbenstoss */
+  melee() { this.jab = 0; }
   landed(v: number) { this.land.v -= Math.min(1.4, v * 0.14); }
   muzzleWorld(world: THREE.PerspectiveCamera, out: THREE.Vector3) { out.copy(this.flash.position); this.rig.localToWorld(out); const s = Math.tan((world.fov * Math.PI) / 360) / Math.tan((this.cam.fov * Math.PI) / 360); out.x *= s; out.y *= s; return out.multiplyScalar(2.2).applyMatrix4(world.matrixWorld); }
   update(p: Player, dt: number, dx: number, dy: number, light: number) {
@@ -33,6 +35,7 @@ export class ViewModel {
     const s = this.sprint * (1 - a); pos.x += s * -0.015; pos.y -= s * 0.045; rot.y += s * 0.62; rot.x -= s * 0.3; rot.z += s * 0.18; pos.x += s * Math.sin(this.walk) * 0.022; pos.y += s * Math.abs(Math.sin(this.walk)) * 0.017;
     pos.x += sx * 0.055; pos.y += sy * 0.045 + ld * 0.05; rot.y += sx * 0.28; rot.x += sy * 0.22 - ld * 0.12; rot.z += sx * 0.32;
     if (!p.grounded) pos.y += clamp(-p.vel.y * 0.004, -0.02, 0.02) * (1 - a);
+    this.jab += dt; if (this.jab < 0.6) { const w1 = ss(0, 0.07, this.jab) * (1 - ss(0.07, 0.12, this.jab)), h = ss(0.07, 0.14, this.jab) * (1 - ss(0.2, 0.55, this.jab)); pos.z += w1 * 0.05 - h * 0.2; pos.x -= h * 0.1; pos.y += h * 0.05; rot.y += h * 1.0 - w1 * 0.2; rot.z += h * 0.5; rot.x -= h * 0.25; }
     // Wechseln
     let q = 0; if (p.state === 'drop') q = ss(0, 1, p.stateT / p.stateLen); if (p.state === 'raise') q = 1 - ss(0, 1, p.stateT / p.stateLen); pos.y -= q * 0.24; rot.x -= q * 0.75; rot.z += q * 0.35;
     const mag = new THREE.Vector3(); let magVis = true, bolt = 0, pump = 0; const hand = g.left.clone(); let handOff = 0; if (g.shell) g.shell.visible = false;

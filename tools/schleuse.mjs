@@ -1,0 +1,15 @@
+// Bilder der Schleuse aus festen Blickwinkeln
+import { chromium } from 'playwright-core'; import { preview } from 'vite'; import { existsSync } from 'node:fs';
+const s = await preview({ preview: { port: 4182 } }); const exe = ['/opt/pw-browsers/chromium/chrome-linux64/chrome', '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', process.env.CHROME].find((p) => p && existsSync(p)); const b = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const pg = await b.newPage({ viewport: { width: 960, height: 540 }, locale: 'de-DE' }), er = []; pg.on('pageerror', (e) => er.push(e.message)); pg.on('console', (m) => m.type() === 'error' && er.push(m.text())); await pg.goto('http://localhost:4182/?manual'); await pg.waitForFunction(() => window.__dd?.marks.ready); await pg.evaluate(() => __dd.tick(3)); await pg.screenshot({ path: 'tmp/z0.png' });
+await pg.evaluate(() => { document.querySelector('.go').click(); __dd.ctl.onPause = () => {}; __dd.set.quality = 'mid'; });
+const V = [ // Name, x, y(Nord), Blick, Vorbereitung
+  ['start', 1.4, 1.4, -0.55, ''], ['welle', 4.6, 2.2, 0.75, 'S.wave=3;S.toSpawn=0;for(const [x,y] of [[1.2,5],[1.8,7.2],[2.6,7],[0.8,8]])S.horde.spawn(x,-y,1.2)'], ['uhr', 1.7, 10.2, 1.3, ''], ['tor', 3, 7.2, -1.35, 'S.south=S.power=true;S.dirty=true;S.clock=10;S.player.pos.y=0'], ['druckraum', 7, 5, -1.2, 'S.clock=5'], ['ost', 19, 8.6, 0.95, ''], ['pult', 17.4, 9.4, -1.55, ''], ['gitter', 7, 11, -1.57, 'S.north=true;S.grille=true;S.grilleT=11;S.dirty=true;for(let i=0;i<7;i++)S.horde.spawn(11+i*.45,-(10.6+(i%2)*.7),1.5)'], ['hausm', 7.3, 10.9, -1.57, 'S.grille=false;S.dirty=true;const u=S.horde.spawn(9,-11,2,300);S.makeJanitor(u);'], ['boss', 1, 1.6, -0.35, 'S.horde.list.length=0;S.wave=8;S.spawnBoss([]);S.boss.u.pos.x=3.2;S.boss.u.pos.z=-8.5;S.boss.cd=0;S.boss.u.hold=false'] ];
+const nur = process.argv[2]?.split(',');
+await pg.evaluate(() => { window.setTimeout = ((o) => (f, t) => o(f, t > 5000 ? t * 30 : t))(window.setTimeout); });
+for (const [n, x, y, yaw, pre] of V) {
+  const ms = await pg.evaluate(([x, y, yaw, pre, shot]) => { const S = __dd.sim, p = S.player, t = performance.now(), set = () => { p.pos.x = x; p.pos.z = -y; p.pos.y = 0; p.prev = { ...p.pos }; p.vel = { x: 0, y: 0, z: 0 }; __dd.ctl.yaw = yaw; __dd.ctl.pitch = -0.02; p.hp = 100; p.sinceHurt = 9; }; S.over = false; S.pauseT = 1e9; S.horde.list.length = 0; new Function('S', pre)(S); set(); __dd.tick(shot ? (pre.includes('makeJ') ? 100 : 40) : 1); set(); __dd.tick(1); return performance.now() - t; }, [x, y, yaw, pre, !nur || nur.includes(n)]);
+  if (!nur || nur.includes(n)) { await pg.screenshot({ path: `tmp/z_${n}.png`, timeout: 90000 }); console.log(n, Math.round(ms), 'ms'); }
+}
+await pg.evaluate(() => { const S = __dd.sim; S.player.hp = 0; S.wave = 7; S.kills = 83; S.heads = 31; S.time = 412; __dd.tick(20); }); await pg.waitForTimeout(900); await pg.screenshot({ path: 'tmp/z_ende.png', timeout: 90000 });
+console.log(er, await pg.evaluate(() => JSON.stringify([__dd.stats().calls, __dd.stats().tris, __dd.marks]))); await b.close(); await s.close(); process.exit(0);
