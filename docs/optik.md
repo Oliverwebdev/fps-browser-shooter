@@ -1,0 +1,25 @@
+# Wie Schleuse 1 Tiefe gewinnt
+
+**Vor jedem Effekt** West nach [Raumplan](neustart-raum.md) als Muster bauen. Die Ansicht von 01 muss schon ohne Farbe an der Silhouette erkennbar sein. In den Bildern zu 23a8c35 haben der Koffer auf dem Spind, das Pumpengehäuse und das Pult zu ähnliche Kanten. Ein spiegelnder Quader bleibt ein Quader. Große Rundungen und reale Fugen modellieren, Profilkanten 4–12 mm fasen. Kein zusätzliches Bloom. Lightmap, SSAO, Bloom und ACES bilden den Vergleichsstand.
+
+## Reihenfolge und Kostenrahmen
+
+RX 5700 XT, WebGL2, 2560 × 1212 **interne** Pixel, 60 Hz. Die ms sind geschätzte zusätzliche GPU-Zeit pro Bild für die jeweilige Variante, keine Messung. Die letzte Zahl ist die harte Obergrenze für den gepaarten p95-Zuwachs. Der frühere p99 von 8.5 ms stammt aus einem anderen Stand. Neu messen. Keine Zusage für UE5-Gleichwertigkeit.
+
+| Rang | Variante | Ziel ms / Limit ms | Sofort zurücknehmen, wenn … |
+|---|---|---|---|
+| 1 | Materialantwort. Kachelbare Detailnormalen im Tangentenraum auf Lack, Glasur und Stein. Eine RG-Normale, Rauheit in B, Verschleißmaske in A. Mips, 4× anisotrop, Detail zwischen 4 und 9 m ausblenden. Die gebackene diffuse Beleuchtung behalten, gerichtetes Streiflicht und Spiegelglanz mit der gestörten Normale berechnen. | 0.20–0.45 / 0.60 | beim Seitwärtsschritt der Lack glitzert, Fugen wie Beulen lesen oder sich West und Ost nur anhand der Farbe unterscheiden. Rückfall auf reine Rauheitsmaske. |
+| 2 | Bewegte Schatten. Eine dominante reale Leuchte je sichtbarer Hauptzone, zunächst nur eine 1024²-Tiefenkarte insgesamt, 3×3 PCF. Animierte vereinfachte Körper aus denselben Gelenken für die nächsten zwölf Figuren bis 10 m. Auch auf Wand und Spind empfangen. Nur direkten Anteil abdunkeln. Bestehende Kontaktschatten für Füße, Rest und liegende Körper. | 0.55–1.05 / 1.30 | Schatten durch Wände sichtbar sind, vom Fuß über 5 cm abheben oder beim Zonenwechsel springen. Quelle in 0.2 s aus- und einblenden. Rückfall auf Kontaktschatten. |
+| 3 | Nasser Boden. Pro Raum eine vorab erzeugte, räumlich korrigierte Umgebungskarte mit Rauheitsstufen, zwei Zustände für Strom. Nur im Pumpengang und an frischen Lachen lokale Lichtstreifen mit Fresnel und aufgebrochener Wasserkante. Keine zweite Szene pro Bild, keine Figuren in statischen Spiegeln. | 0.15–0.40 / 0.55 | Türen im falschen Zustand auftauchen, eine ganze Etage glänzt oder Reflexe am Bildschirmrand verschwinden. Bewegliche Objekte aus der Aufnahme lassen, zur Not nur die Leuchten spiegeln. |
+| 4 | Lichtnebel. Maximal zwei begrenzte Volumen an 01 und über dem Rost, halbe Breite und Höhe, vier Tiefenproben, weicher Tiefentest. | 0.35–0.75 / 0.90 | Köpfe in 8 m gegen den Hintergrund an Kontrast verlieren oder Kegel durch Gitter und Augenhöhe schneiden. Staub nur nahe der Quelle. |
+| 5 | Haut. Dickenmaske an Ohr, Nase und Fingern, schwaches warmes Gegenlicht nur auf Haut, kein zweiter Szenenpass. | 0.10–0.25 / 0.35 | Stoff mitglüht, Gesichter wächsern wirken oder bei 3 m kein Unterschied erkennbar bleibt. Dann in individuelle Gesichtszüge investieren. |
+| 6 | Zeitliche Kantenglättung. Erst mit voriger Kamera und vorigen Knochen jedes Körpers, Tiefenvergleich und Begrenzung auf Nachbarfarben. Visier, Waffe und HUD danach. Verlauf bei Neustart, Auflösungswechsel und Kamerasprung verwerfen. | 0.9–1.8 / 2.0 | ein einzelnes Nachbild am Visier, Stempelhebel oder Arm bleibt. Zuerst räumliche Kantenglättung gegenprüfen. |
+
+Die drei ersten Eingriffe zusammen dürfen höchstens 2.45 ms zusätzlich kosten. Bei knapper Zeit zuerst den nassen Boden vereinfachen. Niedrig behält Architektur, Materialfarben, Lichtführung und Fußkontakt. Keine Pflicht für Float-Renderziele oder Timer-Erweiterungen beim Start. Ersatzkörper, direkter Aufbau ohne Worker und gesperrter Start bei doppeltem Grafikfehler bleiben Pflicht.
+
+## Messung und Freigabe
+
+1. Chrome auf Olivers Rechner, festes internes Format kontrollieren, automatische Auflösung aus, identischer Seed und Kamerapfad. Nach fertigem Licht und Shaderaufwärmung dreimal je 60 s abwechselnd Basis und Kandidat messen. Zweiter Durchlauf mit Vorschaugröße 846 × 1260. Leerer Start, Schwenk 01 zum Spind, 24 Läufer vor offenem Tor, 34 Leichen am nassen Gang, schnelle Drehung im Anschlag. Blut an und aus.
+2. GPU per EXT_disjoint_timer_query_webgl2 asynchron messen, ungültige Intervalle verwerfen, keinen blockierenden Readback im Spiel. Ohne Erweiterung nur Bildabstände und CPU-Zeit angeben. VSync bei 16.67 ms beweist keine freie GPU-Zeit. Kosten der Lichtberechnung, Speicher und Zeit bis spielbar separat erfassen.
+3. Gesamtziel GPU p95 ≤13.5 ms, p99 ≤15.5 ms, weniger als 1 % Bildabstände über 20 ms, Eingabe bis Bild p95 höchstens 2 ms schlechter bei mindestens 100 Eingaben. Wenn die Basis schon scheitert, dort anfangen. Jeden Effekt einzeln und alle drei gemeinsam prüfen. Unter Last keine neuen Shader kompilieren.
+4. Oliver bekommt je zwei unbeschriftete bewegte Ausschnitte in wechselnder Folge. Wir behalten einen Effekt, wenn der Raum dreidimensionaler wirkt und er die erste Gefahr mindestens genauso schnell erkennt. Bevor der Raum trägt, kein weiterer Vollbildfilter.
