@@ -28,10 +28,10 @@ export const SHUTTERS: Box[] = LANES.map((l) => plan(l.dir < 0 ? -0.12 : 20, l.m
 export const START = { ...at(4.8, 1.2), yaw: 1.07, pitch: 0.21 };
 /** Bodenfeld nur ueber die begehbaren Raeume. */
 export const BOUNDS = [-1, -14.5, 21, 2.5] as const;
-export type ShopId = 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'wende' | 'pruef' | 'atem' | 'vor' | 'wieder' | 'nach' | 'permit' | 'upgrade' | 'card' | 'desk';
+export type ShopId = `tor:${string}` | 'regel' | 'fern' | 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'wende' | 'pruef' | 'atem' | 'vor' | 'wieder' | 'nach' | 'permit' | 'upgrade' | 'card' | 'desk';
 export interface Shop { id: ShopId; x: number; z: number; price: number; label: { de: string; en: string }; face?: number }
 /** Waffenplaetze und Automaten. */
-export const GUN_SHOP: Partial<Record<ShopId, WeaponId>> = { mp: 'kurz9', shotgun: 'kahl12', wende: 'wende16', pruef: 'pruef3' };
+export const GUN_SHOP: Partial<Record<ShopId, WeaponId>> = { mp: 'kurz9', shotgun: 'kahl12', wende: 'wende16', pruef: 'pruef3', regel: 'regel76', fern: 'fern8' };
 export const PERK_SHOP: Partial<Record<ShopId, Platz>> = { atem: 'atemzulage', vor: 'vorarbeiter', wieder: 'wiedervorlage', nach: 'nachschlag' };
 export const PERK_NAME: Record<Platz, { de: string; en: string }> = { atemzulage: { de: 'Atemzulage', en: 'Breath bonus' }, vorarbeiter: { de: 'Vorarbeiter', en: 'Foreman' }, wiedervorlage: { de: 'Wiedervorlage', en: 'Resubmission' }, nachschlag: { de: 'Nachschlag', en: 'Second helping' }, anschluss: { de: 'Anschluss', en: 'Connection' }, badaufsicht: { de: 'Badaufsicht', en: 'Pool watch' }, schluesselgewalt: { de: 'Schlüsselgewalt', en: 'Key authority' }, wetterdienst: { de: 'Wetterdienst', en: 'Weather service' } };
 export const SHOPS: Shop[] = [
@@ -52,3 +52,7 @@ export const LAMPS_ON = [...tint(tube(L([[3, 3.3, 4.35, 0.68], [3, 9.5, 4.35, 0.
 export const LAMPS_DIM = [...tint(L([[15, 3.4, 2.8, 0.34]]), [0.56, 0.84, 1]), ...tint(L([[19, 10.8, 2.6, 0.29]]), [1, 0.62, 0.32]), ...tint(L([[4.6, 2.4, 2.8, 0.38]]), [1, 0.56, 0.27]), ...tint(L([[1.1, 8.1, 2.8, 0.31], [5.75, 6.1, 2.7, 0.34], [1.62, 0.5, 3.86, 0.2]]), [1, 0.68, 0.39]), ...L([[7.2, 1, 2.3, 0.2], [10, -1, 2.9, 0.34], [12.8, 1, 2.3, 0.2], [10, 12.9, 2.6, 0.34], [10, 6, 2.7, 0.2]]),
   /* Jeder Arbeitsraum hat seine eigene Lichtfarbe */ ...LANES.flatMap((l) => tint(L([[l.mx + l.dir * 1.6, l.my, 4.8, 0.48], [l.mx + l.dir * 4.6, l.my, 4.5, 0.82], [l.mx + l.dir * 6.2, l.my + l.tdir * 1.5, 4.9, 0.4]]), [[1, 0.72, 0.42], [0.62, 0.9, 1], [0.7, 1, 0.78], [1, 0.86, 0.5]][l.nr - 1]!))];
 export const spawnV = (s: { x: number; z: number }) => v3(s.x, 0, s.z);
+
+/** Alles, was eine Karte der Spiellogik liefert. */
+export interface Karte { fest: Box[]; grenzen: readonly [number, number, number, number]; zelle: number; ausgaben: readonly LaneDef[]; laeden: Box[]; kauf: Shop[]; tore: Box[] }
+export const SCHLEUSE: Karte = { fest: STATIC, grenzen: BOUNDS, zelle: 0.25, ausgaben: LANES, laeden: SHUTTERS, kauf: SHOPS, tore: [GATE_A, GATE_B] };

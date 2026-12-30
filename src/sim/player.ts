@@ -1,5 +1,5 @@
 import type { HitGroup, ImpactResult } from '../data/impact';
-import { type Box, type Rng, type V3, type Mat, DT, DEG, approach, clamp, dirFrom, rayWorld, v3 } from './core';
+import { type Box, type Rng, type V3, type Mat, DT, DEG, approach, clamp, dirFrom, nahe, rayWorld, v3 } from './core';
 import { MOVE } from '../data/movement';
 import { arsenalStart, arsenalTick, treffer } from './arsenal';
 import { SPECIAL, WEAPONS, type WeaponDef, type WeaponId, type Zone, damageAt } from '../data/weapons';
@@ -77,7 +77,7 @@ export class Player {
     this.prev = { ...this.pos }; this.prevEye = this.eye;
     this.yaw = inp.yaw; this.pitch = inp.pitch;
     this.sinceHurt += DT; if (this.sinceHurt > 4 && this.hp > 0) this.hp = Math.min(100, this.hp + 45 * DT);
-    this.move(inp, moveWorld, ev);
+    this.move(inp, nahe(moveWorld, this.pos.x, this.pos.z, 1.5), ev);
     this.melee(inp, meleeWorld, targets, ev);
     this.weapon(inp, world, targets, ev);
   }

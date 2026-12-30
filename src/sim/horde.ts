@@ -14,7 +14,7 @@ export class FlowField {
   w: number; h: number; solid: Uint8Array; dist: Uint16Array; private queue: Int32Array; private last = -1;
   constructor(boxes: Box[], public x0: number, public z0: number, x1: number, z1: number, public cell = 0.5, r = 0.3) {
     this.w = Math.ceil((x1 - x0) / cell); this.h = Math.ceil((z1 - z0) / cell); const n = this.w * this.h; this.solid = new Uint8Array(n); this.soft = new Uint8Array(n); this.dist = new Uint16Array(n).fill(65535); this.queue = new Int32Array(n);
-    for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) { const x = x0 + (i + 0.5) * cell, z = z0 + (j + 0.5) * cell; if (boxes.some((b) => !b.noCollide && b.min.y < 1.6 && b.max.y > 0.3 && x > b.min.x - r && x < b.max.x + r && z > b.min.z - r && z < b.max.z + r)) this.solid[j * this.w + i] = 1; }
+    /* Je Koerper nur seine Zellen: eine Stadt waere sonst Sekunden beschaeftigt */ for (const b of boxes) { if (b.noCollide || b.min.y >= 1.6 || b.max.y <= 0.3) continue; const i0 = Math.max(0, Math.floor((b.min.x - r - x0) / cell - 0.5)), i1 = Math.min(this.w - 1, Math.ceil((b.max.x + r - x0) / cell)), j0 = Math.max(0, Math.floor((b.min.z - r - z0) / cell - 0.5)), j1 = Math.min(this.h - 1, Math.ceil((b.max.z + r - z0) / cell)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + (i + 0.5) * cell, z = z0 + (j + 0.5) * cell; if (x > b.min.x - r && x < b.max.x + r && z > b.min.z - r && z < b.max.z + r) this.solid[j * this.w + i] = 1; } }
   }
   idx(x: number, z: number) { return clamp(Math.floor((z - this.z0) / this.cell), 0, this.h - 1) * this.w + clamp(Math.floor((x - this.x0) / this.cell), 0, this.w - 1); }
   /** Nach dem Bewegen von Toren: gesperrte Zellen neu bestimmen. */

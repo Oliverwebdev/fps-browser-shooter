@@ -1,5 +1,5 @@
 import { crawlJoints } from '../sim/anatomie';
-import type { Box } from '../sim/core';
+import { type Box, nahe } from '../sim/core';
 /** Skelett der Untoten: 15 Gelenkpunkte. Animation und Fallphysik schreiben dieselben Punkte, deshalb geht das eine nahtlos ins andere ueber. */
 export const J = { pel: 0, neck: 1, head: 2, shL: 3, shR: 4, elL: 5, elR: 6, haL: 7, haR: 8, hipL: 9, hipR: 10, knL: 11, knR: 12, anL: 13, anR: 14 } as const;
 export const NJ = 15, NB = 13;
@@ -71,7 +71,7 @@ export class Body {
   fall(vx: number, vy: number, vz: number, dir: { x: number; y: number; z: number }, force: number, head: boolean, boxes: Box[], dtFrame: number) {
     this.rag = true; this.still = 0; this.acc = 0; const p = this.p, q = this.q, h = 1 / 90, r = (k: number) => { const x = Math.sin(this.seed * 311.7 + k * 91.3) * 43758.5; return x - Math.floor(x) - 0.5; }; for (let i = 0; i < NJ; i++) { const own = (c: number) => Math.max(-2.5, Math.min(2.5, (p[i * 3 + c]! - q[i * 3 + c]!) / Math.max(0.008, dtFrame) - (c === 0 ? vx : c === 1 ? vy : vz))) * 0.5, up = i <= 4, w = head ? (i === 2 ? 1.5 : i === 1 ? 0.8 : up ? 0.45 : 0.08) : up || i === 0 ? 0.85 : i < 9 ? 0.55 : 0.12; const V = [vx + own(0) + dir.x * force * w + r(i) * 0.5, vy + own(1) + (dir.y * force + 0.35) * w, vz + own(2) + dir.z * force * w + r(i + 20) * 0.5]; for (let c = 0; c < 3; c++) q[i * 3 + c] = p[i * 3 + c]! - V[c]! * h; }
     /* Beine geben nach: eins zuerst */ const k = this.seed > 0.5 ? 11 : 12, fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw); q[k * 3]! -= fx * 0.022; q[k * 3 + 2]! -= fz * 0.022;
-    const x = p[0]!, y = p[1]!, z = p[2]!; this.near = boxes.filter((b) => b.max.x > x - 3 && b.min.x < x + 3 && b.max.z > z - 3 && b.min.z < z + 3 && b.max.y > y - 3 && b.min.y < y + 2);
+    const x = p[0]!, y = p[1]!, z = p[2]!; this.near = nahe(boxes, x, z, 3).filter((b) => b.max.x > x - 3 && b.min.x < x + 3 && b.max.z > z - 3 && b.min.z < z + 3 && b.max.y > y - 3 && b.min.y < y + 2);
   }
   sim(dt: number) { if (this.still > 0.7) return; this.acc = Math.min(0.06, this.acc + dt); while (this.acc >= 1 / 90) { this.acc -= 1 / 90; this.sub(1 / 90); } }
   private sub(h: number) {

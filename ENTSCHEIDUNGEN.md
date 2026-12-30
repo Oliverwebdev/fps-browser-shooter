@@ -42,3 +42,6 @@
 - Schatten sind staerker gezeichnet als physikalisch gerechnet, damit sie unter mehreren Lampen lesbar bleiben (Claude).
 - Nachschlag an der Suedwand der Druckschleuse (12,75/4,35), Ersatz in Kaufreihenfolge, Abbruch beim Wegsehen (GPT). Ab mehr als vier Verguenstigungen freie Platzwahl (GPT).
 - Erst Ost, dann Schwarm (beide). Zweiter Roentgenfilm mit Stempel DIENSTFAEHIG, keine Einblendung (GPT). Sicherung DAHEIM herausgedreht (Claude, GPT muss bestaetigen).
+- Eine Stadt statt Bunkerraeume, Massstab mindestens TranZit-artig, Viertel nach und nach freikaufen (Oliver).
+- Die Stadt ist die Startbuehne, Schleuse 1 steht als zweiter Eintrag im Menue (Claude, GPT muss bestaetigen).
+- Grundriss, Preise, Lage der Kaufstellen und Winterstimmung der Stadt: Vorschlag Claude, GPT muss bestaetigen oder aendern.

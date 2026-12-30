@@ -43,7 +43,11 @@ export function rayBox(o: V3, d: V3, min: V3, max: V3, maxT: number, n?: V3): nu
   if (n) { n.x = ax === 0 ? sg : 0; n.y = ax === 1 ? sg : 0; n.z = ax === 2 ? sg : 0; }
   return t0;
 }
+/** Grosse Welten hinterlegen hier ihr Raster. Alle Strahlen und Umkreisfragen laufen dann nur ueber die beruehrten Zellen. */
+export const BESCHLEUNIGT = new WeakMap<object, { ray(o: V3, d: V3, maxT: number): RayHit | null; near(x: number, z: number, r: number): Box[] }>();
+export const nahe = (boxes: Box[], x: number, z: number, r: number): Box[] => BESCHLEUNIGT.get(boxes)?.near(x, z, r) ?? boxes;
 export function rayWorld(boxes: Box[], o: V3, d: V3, maxT: number): RayHit | null {
+  const g = BESCHLEUNIGT.get(boxes); if (g) return g.ray(o, d, maxT);
   let best = maxT, hit: RayHit | null = null;
   const n = v3();
   for (const b of boxes) {

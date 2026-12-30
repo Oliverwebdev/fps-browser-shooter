@@ -91,3 +91,14 @@
 - NICHT belegt: Vorteil gegenueber Zufall. Kontakte liegen in allen Gruppen nahe 100 % der Einsaetze, der Probelaeufer ist dafuer untauglich. GPTs Ziel von 15 Prozentpunkten ist offen.
 - GPTs vier Befunde an aafe624 behoben, Gegenproben laufen mit. vitest 237 bestanden, 1 uebersprungen; browsertest und sichtbar alles ok (danach nur ein Schild um 0,6 m versetzt).
 - Offen: Vollbildtest mit Ereigniszeiten statt 2,5 s Pause (GPT).
+
+## 30.12.2026, nachts · Neuer Massstab: die Stadt (ROHBAU)
+- Oliver: Schleuse 1 ist viel zu klein, gewollt ist eine ganze Stadt zum Freikaufen und Erkunden. Der Umbau von Sued, Nord und Druckraum ist deshalb gestoppt. Schleuse 1 bleibt im Menue und soll spaeter ein Ort unter der Stadt werden.
+- Begehbar: 150 x 150 m, fuenf Bezirke (Bahnhof, Siedlung, Markt, Kur, Zeche), 15 Kauftueren, sechs betretbare Gebaeude, Foerderturm als Fernziel, Nacht mit Mondschatten, Schnee, Lampen. Tote steigen aus Gullys, Graebern und Kellertueren.
+- Der Grundriss (src/data/stadt/entwurf.ts) ist ein Vorschlag von Claude. GPTs Masterplan (gpt/stadt) steht noch aus und entscheidet ueber Name, Ziel, Geschichte, Bahn, Strom, Kiste, Sondergegner.
+- Fehlt noch ausdruecklich: Geschichte, Raetsel, Bahn, Fallen, Kiste, Sondergegner, Bosse, Untergrund, Obergeschosse, lernender Schwarm in der Stadt, eigene Klangkulisse.
+- Bewegung und Schuesse suchen Koerper jetzt ueber ein Raster (src/sim/raster.ts).
+- HUD neu: Plaketten mit Ladezustand, Waffensilhouette, Rollenzaehler, Schadensrichtung. Von GPT noch nicht geprueft.
+- GPTs Schwarmmessung (docs/schwarm-messung.md): Lernwirkung NICHT belegt (+4 und +1 Prozentpunkte, Ziel 15). Erst wieder Thema, wenn die Stadt den Platz dafuer hat.
+- Bildrate der Stadt auf echter Hardware und auf dem Handy: ungemessen. Zeichenaufrufe 60 bis 650 je Blick, rund 0,5 Mio. Dreiecke.
+- Pruefen: `node tools/stadttest.mjs` (Eingabe), `node tools/stadt.mjs name,name` (Bilder).
