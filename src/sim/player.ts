@@ -55,7 +55,8 @@ export class Player {
   runReload = false;
   shots = 0; hp = 100; sinceHurt = 9;
   /** Schaden nehmen. Erholung beginnt nach 4 s Ruhe. */
-  hurt(d: number) { this.hp = Math.max(0, this.hp - d); this.sinceHurt = 0; }
+  /** Woher der letzte Schlag kam, fuer die Anzeige. */ hurtFrom: { x: number; z: number } | null = null;
+  hurt(d: number, from: { x: number; z: number } | null = null) { this.hurtFrom = from && { x: from.x, z: from.z }; this.hp = Math.max(0, this.hp - d); this.sinceHurt = 0; }
 
   constructor(ids: WeaponId[], public rng: Rng) {
     this.guns = ids.map((id) => newGun(id, ++this.uid));

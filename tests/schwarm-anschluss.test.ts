@@ -7,7 +7,6 @@ import {Einsatz} from '../src/sim/einsatz'
 import {KNOTEN,optionen} from '../src/data/maps/schwarm1'
 import type {Plan,Taktik} from '../src/sim/schwarm'
 
-const befund=process.env.BEFUNDE==='1'?it:it.fails
 function aufbau(taktik:Taktik='vorbesetzung',ausgang='L'){
  const s=new Schleuse(new Player(['amts58'],new Rng(1)),new Rng(3))
  const o=optionen(false,false,false).find(a=>a.knoten==='WS'&&a.ausgang===ausgang&&a.taktik===taktik)!
@@ -64,7 +63,7 @@ it('Nicht erreichbarer Restweg löst alle Bindungen',()=>{
  expect(step(ids)).toEqual([{art:'sperre'}])
  expect([e.stand,b.auftrag,b.hold,b.goal]).toEqual(['aus',false,false,null])
 })
-befund('Warnzeit zählt beim Einstieg auf der Gegenspur mit',()=>{
+it('Warnzeit zählt beim Einstieg auf der Gegenspur mit',()=>{
  const {e,spawn,step}=aufbau('gegenlauf')
  const a=spawn(4.7,3);spawn(4.7,6);spawn(1,10)
  step();expect(e.stand).toBe('warnung')
@@ -73,7 +72,7 @@ befund('Warnzeit zählt beim Einstieg auf der Gegenspur mit',()=>{
  const k=e.team.find(k=>k.u===a)!
  expect(k.rolle.punkte[k.i]).toEqual([4.7,8.8])
 })
-befund('Prüfung vor Start nach Durchqueren des offenen Tors in der Warnsekunde',()=>{
+it('Prüfung vor Start nach Durchqueren des offenen Tors in der Warnsekunde',()=>{
  const {e,s,spawn,step,p}=aufbau('vorbesetzung','R')
  s.power=s.south=true;p.x=11;p.z=-6
  s.gates[0]!.solid=false;s['refresh']()
@@ -82,7 +81,7 @@ befund('Prüfung vor Start nach Durchqueren des offenen Tors in der Warnsekunde'
  for(let j=0;j<60;j++){a.pos.x+=.025;step()}
  expect(e.stand).toBe('aus')
 })
-befund('Direkter freier Schallweg von 5.66 m ist hörbar',()=>{
+it('Direkter freier Schallweg von 5.66 m ist hörbar',()=>{
  const {s,spawn}=aufbau()
  const u=spawn(4.7,4.8),p={x:.7,y:0,z:-.8,eye:1.55,klick:true}
  s.field.update(p.x,p.z)

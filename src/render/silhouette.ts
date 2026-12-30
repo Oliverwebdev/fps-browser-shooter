@@ -1,0 +1,9 @@
+import * as THREE from 'three';
+import type { WeaponId } from '../data/weapons';
+import { buildGun } from './gunModels';
+const done = new Map<string, string>();
+/** Seitenansicht der echten Waffe als Bild fuer die Anzeige. Kein eigenes Bildmaterial noetig, neue Waffen kommen von selbst dazu. */
+export function silhouette(id: WeaponId, farbe = '#e9e1c9'): string {
+  const k = id + farbe, alt = done.get(k); if (alt) return alt; const g = buildGun(id).root, T: number[] = [], v = new THREE.Vector3(); g.updateMatrixWorld(true); g.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; let q: THREE.Object3D | null = o, an = true; while (q && q !== g) { an &&= q.visible; q = q.parent; } if (!an) return; const P = o.geometry.attributes.position as THREE.BufferAttribute, I = o.geometry.index as THREE.BufferAttribute | null, n = I ? I.count : P.count; for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(o.matrixWorld); T.push(-v.z, v.y); } });
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (let i = 0; i < T.length; i += 2) { x0 = Math.min(x0, T[i]!); x1 = Math.max(x1, T[i]!); y0 = Math.min(y0, T[i + 1]!); y1 = Math.max(y1, T[i + 1]!); } const s = Math.min(470 / (x1 - x0), 150 / (y1 - y0)), c = document.createElement('canvas'); c.width = 480; c.height = 160; const d = c.getContext('2d')!; d.fillStyle = d.strokeStyle = farbe; d.lineWidth = 0.8; const X = (x: number) => 475 - (x1 - x) * s, Y = (y: number) => 80 - (y - (y0 + y1) / 2) * s; for (let i = 0; i < T.length; i += 6) { d.beginPath(); d.moveTo(X(T[i]!), Y(T[i + 1]!)); d.lineTo(X(T[i + 2]!), Y(T[i + 3]!)); d.lineTo(X(T[i + 4]!), Y(T[i + 5]!)); d.closePath(); d.fill(); d.stroke(); } g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); const u = c.toDataURL(); done.set(k, u); return u;
+}

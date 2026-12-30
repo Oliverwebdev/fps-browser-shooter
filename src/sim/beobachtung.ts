@@ -1,7 +1,7 @@
 import type { Box } from './core';
 import { rayWorld, v3 } from './core';
 import type { Knoten, Schnitt } from '../data/maps/schwarm1';
-import type { FlowField, Undead } from './horde';
+import { type FlowField, type Undead, wegLaenge } from './horde';
 import type { Ereignis } from './schwarm';
 /** Uebersetzt das laufende Spiel in das, was lebende Zeugen wirklich sehen und hoeren. Regeln: GPT, docs/schwarm-anschluss.md. Hier steht kein Wissen, das ein Toter nicht haben kann. */
 /** Eindeutig je Leben, Figuren werden wiederverwendet. */
@@ -28,7 +28,7 @@ export class Beobachter {
     const k = raus?.k ?? this.at(x, n), seher: { u: Undead; meter: number; winkelGrad: number }[] = []; for (const u of tote) { if (!wach(u)) continue; const s = sieht(u, p, p.eye, wand); if (s) seher.push({ u, ...s }); }
     if (seher.length) for (const q of this.knoten) { const meter = Math.hypot(x - q.k[0], n - q.k[1]); if (meter >= 4) out.push({ art: 'abstand', spieler: sp, knoten: q.id, meter }); }
     if (k) { const standzone = Math.abs(x - k.k[0]) <= 0.85 && Math.abs(n - k.k[1]) <= 0.55; for (const { u, meter, winkelGrad } of seher) out.push({ art: 'sicht', spieler: sp, knoten: k.id, zeuge: zeuge(u), meter, winkelGrad, ...(raus ? { ausgang: raus.s.id } : {}), standzone });
-      if (p.klick) for (const u of tote) { if (!wach(u)) continue; const d = feld.dist[feld.idx(u.pos.x, u.pos.z)]!; if (d !== 65535 && d * feld.cell <= 7) out.push({ art: 'nachladen', spieler: sp, knoten: k.id, zeuge: zeuge(u), schallweg: d * feld.cell }); } }
+      if (p.klick) for (const u of tote) { if (!wach(u)) continue; const luft = Math.hypot(u.pos.x - x, u.pos.z - p.z); if (luft > 7) continue; const d = frei(u, p, p.eye, wand) ? luft : wegLaenge(feld, u.pos.x, u.pos.z, 8); if (d <= 7) out.push({ art: 'nachladen', spieler: sp, knoten: k.id, zeuge: zeuge(u), schallweg: d }); } }
     return out;
   }
 }
