@@ -5,6 +5,7 @@ import type { MapEvent } from './sim/schleuse';
 import { WEAPONS } from './data/weapons';
 import { RangeStage, SchleuseStage, type Stage } from './stages';
 import { LINES, Voice } from './audio/voice';
+import { T } from './ui/text';
 import { AMBIENT, GORE, LOW } from './render/world';
 import { gpuSurfaces } from './render/surfaces';
 import { LM } from './render/lightmap';
@@ -53,7 +54,7 @@ let lockInfo = 'nicht versucht', denied = 0;
 /** Maus einfangen: erst ohne Mausbeschleunigung, dann normal, sonst mit freier Maus weiterspielen. */
 function grab() {
   if (denied >= 2) { ctl.setFree(true); document.body.classList.add('free'); return; }
-  const free = (why: string) => { if (document.pointerLockElement) return; denied++; lockInfo = 'verweigert: ' + why; ctl.setFree(true); document.body.classList.add('free'); if (denied === 1) ui.say(set.lang === 'de' ? 'Maus an den Bildrand bewegen, um weiterzudrehen. Esc: Pause.' : 'Move the mouse to the edge to keep turning. Esc: pause.', 6); };
+  const free = (why: string) => { if (document.pointerLockElement) return; denied++; lockInfo = 'verweigert: ' + why; ui.nolock = true; ctl.setFree(true); document.body.classList.add('free'); if (denied === 1) ui.say(set.lang === 'de' ? 'Maus an den Bildrand bewegen, um weiterzudrehen. Esc: Pause.' : 'Move the mouse to the edge to keep turning. Esc: pause.', 6); };
   const C = cv as unknown as { requestPointerLock?(o?: object): Promise<void> | undefined }; const again = () => { try { const r = C.requestPointerLock!(); r?.catch?.((e: Error) => free(e.name + ' ' + e.message)); } catch (e) { free(String(e)); } };
   try { if (!C.requestPointerLock) return free('fehlt'); const q = C.requestPointerLock({ unadjustedMovement: true }); q?.catch?.((e: Error) => { if (e.name === 'NotSupportedError') again(); else free(e.name + ' ' + e.message); }); } catch (e) { free(String(e)); }
   setTimeout(() => { if (playing && !tuning && !document.pointerLockElement && !ctl.free) free('keine Antwort'); }, 700);
@@ -62,10 +63,19 @@ document.addEventListener('pointerlockchange', () => { if (document.pointerLockE
 document.addEventListener('pointerlockerror', () => { if (lockInfo === 'nicht versucht') lockInfo = 'Fehler'; });
 /** Vollbild haelt die Maus sicher im Spiel. Erst die Maus einfangen, dann Vollbild: So reicht ein Klick fuer beides. */
 let fsUntil = 0; function full() { const d = document.documentElement; if (!set.fullscreen || document.fullscreenElement || !d.requestFullscreen || !document.fullscreenEnabled) return; fsUntil = performance.now() + 1500; d.requestFullscreen({ navigationUI: 'hide' }).then(() => { setTimeout(() => { fsUntil = 0; if (playing && !tuning && !document.pointerLockElement && !ctl.touch) { denied = Math.min(denied, 1); grab(); } }, 250); }).catch((e: Error) => { fsUntil = 0; lockInfo += ' | Vollbild: ' + e.name; if (playing && !document.pointerLockElement && !ctl.free) grab(); }); }
-function pause() { if (!playing) return; playing = false; ctl.active = false; ctl.setFree(false); document.body.classList.remove('free'); ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
+/** Ohne Mausfang (GPT): Verlaesst der Zeiger das Spiel, friert der Dienst ein. Weiter nur mit bewusstem Klick, der nie schiesst. */
+let frozen = false; const ice = document.createElement('button'); ice.className = 'ice'; ice.hidden = true; document.body.append(ice);
+function freeze() { if (!playing || frozen || tuning || ctl.touch || document.pointerLockElement) return; frozen = true; ctl.active = false; ctl.release(); ice.textContent = T[set.lang].resumeClick; ice.hidden = false; }
+function thaw() { if (!frozen) return; frozen = false; ice.hidden = true; ctl.release(); if (playing) { ctl.active = true; last = performance.now(); acc = 0; } }
+ice.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation(); }); ice.addEventListener('click', (e) => { e.stopPropagation(); thaw(); }); document.documentElement.addEventListener('mouseleave', () => { if (ctl.free) freeze(); });
+addEventListener('keydown', (e) => { if (frozen && e.code === 'Escape') { thaw(); pause(); } });
+function pause() { if (!playing) return; frozen = false; ice.hidden = true; playing = false; ctl.active = false; ctl.setFree(false); document.body.classList.remove('free'); ctl.release(); if (document.pointerLockElement) document.exitPointerLock(); ui.playing(false); }
 ctl.onPause = () => { if (performance.now() < fsUntil && !document.hidden) return; pause(); }; ui.onPauseBtn = pause;
+/** Freigabe je Szene (GPT): true erst, wenn dort eine Figur nachweislich zu sehen ist. Text = Grund der Sperre. */
+const free = new Map<Stage, true | string>();
+ui.onRetry = () => { free.delete(stage); ui.hold(false); void warm(); };
 ui.onPlay = (id) => {
-  if (id !== stage.id) { show(id); void warm(); } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); freshBlood(); toldOpen = 0; ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
+  if (id !== stage.id) { show(id); void warm(); } if (free.get(stage) !== true) { ui.hold(typeof free.get(stage) === 'string'); return; } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); freshBlood(); toldOpen = 0; ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
   denied = 0; mark('play'); snd.start(); mark('audio'); last = performance.now(); snd.setVolume(set.volume); playing = true; ctl.active = true; ui.playing(true); last = performance.now(); acc = 0;
   if (ctl.touch) { void document.documentElement.requestFullscreen?.().then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}); }
   else { grab(); full(); }
@@ -137,7 +147,7 @@ let busy = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntrie
 let hiddenN = 0; document.addEventListener('visibilitychange', () => { marks.visChanges = ++hiddenN; });
 let gameT = 0; const manual = new URLSearchParams(location.search).has('manual');
 function frame(now: number) {
-  if (!manual) requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = clamp(raw, 0, 0.1);
+  if (!manual) requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = frozen ? 0 : clamp(raw, 0, 0.1);
   const player = stage.player, range = stage instanceof RangeStage ? stage.range : null;
   if (playing) {
     if (raw > 0) frames.push(raw * 1000); if (frames.length > 7200) frames.shift(); ctl.ads = player.ads; ctl.edge(dt); assist(dt); acc += dt; const t0 = performance.now(); let n = 0;
@@ -160,9 +170,9 @@ function frame(now: number) {
 }
 /** Shader aller Waffen und Effekte im Hintergrund uebersetzen und einmal klein zeichnen. Sonst stockt der erste Moment im Spiel. */
 async function warm() {
-  await stage.ready; mark('bodies');
+  const st = stage; await st.ready; mark('bodies');
   /* Niemand tritt gegen Unsichtbare an: erst pruefen, dann freigeben */
-  const hv = stage.hv; if (hv) { let bad = ''; R.debug.onShaderError = (g, p, v, f) => { bad = (g.getShaderInfoLog(v) || g.getShaderInfoLog(f) || g.getProgramInfoLog(p) || 'Shader').slice(0, 300); console.error('Shaderfehler', bad); }; let n = 0; try { n = hv.probe(R); } catch (e) { bad = String(e); } if (n < 60) { hv.plain(bad || `nur ${n} Bildpunkte`); hv.probe(R); } R.debug.onShaderError = null; mark('sicht'); } ui.ready();
+  const hv = st.hv; let shown = true, bad = ''; if (hv) { R.debug.onShaderError = (g, p, v, f) => { bad = (g.getShaderInfoLog(v) || g.getShaderInfoLog(f) || g.getProgramInfoLog(p) || 'Shader').slice(0, 300); console.error('Shaderfehler', bad); }; let n = 0; try { n = hv.probe(R); } catch (e) { bad = String(e); } if (n < 60) { hv.plain(bad || `nur ${n} Bildpunkte`); try { shown = hv.probe(R) >= 60; } catch (e) { shown = false; bad = String(e); } } R.debug.onShaderError = null; mark('sicht'); } free.set(st, shown || bad || 'unsichtbar'); if (stage !== st) return; if (shown) ui.ready(); else ui.hold(true);
   view.update(stage.player, 0.001, 0, 0, 1); const back = view.showAll(); fx.warm(true); stage.warm(true);
   try { R.setRenderTarget(post.target); const c = [R.compileAsync(scene, cam), R.compileAsync(view.scene, view.cam)]; R.setRenderTarget(null); await Promise.all(c); /* Direkt auf die Leinwand, denn ein Zwischenziel braeuchte andere Shader. Der naechste Frame ueberzeichnet es sofort. */ if (location.hash !== '#frisch-ohne') { view.showAll(); fx.warm(true); stage.warm(true); post.render(scene, cam, { scene: view.scene, cam: view.cam }, 0, 1); } } finally { back(); fx.warm(false); stage.warm(false); mark('warm'); }
 }
