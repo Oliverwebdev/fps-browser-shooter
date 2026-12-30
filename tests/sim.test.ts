@@ -46,7 +46,7 @@ describe('Waffen', () => {
       const ev = run(p, 60 / RPM(id) * (w.mag + 1) + 1, (i, t) => { i.fire = w.mode === 'auto' ? true : Math.round(t / DT) % 2 === 0; }).filter((e) => e.type === 'shot');
       expect(ev.length).toBeGreaterThanOrEqual(w.mag);
       const q = mk(id); run(q, 1, () => {}); let n = 0; const s = run(q, 3, (i) => { i.fire = w.mode === 'auto' ? true : n++ % 2 === 0; }).filter((e) => e.type === 'shot').length;
-      const soll = Math.min(w.mag, Math.floor(3 / (60 / RPM(id))) + 1); expect(Math.abs(s - soll)).toBeLessThanOrEqual(N(id));
+      const soll = Math.min(id === 'wende16' ? 2 * w.mag : w.mag, Math.floor(3 / (60 / RPM(id))) + 1); expect(Math.abs(s - soll)).toBeLessThanOrEqual(N(id));
       const z = mk(id); z.gun.mag = 1; run(z, 6, (i, t) => { i.reload = t > 0.9 && t < 0.95; }); expect(z.gun.mag).toBe(w.mag); expect(z.gun.reserve).toBe(w.reserve - w.mag + 1);
     });
     it(`${w.name}: erster gezielter Schuss trifft auf 25 m die Mitte`, () => { const p = mk(id); run(p, 1.5, (i) => { i.ads = true; }); expect(p.ads).toBe(1); if (w.pellets === 1) expect(Math.tan(p.spreadNow() * Math.PI / 180) * 25).toBeLessThanOrEqual(0.02); });

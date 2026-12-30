@@ -52,7 +52,7 @@ it('drei Plätze plus Sprint, Strom, Preis und Bestätigung vor Abbuchung', () =
   expect(a.tick([kauf('nachschlag')])).toEqual([]);
   expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'anschluss' }])).toEqual([]);
   expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'anschluss', bestaetigt: true }])).toHaveLength(1);
-  expect(a.s.plaetze).toEqual(['nachschlag', 'atemzulage', 'vorarbeiter']);
+  expect(a.s.plaetze).toEqual(['nachschlag', 'vorarbeiter', 'atemzulage']);
   expect(a.s.sprint).toBe(true);
 });
 it('Nachschlag merkt sich die Wende-Seite über eine Drehung und füllt nur fehlende Plätze', () => {

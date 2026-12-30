@@ -202,9 +202,8 @@ export function dienstTick(
           if (s.plaetze.length === 3) {
             if (!a.bestaetigt || !a.ersetze || !hat(a.ersetze)) break;
             vergessen(a.ersetze);
-            const neu = [...s.plaetze];
-            neu[neu.indexOf(a.ersetze)] = a.name;
-            s.plaetze = neu;
+            // Reihenfolge = Kaufreihenfolge, vorn steht die aelteste
+            s.plaetze = [...s.plaetze.filter((p) => p !== a.ersetze), a.name];
           } else s.plaetze = [...s.plaetze, a.name];
         }
         gekauft = true;

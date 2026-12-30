@@ -48,7 +48,7 @@ export class Player {
   cool = 0; ads = 0; sprintOut = 0; bloom = 0; burst = 0; sinceShot = 9; cycled = true;
   private fireHeld = false; private jumpHeld = false; private jumpBuf = 0; private coyote = 0; private stepAcc = 0; private queued = 0; private armed = false;
   /** Waffen werden je Spieler gezaehlt, sonst waeren gleiche Partien nicht gleich. */ uid = 0;
-  meleeT = 9; private meleeHeld = false; private reloadHeld = false;
+  meleeT = 9; private meleeHeld = false; private reloadHeld = false; private flipHeld = false; private wish = false; /** Eine Flanke je Druck, auch ueber Waffenwechsel hinweg. */ private tapR = false; private tapT = false; private tapSprint = false;
   /** Regelakte der Sonderwaffen (GPT). */ ars = arsenalStart(); /** Drehung der Wende 16, 0 bis 1, sonst -1. */ flipT = -1;
   /** Ersetzt den Kolbenhieb durch eine Dienstwirkung, wenn sie geladen ist. */ onHieb: (() => boolean) | null = null;
   /** Sondergenehmigung: Nachladen im Sprint. */
@@ -144,13 +144,16 @@ export class Player {
   private melee(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
     const pressed = !!inp.melee && !this.meleeHeld; this.meleeHeld = !!inp.melee; const was = this.meleeT; this.meleeT += DT;
     if (pressed && was > 0.65) { this.meleeT = 0; ev.push({ type: 'melee' }); if (this.state === 'reload' && !this.inserted) { this.state = 'ready'; ev.push({ type: 'reloadCancel' }); } }
-    if (was < 0.12 && this.meleeT >= 0.12 && !this.onHieb?.()) { const o = this.eyePos(); let best = 1.7, who: Hittable | null = null, zone: Zone = 'torso';
+    if (was < 0.12 && this.meleeT >= 0.12 && !this.onHieb?.()) this.strike(world, targets, ev);
+  }
+  /** Die eigentliche Wirkung des Kolbenhiebs. */
+  strike(world: Box[], targets: Hittable[], ev: SimEvent[]) { { const o = this.eyePos(); let best = 1.7, who: Hittable | null = null, zone: Zone = 'torso';
       for (const [a, b] of [[0, 0], [0, -0.25], [0.22, -0.1], [-0.22, -0.1], [0, -0.5]] as const) { const d = dirFrom(this.yaw + a, clamp(this.pitch + b, -1.5, 1.5)), wall = rayWorld(world, o, d, best); for (const t of targets) { if (!t.alive) continue; const h = t.ray(o, d, wall ? wall.t : best); if (h && h.t < best) { best = h.t; who = t; zone = h.zone; } } }
       if (who) { const kill = who.damage(80, zone), d = dirFrom(this.yaw, this.pitch); ev.push({ type: 'hit', target: who.id, zone: 'torso', dmg: 80, kill, p: v3(o.x + d.x * best, o.y + d.y * best, o.z + d.z * best), dist: best }); } }
   }
 
   private weapon(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
-    let w = this.def;
+    let w = this.def; { const wish = inp.sprint && inp.mz > 0.5 && !this.crouching && !inp.ads; this.tapR = inp.reload && !this.reloadHeld; this.tapT = !!inp.flip && !this.flipHeld; this.tapSprint = wish && !this.wish; this.reloadHeld = inp.reload; this.flipHeld = !!inp.flip; this.wish = wish; }
     this.cool = Math.max(-DT, this.cool - DT); this.sinceShot += DT; this.stateT += DT;
     // Ein Klick wartet nur auf das Sprintende. Beim Ziehen und Laden verfaellt er nach 0,14 s, ausser der Abzug bleibt gehalten.
     if (this.sprintOut <= 0 || this.state !== 'ready') this.queued -= DT;
@@ -221,10 +224,11 @@ export class Player {
 
   /** Abzug, Salve, Magazinwechsel und Drehen entscheidet allein die Regelakte. Hier stehen nur Tasten hinein und Schuesse heraus. */
   private special(id: 'wende16' | 'pruef3', inp: Input, pressed: boolean, w: WeaponDef, g: Gun, world: Box[], targets: Hittable[], ev: SimEvent[]) {
-    let s = { ...this.ars, munition: { ...this.ars.munition, [id]: g.mag } }; if (id === 'wende16') { s.hinten = g.back ?? 0; s.reserve = g.reserve; } const loading = s.aktion?.art === 'laden', wende = id === 'wende16', key = inp.reload && !this.reloadHeld; this.reloadHeld = inp.reload;
-    const sprint = this.sprintOut > 0 && !(this.runReload && loading), blockiert = !(this.state === 'ready' || (wende && this.state === 'reload')) || this.meleeT <= 0.45, t = s.tick + 1, idle = wende && !s.aktion && !sprint && !blockiert, empty = g.mag === 0;
-    /* R laedt die aktive Seite. Ist sie voll, oder leer mit vollem Partner, dreht R. So reicht auf dem Handy eine Taste */ const turn = idle && (!!inp.flip || (key && (g.mag === w.mag || (empty && !!g.back))) || (pressed && empty && !!g.back)), load = idle && !turn && g.mag < w.mag && g.reserve > 0 && (key || (empty && !g.back && this.sinceShot > 0.28));
-    const feuer = !sprint && !blockiert && (this.queued > 0 || this.armed) && !(wende && loading && !this.inserted) && (s.frei[id] ?? 0) <= t + 1e-8; if (pressed && empty && !g.back && !loading && this.state === 'ready') ev.push({ type: 'dry' });
+    let s = { ...this.ars, munition: { ...this.ars.munition, [id]: g.mag } }; if (id === 'wende16') { s.hinten = g.back ?? 0; s.reserve = g.reserve; } const loading = s.aktion?.art === 'laden', wende = id === 'wende16', key = this.tapR, t = s.tick + 1, empty = g.mag === 0;
+    /* Der Wunsch zu sprinten beendet die Salve sofort, nicht erst der tatsaechliche Lauf */ const lauf = this.sprintOut > 0 || this.tapSprint, blockiert = !(this.state === 'ready' || (wende && this.state === 'reload')) || this.meleeT <= 0.45, idle = wende && !s.aktion && !blockiert;
+    /* R laedt die aktive Seite. Ist sie voll oder leer und hinten sind Patronen, dreht R. So reicht auf dem Handy eine Taste */ const turn = idle && !lauf && (this.tapT || (key && !!g.back && (g.mag === w.mag || empty)) || (pressed && empty && !!g.back)), load = idle && !turn && (!lauf || this.runReload) && g.mag < w.mag && g.reserve > 0 && (key || (empty && !g.back && this.sinceShot > 0.28));
+    if (turn) { this.queued = 0; this.armed = false; } /* Leerklick dreht, ohne danach zu schiessen */
+    const sprint = lauf && !(this.runReload && (loading || load)), bereit = !s.aktion || t >= s.aktion.bis, feuer = !lauf && !blockiert && bereit && (this.queued > 0 || this.armed) && (s.frei[id] ?? 0) <= t + 1e-8; if (pressed && empty && !g.back && !loading && this.state === 'ready') ev.push({ type: 'dry' });
     const r = arsenalTick(s, { tick: t, aktiv: id, feuer, drehen: turn, laden: load, sprint, blockiert, bewegt: Math.hypot(this.vel.x, this.vel.z) > 0.4 }); s = r.zustand as typeof s;
     if (wende) { const a = s.aktion; g.back = s.hinten; g.reserve = s.reserve; if (turn) ev.push({ type: 'flip' }); this.flipT = a?.art === 'drehen' ? 1 - (a.bis - t) / 17 : -1; if (load && a) { this.state = 'reload'; this.stateT = 0; this.stateLen = (a.bis - t) / 60; this.reloadEmpty = empty; this.inserted = false; ev.push({ type: 'reloadStart', empty, time: this.stateLen }); } else if (this.state === 'reload') { if (this.stateT >= 0.4 && this.stateT - DT < 0.4) ev.push({ type: 'magOut' }); if (!this.inserted && a?.art === 'laden' && t >= a.einsetzen) { this.inserted = true; ev.push({ type: 'magIn' }); } if (a?.art !== 'laden') { const ok = this.inserted; this.state = 'ready'; ev.push({ type: ok ? 'reloadDone' : 'reloadCancel' }); } } }
     if (r.schuss) { g.mag = s.munition[id] + 1; this.shoot(w, g, world, targets, ev); this.cool = 0; s = treffer(s, { strahlen: [] }).zustand as typeof s; } else g.mag = s.munition[id];

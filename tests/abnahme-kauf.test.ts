@@ -5,16 +5,14 @@ import { Schleuse, type MapEvent } from '../src/sim/schleuse';
 import { SHOPS, type ShopId } from '../src/data/maps/schleuse1';
 import type { WeaponId } from '../src/data/weapons';
 
-// Abnahme auf 1deb4aa. BEFUNDE=1 zeigt die offenen Fälle rot.
-// Nach jeder Korrektur den betreffenden Aufruf durch it(...) ersetzen.
-const befund = process.env.BEFUNDE === '1' ? it : it.fails
+// Gegenproben von GPT auf 1deb4aa, alle Befunde behoben.
 
 const make = (ids: WeaponId[] = ['amts58']) => { const p = new Player(ids, new Rng(3)); p.pos = { x: 3, y: 0, z: -1.2 }; p.prev = { ...p.pos }; const s = new Schleuse(p, new Rng(5)); s.pauseT = 1e9; return { p, s }; };
 const run = (s: Schleuse, i: ReturnType<typeof emptyInput>, n: number) => { const ev: SimEvent[] = [], out: MapEvent[] = []; for (let k = 0; k < n; k++) out.push(...s.step(i, ev)); return { ev, out }; };
-const stand = (s: Schleuse, id: ShopId) => { const q = SHOPS.find((x) => x.id === id)!, p = s.player, c = id === 'atem' ? [0, -0.7] : id === 'vor' ? [0, 0.7] : id === 'nach' ? [0, 0.7] : id === 'wieder' || id === 'pruef' ? [0.7, 0] : [-0.7, 0]; p.pos = { x: q.x + c[0]!, y: 0, z: q.z + c[1]! }; p.vel = { x: 0, y: 0, z: 0 }; const i = emptyInput(); i.yaw = Math.atan2(c[0]!, c[1]!); return i; };
+const stand = (s: Schleuse, id: ShopId) => { const q = SHOPS.find((x) => x.id === id)!, p = s.player, c = id === 'atem' ? [0, -0.7] : id === 'vor' ? [0, 0.7] : id === 'nach' ? [0, -0.7] : id === 'wieder' || id === 'pruef' ? [0.7, 0] : [-0.7, 0]; p.pos = { x: q.x + c[0]!, y: 0, z: q.z + c[1]! }; p.vel = { x: 0, y: 0, z: 0 }; const i = emptyInput(); i.yaw = Math.atan2(c[0]!, c[1]!); return i; };
 const buy = (s: Schleuse, id: ShopId) => { const i = stand(s, id); run(s, i, 2); i.use = true; const r = run(s, i, 2); i.use = false; run(s, i, 1); return r; };
 
-befund('Prüfzug – Sprintwunsch nach dem ersten Schuss stoppt beide Folgeschüsse', () => {
+it('Prüfzug – Sprintwunsch nach dem ersten Schuss stoppt beide Folgeschüsse', () => {
   const {p,s}=make(['pruef3']), i=emptyInput()
   run(s,i,60)
   run(s,{...i,fire:true},1)
@@ -22,7 +20,7 @@ befund('Prüfzug – Sprintwunsch nach dem ersten Schuss stoppt beide Folgeschü
   expect([p.gun.mag,r.ev.filter(e=>e.type==='shot').length]).toEqual([23,0])
 })
 
-befund('Wende – mit Genehmigung auch mitten im Sprint nachladen',()=>{
+it('Wende – mit Genehmigung auch mitten im Sprint nachladen',()=>{
   const {p,s}=make(['wende16']), i=emptyInput()
   run(s,i,45)
   p.gun.mag=3
@@ -35,7 +33,7 @@ befund('Wende – mit Genehmigung auch mitten im Sprint nachladen',()=>{
   expect(p.state).toBe('reload')
 })
 
-befund('Nachschlag – die leergeschossene Seite bleibt auch nach T Empfänger',()=>{
+it('Nachschlag – die leergeschossene Seite bleibt auch nach T Empfänger',()=>{
   const {p,s}=make(['wende16']), i=emptyInput()
   s.dienst={...s.dienst,plaetze:['nachschlag'],welle:1}
   s.pauseT=0
@@ -69,7 +67,7 @@ function voll(){
   return s
 }
 
-befund('Beim fünften Kauf geht die älteste Genehmigung, die vierte bleibt',()=>{
+it('Beim fünften Kauf geht die älteste Genehmigung, die vierte bleibt',()=>{
   const s=voll()
   buy(s,'nach')
   buy(s,'nach')
@@ -79,7 +77,7 @@ befund('Beim fünften Kauf geht die älteste Genehmigung, die vierte bleibt',()=
   expect([...s.dienst.plaetze].sort()).toEqual(['atemzulage','nachschlag','wiedervorlage'])
 })
 
-befund('Verlassen des Automaten verwirft die offene Bestätigung',()=>{
+it('Verlassen des Automaten verwirft die offene Bestätigung',()=>{
   const s=voll()
   buy(s,'nach')
   const vorher=s.marks
@@ -90,7 +88,7 @@ befund('Verlassen des Automaten verwirft die offene Bestätigung',()=>{
   expect(s.marks).toBe(vorher)
 })
 
-befund('Atemzulage – im Tick des zwölften Meters gibt es nur Stoß',()=>{
+it('Atemzulage – im Tick des zwölften Meters gibt es nur Stoß',()=>{
   const {p,s}=make()
   s.dienst={...s.dienst,plaetze:['atemzulage'],lauf:11.999}
   const u=s.horde.spawn(3,-2.4,0.001,200)
@@ -100,7 +98,7 @@ befund('Atemzulage – im Tick des zwölften Meters gibt es nur Stoß',()=>{
   expect(u.hp).toBe(200)
 })
 
-befund('Rückprall am Prüfkörper – nur tatsächliche Sprintmeter zählen',()=>{
+it('Rückprall am Prüfkörper – nur tatsächliche Sprintmeter zählen',()=>{
   const {p,s}=make()
   s.dienst={...s.dienst,plaetze:['atemzulage']}
   const u=s.horde.spawn(3,-2.4,0,2000)
@@ -117,7 +115,7 @@ befund('Rückprall am Prüfkörper – nur tatsächliche Sprintmeter zählen',()
   expect(s.dienst.lauf).toBeLessThanOrEqual(weg+1e-6)
 })
 
-befund('Wende – nach dem Einsetzen gedrückt halten feuert genau einmal',()=>{
+it('Wende – nach dem Einsetzen gedrückt halten feuert genau einmal',()=>{
   const {p,s}=make(['wende16']), i=emptyInput()
   run(s,i,45)
   p.gun.mag=3
@@ -129,7 +127,7 @@ befund('Wende – nach dem Einsetzen gedrückt halten feuert genau einmal',()=>{
   expect(r.ev.filter(e=>e.type==='shot')).toHaveLength(1)
 })
 
-befund('Am Prüfkörper auf der Stelle laufen darf keine Ladung erzeugen',()=>{
+it('Am Prüfkörper auf der Stelle laufen darf keine Ladung erzeugen',()=>{
   const {p,s}=make()
   s.dienst={...s.dienst,plaetze:['atemzulage']}
   const u=s.horde.spawn(3,-2.4,0,2000)
@@ -141,7 +139,7 @@ befund('Am Prüfkörper auf der Stelle laufen darf keine Ladung erzeugen',()=>{
 })
 
 for(const key of ['fire','flip','reload'] as const){
-  const pruefe = key==='flip' ? befund : it
+  const pruefe = it
   pruefe(key+' dreht bei leerer Seite genau einmal, auch wenn gehalten',()=>{
     const {p,s}=make(['wende16']), i=emptyInput()
     run(s,i,45)

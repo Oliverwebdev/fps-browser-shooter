@@ -7,7 +7,7 @@ import type { WeaponId } from '../src/data/weapons';
 
 const make = (ids: WeaponId[] = ['amts58']) => { const p = new Player(ids, new Rng(3)); p.pos = { x: 3, y: 0, z: -1.2 }; p.prev = { ...p.pos }; const s = new Schleuse(p, new Rng(5)); s.pauseT = 1e9; return { p, s }; };
 const run = (s: Schleuse, i: ReturnType<typeof emptyInput>, n: number) => { const ev: SimEvent[] = [], out: MapEvent[] = []; for (let k = 0; k < n; k++) out.push(...s.step(i, ev)); return { ev, out }; };
-const stand = (s: Schleuse, id: ShopId) => { const q = SHOPS.find((x) => x.id === id)!, p = s.player, c = id === 'atem' ? [0, -0.7] : id === 'vor' ? [0, 0.7] : id === 'nach' ? [0, 0.7] : id === 'wieder' || id === 'pruef' ? [0.7, 0] : [-0.7, 0]; p.pos = { x: q.x + c[0]!, y: 0, z: q.z + c[1]! }; p.vel = { x: 0, y: 0, z: 0 }; const i = emptyInput(); i.yaw = Math.atan2(c[0]!, c[1]!); return i; };
+const stand = (s: Schleuse, id: ShopId) => { const q = SHOPS.find((x) => x.id === id)!, p = s.player, c = id === 'atem' ? [0, -0.7] : id === 'vor' ? [0, 0.7] : id === 'nach' ? [0, -0.7] : id === 'wieder' || id === 'pruef' ? [0.7, 0] : [-0.7, 0]; p.pos = { x: q.x + c[0]!, y: 0, z: q.z + c[1]! }; p.vel = { x: 0, y: 0, z: 0 }; const i = emptyInput(); i.yaw = Math.atan2(c[0]!, c[1]!); return i; };
 const buy = (s: Schleuse, id: ShopId) => { const i = stand(s, id); run(s, i, 2); i.use = true; const r = run(s, i, 2); i.use = false; run(s, i, 1); return r; };
 
 describe('Wende 16 im Spiel', () => {
@@ -28,7 +28,7 @@ describe('Prüfzug 3 im Spiel', () => {
 describe('Automaten', () => {
   it('alle sechs neuen Kaeufe sind an ihrem Platz erreichbar', () => { for (const id of ['wende', 'pruef', 'atem', 'vor', 'wieder', 'nach'] as ShopId[]) { const { s } = make(); s.power = true; s.south = s.north = true; s.marks = 9000; const q = SHOPS.find((x) => x.id === id)!, r = buy(s, id); expect(r.out.some((e) => e.type === 'kauf' || e.type === 'automat'), id).toBe(true); expect(s.marks, id).toBe(9000 - q.price); } });
   it('ohne Strom kein Kauf', () => { const { s } = make(); s.marks = 9000; buy(s, 'wieder'); expect(s.marks).toBe(9000); expect(s.dienst.plaetze).toEqual([]); });
-  it('vierter Kauf erst nach zweitem Druck, der aelteste weicht', () => { const { s } = make(); s.power = true; s.marks = 9000; buy(s, 'atem'); buy(s, 'vor'); buy(s, 'wieder'); const m = s.marks; buy(s, 'nach'); expect(s.marks).toBe(m); buy(s, 'nach'); expect(s.marks).toBe(m - 1100); expect(s.dienst.plaetze).toEqual(['nachschlag', 'vorarbeiter', 'wiedervorlage']); });
+  it('vierter Kauf erst nach zweitem Druck, der aelteste weicht', () => { const { s } = make(); s.power = true; s.marks = 9000; buy(s, 'atem'); buy(s, 'vor'); buy(s, 'wieder'); const m = s.marks; buy(s, 'nach'); expect(s.marks).toBe(m); buy(s, 'nach'); expect(s.marks).toBe(m - 1100); expect(s.dienst.plaetze).toEqual(['vorarbeiter', 'wiedervorlage', 'nachschlag']); });
 });
 describe('Wirkung im Spiel', () => {
   it('Atemzulage: 12 m Sprint, der Hieb stoesst ohne Schaden bis 1,5 m weg', () => {

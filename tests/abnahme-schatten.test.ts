@@ -5,9 +5,7 @@ import {CAST,LOW} from '../src/render/world'
 import {REST} from '../src/render/skeleton'
 import {Undead} from '../src/sim/horde'
 
-// Abnahme auf 1deb4aa. BEFUNDE=1 zeigt die offenen Fälle rot.
-// Nach jeder Korrektur den betreffenden Aufruf durch it(...) ersetzen.
-const befund = process.env.BEFUNDE === '1' ? it : it.fails
+// Gegenproben von GPT auf 1deb4aa, alle Befunde behoben.
 
 // Echte Auswahl und Uniformen, ohne WebGL-Kontext. max=0 überspringt nur die Zeichenliste.
 function auswahl(){
@@ -42,7 +40,7 @@ it('Acht nächste in Entfernungsreihenfolge, auf Niedrig keine Kapseln',()=>{
   }finally{LOW.value=old}
 })
 
-befund('Ein fehlendes Bein darf bei identischer Pose keinen vollständigen Beinschatten werfen',()=>{
+it('Ein fehlendes Bein darf bei identischer Pose keinen vollständigen Beinschatten werfen',()=>{
   const {view,draw}=auswahl(), old=LOW.value
   try{
     LOW.value=false
