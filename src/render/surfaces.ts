@@ -13,15 +13,15 @@ const KIND: Record<string, string> = {
   concrete: `vec4 surf(vec2 u){ // Sichtbeton: Schalungsbretter mit Holzmaserung, Luftporen, Risse, Wasserlaeufer
     float row=floor(u.y*8.),fy=fract(u.y*8.); float off=h2(vec2(row,3.)); float seam=smoothstep(.0,.035,fy)*smoothstep(1.,.965,fy); float col=fract(u.x*2.+off); float butt=smoothstep(0.,.008,col)*smoothstep(1.,.992,col);
     float grain=fbm(vec2(u.x,u.y*1.)+vec2(0.,h2(vec2(row,9.))),8.)*.35+vn(vec2(u.x*16.,u.y*256.),256.)*.3+vn(vec2(u.x*32.,u.y*512.),512.)*.2; float big=fbm(u,3.),fine=fbm(u,64.);
-    vec2 c=cell(u,46.); float pore=smoothstep(.13,.04,c.x)*step(.86,h2(floor(u*46.))); vec2 c2=cell(u,120.); pore=max(pore,smoothstep(.15,.05,c2.x)*step(.6,h2(floor(u*120.)))*.45);
+    vec2 c=cell(u,46.); float pore=(1.-smoothstep(.04,.13,c.x))*step(.86,h2(floor(u*46.))); vec2 c2=cell(u,120.); pore=max(pore,(1.-smoothstep(.05,.15,c2.x))*step(.6,h2(floor(u*120.)))*.45);
     float cr=1.-smoothstep(0.,.012,abs(ridge(u,2.)-.93))*1.; cr*=smoothstep(.5,.62,big);
-    vec2 t=fract(u*vec2(2.,2.)+vec2(.25,.31))-.5; float hole=smoothstep(.034,.028,length(t)); float rim=smoothstep(.05,.035,length(t))-hole;
+    vec2 t=fract(u*vec2(2.,2.)+vec2(.25,.31))-.5; float hole=(1.-smoothstep(.028,.034,length(t))); float rim=(1.-smoothstep(.035,.05,length(t)))-hole;
     float h=.6+big*.12+grain*.16+fine*.1+row*0.+h2(vec2(row,1.))*.06; h*=mix(.75,1.,seam*butt); h-=pore*.28+cr*.35+hole*.55-rim*.06;
     float drip=pow(vn(vec2(u.x*22.,u.y*2.),22.),3.)*smoothstep(.2,.9,vn(vec2(u.x*6.,1.5),6.)); float lime=smoothstep(.62,.8,fbm(u+.37,5.));
     float v=.60+(big-.5)*.24+(grain-.4)*.14+(fine-.5)*.16+h2(vec2(row,5.))*.05; v*=mix(.72,1.,seam*butt)*(1.-pore*.45-cr*.55)*(1.-hole*.75); v-=drip*.26; v+=lime*.07;
     return vec4(h,v,.86-drip*.3+pore*.08,0.);}`,
   floor: `vec4 surf(vec2 u){ // Geschliffener Betonboden: Platten, Schleifspuren, Kiesel im Schliff, Pfuetzenraender
-    vec2 g=fract(u*2.); float joint=smoothstep(0.,.006,g.x)*smoothstep(1.,.994,g.x)*smoothstep(0.,.006,g.y)*smoothstep(1.,.994,g.y); vec2 id=floor(u*2.); float big=fbm(u,4.),fine=fbm(u,90.); vec2 c=cell(u,70.); float st=smoothstep(.34,.26,c.x)*step(.45,h2(floor(u*70.)+3.));
+    vec2 g=fract(u*2.); float joint=smoothstep(0.,.006,g.x)*smoothstep(1.,.994,g.x)*smoothstep(0.,.006,g.y)*smoothstep(1.,.994,g.y); vec2 id=floor(u*2.); float big=fbm(u,4.),fine=fbm(u,90.); vec2 c=cell(u,70.); float st=(1.-smoothstep(.26,.34,c.x))*step(.45,h2(floor(u*70.)+3.));
     float sc=smoothstep(.8,.95,vn(vec2(u.x*3.+u.y*2.,u.y*3.)*8.,24.)*vn(vec2(u.x*260.,u.y*60.),260.)*1.6)*.4; float cr=(1.-smoothstep(0.,.010,abs(ridge(u+.21,3.)-.92)))*smoothstep(.52,.66,fbm(u+.5,3.)); float wet=smoothstep(.55,.7,fbm(u+.13,3.));
     float h=.6+big*.08+fine*.07-cr*.4+st*.02; h*=mix(.6,1.,joint); float v=.50+(big-.5)*.3+(fine-.5)*.16+st*(h2(floor(u*70.))-.5)*.24+h2(id)*.05-sc*.12; v*=mix(.5,1.,joint)*(1.-cr*.5); v*=mix(1.,.62,wet);
     return vec4(h*mix(1.,.985,wet),v,mix(.74-st*.1,.2,wet)+sc*.1,0.);}`,

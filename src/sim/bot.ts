@@ -18,7 +18,7 @@ export class SchleuseBot {
   step(ev: SimEvent[]): MapEvent[] {
     const s = this.s, p = s.player, i = this.i; this.k++; for (const u of s.horde.list) if (u.alive && ((this.k + u.id) % 6 === 0 ? visible(s.shotWorld, p, u) : false)) this.seen.set(u, this.k); const live = s.horde.list.filter((u) => u.alive && !(u.led && u.pos.y > 1.7 && !visible(s.shotWorld, p, u)) && (Math.hypot(u.pos.x - p.pos.x, u.pos.z - p.pos.z) < 7 || this.k - (this.seen.get(u) ?? -999) < 120)); this.fields(); i.fire = i.use = i.melee = i.sprint = i.reload = false; i.swap = -1; i.mx = i.mz = 0; if (s.forceSwap >= 0) { i.swap = s.forceSwap; s.forceSwap = -1; }
     const D = (u: Undead) => Math.hypot(u.pos.x - p.pos.x, u.pos.z - p.pos.z), near = live.reduce((m, u) => Math.min(m, D(u)), 99);
-    const low = p.gun.mag + p.gun.reserve < p.def.mag * 1.2, shop = low && s.marks >= 250 ? SHOPS[0]! : this.buy.map((id) => SHOPS.find((q) => q.id === id)!).find((q) => s.available(q) && s.marks >= q.price + (q.price > 700 ? 250 : 0));
+    const low = p.gun.mag + p.gun.reserve < p.def.mag * 1.2, refillAt = p.gun.id === 'amts58' ? 'ammo' : p.gun.id === 'kurz9' ? 'mp' : 'shotgun', refill = SHOPS.find((q) => q.id === refillAt)!, shop = low && s.available(refill) && s.marks >= s.price(refill) ? refill : this.buy.map((id) => SHOPS.find((q) => q.id === id)!).find((q) => s.available(q) && s.marks >= q.price + (q.price > 700 ? 250 : 0));
     let f: FlowField | null = null; if (shop && this.clear(this.shopF.get(shop.id)!, live) > 1.3) f = this.shopF.get(shop.id)!;
     if (--this.think <= 0) { this.think = 14; let best = -1e9; this.pts.forEach((q, n) => { const c = this.clear(q.f, live); if (c < -8) return; const end = live.reduce((m, u) => Math.min(m, Math.hypot(u.pos.x - q.x, u.pos.z - q.z)), 9), sc = Math.min(c, 2.6) * 3 + end * 0.7 + (n === this.goal ? 1.2 : 0); if (sc > best) { best = sc; this.goal = n; } }); }
     // Gegenzeichnen: wenn gerade niemand nah ist und der Weg frei bleibt
@@ -30,7 +30,7 @@ export class SchleuseBot {
     const d = { x: 0, z: 0 }; f.dir(p.pos.x, p.pos.z, d); const go = f !== this.pts[this.goal]!.f || flee || near < 5; if (go && (d.x || d.z)) { if ((flee || !t) && !i.fire) { i.yaw = Math.atan2(-d.x, -d.z); i.mz = 1; i.sprint = true; } else { const c = Math.cos(i.yaw), q = Math.sin(i.yaw); i.mx = d.x * c - d.z * q; i.mz = -d.x * q - d.z * c; } }
     if (shop && Math.hypot(shop.x - p.pos.x, shop.z - p.pos.z) < 1.5 && !t) i.yaw = shop.face ?? Math.atan2(-(shop.x - p.pos.x), -(shop.z - p.pos.z));
     if (atL) { i.fire = i.melee = i.reload = false; i.use = true; i.sprint = false; i.mx = i.mz = 0; }
-    if (s.near && (s.near === shop || (s.near.id === 'ammo' && low))) i.use = this.k % 6 < 2; if (p.gun.mag + p.gun.reserve === 0 && p.guns.length > 1 && this.k % 50 === 0) i.swap = 1 - p.cur;
+    if (s.near && (s.near === shop || (s.near === refill && low))) i.use = this.k % 6 < 2; if (p.gun.mag + p.gun.reserve === 0 && p.guns.length > 1 && this.k % 50 === 0) i.swap = 1 - p.cur;
     return s.step(i as Input, ev);
   }
 }

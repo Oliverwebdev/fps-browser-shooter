@@ -6,7 +6,6 @@ export const LINES = {
   strom: { de: 'Die Schleusenautomatik ist wieder in Betrieb. Es öffnet stets nur ein Tor.', en: 'The airlock is operational again. Only one gate opens at a time.' },
   boss: { de: 'Der Prüfkörper wird bewegt. Bitte halten Sie die Markierung frei.', en: 'The test body is being moved. Please keep the marked area clear.' },
   ausgabe: { de: (n: number) => `Ausgabe ${n} ist geöffnet. Dienstende nur mit Gegenzeichnung.`, en: (n: number) => `Counter ${n} is open. End of duty requires a countersignature.` },
-  ruf: { de: (n: number) => `Die Schicht wird an Uhr ${n} erwartet.`, en: (n: number) => `The shift is expected at clock ${n}.` },
   geheim: { de: 'Johann Holzer. Dienstende zweiundzwanzig Uhr. Vielen Dank.', en: 'Johann Holzer. End of duty, twenty-two hundred. Thank you.' },
   trocken: [
     ['Der Antrag auf Ablösung wurde an Ihren Nachfolger weitergeleitet.', 'Your request for relief has been forwarded to your successor.'],

@@ -1,8 +1,11 @@
 import Synth from './synth.worker?worker&inline';
+import { synthAll } from './synth';
 /** Alle Klaenge werden im Hintergrund berechnet. Kein Download, keine fremden Aufnahmen. */
 export class Sound {
   ctx: AudioContext | null = null; private master!: GainNode; private wet!: GainNode; private conv: ConvolverNode | null = null; private buf: Record<string, AudioBuffer[]> = {}; private vol = 0.8; private pick = 0; private humOn = false;
-  constructor(onReady: () => void) { const w = new Synth(); w.onmessage = (e: MessageEvent<{ name: string; data: Float32Array[] }>) => { const { name, data } = e.data, mk = (ch: Float32Array[]) => { const b = new AudioBuffer({ length: ch[0]!.length, numberOfChannels: ch.length, sampleRate: 48000 }); ch.forEach((d, i) => b.copyToChannel(d as Float32Array<ArrayBuffer>, i)); return b; }; this.buf[name] = name === 'hall' ? [mk(data)] : data.map((d) => mk([d])); this.link(); if (name === 'hum') { w.terminate(); onReady(); } }; }
+  constructor(onReady: () => void) { let w: Worker | null = null, got = false, own = false; const take = (name: string, data: Float32Array[]) => { got = true; const mk = (ch: Float32Array[]) => { const b = new AudioBuffer({ length: ch[0]!.length, numberOfChannels: ch.length, sampleRate: 48000 }); ch.forEach((d, i) => b.copyToChannel(d as Float32Array<ArrayBuffer>, i)); return b; }; this.buf[name] = name === 'hall' ? [mk(data)] : data.map((d) => mk([d])); this.link(); if (name === 'hum') { w?.terminate(); onReady(); } };
+    /* Manche Umgebungen verbieten Hintergrundprozesse. Dann rechnet das Spiel den Klang selbst. */ const self_ = () => { if (own || got) return; own = true; w?.terminate(); setTimeout(() => synthAll(take), 50); };
+    try { w = new Synth(); w.onmessage = (e: MessageEvent<{ name: string; data: Float32Array[] }>) => { if (!own) take(e.data.name, e.data.data); }; w.onerror = (e) => { e.preventDefault(); self_(); }; setTimeout(self_, 25000); } catch { self_(); } }
   /** Muss aus einer Nutzergeste kommen. */
   start() {
     if (this.ctx) { void this.ctx.resume(); return; }
