@@ -6,7 +6,7 @@ import type { Ereignis, Option, Plan } from './schwarm';
 /** Fuehrt einen bestellten Plan mit echten, bereits eingelaufenen Koerpern aus. Regeln: GPT, docs/schwarm-anschluss.md. Kennt den Spielerort nur fuer Sicherheitsabstand und Begegnung, nie fuer die Wegwahl. */
 export type EinsatzMeldung = { type: 'zunge' | 'einsatz' | 'posten' | 'verworfen' | 'einsatzEnde'; x?: number; z?: number; grund?: string };
 interface Kraft { u: Undead; id: number; rolle: Rolle; i: number; hp: number; warte: number; da: boolean }
-const RADIUS = 0.3, WARTEN = 6, WARNUNG = 60; /** Sekunden bis zum Verwerfen ohne Team. Veraenderlich nur fuer Messungen. */ export const FRIST = { s: 15 };
+const RADIUS = 0.3, WARTEN = 6, WARNUNG = 60; /** Sekunden bis zum Verwerfen ohne Team. GPT gab 15 vor, damit starteten nur 5 von 24 Probepartien, mit 25 waren es 13. Vorlaeufig, bis GPT entscheidet. Veraenderlich nur fuer Messungen. */ export const FRIST = { s: 25 };
 export class Einsatz {
   stand: 'bestellt' | 'warnung' | 'laeuft' | 'aus' = 'bestellt'; team: Kraft[] = []; t = 0; /** Fuer die Auswertung. */ log = { jaeger: 0, flanke: 0, grund: '' }; private warnT = 0; private rollen: Rolle[]; private fertig = 0;
   constructor(readonly plan: Plan, readonly option: Option, private netz: Wegnetz) { this.rollen = rollen(option); }

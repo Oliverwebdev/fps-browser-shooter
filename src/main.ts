@@ -1,3 +1,4 @@
+import { KNOTEN } from './data/maps/schwarm1';
 import * as THREE from 'three';
 import { DEG, DT, clamp, dirFrom, rayWorld } from './sim/core';
 import type { SimEvent } from './sim/player';
@@ -129,6 +130,12 @@ function mapEvents(l: MapEvent[]) {
     case 'automat': snd.play('coin', { gain: 0.6 }); snd.play('relay', { gain: 0.6, delay: 0.22 }); snd.play('stamp', { gain: 0.8, delay: 0.5 }); snd.play('hiss', { gain: 0.25, delay: 0.6 }); break;
     case 'atem': snd.play('hiss', { gain: 0.3, rate: 0.8 }); ui.say(L === 'de' ? 'Atemzulage bereit: Hieb stößt drei fort.' : 'Breath bonus ready: strike shoves three.', 2.4); break; case 'patrone': snd.play('shellIn', { gain: 0.5 }); break; case 'nachgeladen': snd.play('shellIn', { gain: 0.7 }); break;
     case 'gestossen': snd.play('wucht', { ...w, gain: near(x, z, 0.9), wet: 0.15 }); view.shake = Math.max(view.shake, 0.5); break;
+    /* Der Schwarm: Relais, Drucker, Zunge, Tritte. Alles kommt vom echten Ort */
+    case 'meldung': stage.akten.meldung(e.n!); snd.play('relay', { ...w, gain: near(x, z, 0.75, 0.06), wet: 0.3, rate: 0.62 }); break;
+    case 'akte': for (let q = 0; q < 9; q++) snd.play('relay', { ...w, gain: near(x, z, 0.32, 0.05), wet: 0.35, rate: 1.5 + (q % 3) * 0.12, delay: q * 0.12 }); snd.play('stamp', { ...w, gain: near(x, z, 0.6, 0.05), wet: 0.4, delay: 1.15 }); break;
+    case 'zunge': { const a = s.akte?.plan.akte, k = a && KNOTEN.find((q) => q.id === a.knoten); if (!a || !k) break; stage.akten.zunge(k.id + (a.ausgang ?? '')); const m = where(k.k[0], -k.k[1]), d = near(k.k[0], -k.k[1], 1, 0.06); snd.play('lock', { ...m, gain: d * 0.7, wet: 0.35, rate: 1.5 }); snd.play('hammer', { ...m, gain: d * 0.5, wet: 0.4, delay: 0.03 }); const c = k.schnitte.find((q) => q.id === a.ausgang); ui.order(`${k.name[L]} · ${c?.name[L] ?? ''}`, L === 'de' ? `${a.kraefte} bestellt` : `${a.kraefte} assigned`); break; }
+    case 'posten': for (const q of [0, 0.34]) snd.play('land', { ...w, gain: near(x, z, 0.95), wet: 0.3, delay: q, rate: 0.72 }); break;
+    case 'einsatz': case 'verworfen': case 'einsatzEnde': break;
     case 'arm': snd.play('deny', { gain: 0.5 }); ui.say(e.shop ? (L === 'de' ? 'Nicht genügend Marken.' : 'Not enough coupons.') : L === 'de' ? 'Durchgang nicht frei.' : 'Passage not clear.', 1.4); break;
     case 'strom': snd.play('relay', { gain: 0.9, wet: 0.7 }); snd.play('lock', { gain: 0.6, wet: 0.7, delay: 0.3 }); voice.speak(LINES.strom[L], L, true, 2); break;
     case 'welle': if (!e.x) voice.speak(LINES.welle[L](e.n!), L); ui.wave(e.n!); if (e.n! > set.bestWave) { set.bestWave = e.n!; save(set); } break; case 'pause': voice.dry(s.time, L); break;
