@@ -10,6 +10,8 @@ export class EbenenFeld extends FlowField {
     for (let e = 0; e < E.h.length; e++) for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) if (!E.boden(e, x0 + (i + 0.5) * cell, -(z0 + (j + 0.5) * cell))) this.solid[e * n + j * this.w + i] = 1;
     for (const b of this.quelle) this.sperren(b, r); E.treppen.forEach((t, k) => this.treppeEin(t, k));
   }
+  /** Gleicher Grundriss, eigener Zustand. Der Aufbau kostet, das Kopieren nicht. */
+  kopie(): EbenenFeld { const k = Object.create(EbenenFeld.prototype) as EbenenFeld; Object.assign(k, this); k.solid = this.solid.slice(); k.soft = this.soft.slice(); k.dist = new Uint16Array(this.dist.length).fill(65535); k.queue = new Int32Array(this.queue.length); k.last = -1; return k; }
   private at(e: number, x: number, n: number) { return e * this.n1 + Math.floor((-n - this.z0) / this.cell) * this.w + Math.floor((x - this.x0) / this.cell); }
   /** Koerper auf jeder Etage eintragen, deren Laufraum er beruehrt. */
   private sperren(b: Box, r: number) { if (b.noCollide) return; const c = this.cell; this.E.h.forEach((h, e) => { if (b.min.y >= h + 1.6 || b.max.y <= h + 0.45) return; const i0 = Math.max(0, Math.ceil((b.min.x - r - this.x0) / c - 0.5)), i1 = Math.min(this.w - 1, Math.floor((b.max.x + r - this.x0) / c - 0.5)), j0 = Math.max(0, Math.ceil((b.min.z - r - this.z0) / c - 0.5)), j1 = Math.min(this.h - 1, Math.floor((b.max.z + r - this.z0) / c - 0.5)); for (let j = j0; j <= j1; j++) this.solid.fill(1, e * this.n1 + j * this.w + i0, e * this.n1 + j * this.w + i1 + 1); }); }

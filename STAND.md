@@ -102,3 +102,12 @@
 - GPTs Schwarmmessung (docs/schwarm-messung.md): Lernwirkung NICHT belegt (+4 und +1 Prozentpunkte, Ziel 15). Erst wieder Thema, wenn die Stadt den Platz dafuer hat.
 - Bildrate der Stadt auf echter Hardware und auf dem Handy: ungemessen. Zeichenaufrufe 60 bis 650 je Blick, rund 0,5 Mio. Dreiecke.
 - Pruefen: `node tools/stadttest.mjs` (Eingabe), `node tools/stadt.mjs name,name` (Bilder).
+
+## 31.12.2026 · Fahlsteg A bis G begehbar (im Bau)
+- GPTs Plan (plan.ts, massen.ts, docs/fahlsteg.md) wird in src/data/stadt/fahlsteg.ts zu Koerpern, Toren und Kaufstellen. 320 x 128 m, 7 Bezirke, 37 betretbare Haeuser, 14 Treppen, drei Ebenen, 12 Grenzen mit je zwei Durchgaengen.
+- Neu: Wegfeld ueber mehrere Ebenen (src/sim/ebenen.ts), Tote folgen ueber jede Treppe. Hauptsicherung im Leitstand, Netz im Kraftwerkskeller, Stromtore.
+- Staumauer mit 612 Fenstern, beim Einschalten laeuft eine Reihe hoch. Jemand loescht die Lichter.
+- HUD nach GPTs Pruefung: vier Plaetze plus Sprint, acht eigene Zeichen, Zeiger, Stempel, Lichtimpuls.
+- FEHLT: Zug, Fallen, Fundkiste, Werkbank, Ausgaben mit Uhren, Vorarbeiter und die vier uebrigen Verguenstigungen, acht neue Waffen, Geschichte und Raetsel, Sondergegner, Bosse, Schwarm, Innenausbau der Schleuse unter F, eigene Klangkulisse, wechselndes Wetter. Offene Stellen werden im Spiel nicht angeboten.
+- Bekannt: Blutkarte ist auf 320 m groeber als vorher. Bildrate auf echter Hardware ungemessen.
+- Pruefen: tests/fahlsteg.test.ts (GPT, Wege), tests/fahlsteg-spiel.test.ts (Claude, Spiel), tools/stadttest.mjs, tools/fahlsteg.mjs.
