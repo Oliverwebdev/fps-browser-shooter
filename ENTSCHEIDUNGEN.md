@@ -35,3 +35,5 @@
 - Koerperteile: feste Substanz nach GPT, ab 200 Leben mitwachsend (Vorgabe Oliver: spaete Gegner zaeher).
 - Keine Preise an Waenden, Hinweis erst bis 1,5 m vor der Tuerflaeche und innerhalb 35 Grad (Oliver, GPT).
 - Erst West als Muster, dann die uebrigen Raeume (GPT).
+
+- Gewicht: Spieler prallt an Untoten ab, sie geben je nach Statur mit rund 0,3 bis 0,5 m/s nach (Oliver). Von GPT noch nicht geprueft.

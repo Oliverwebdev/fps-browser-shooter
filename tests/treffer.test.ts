@@ -34,3 +34,10 @@ describe('Koerperteile', () => {
   it('Substanz waechst mit dem Leben: spaete Wellen brauchen mehr Treffer, der Kopf geht stueckweise', () => { const zahl = (hp: number) => { const { u } = neu(hp); let n = 0; while (!(u.gib & GIB.head) && n < 200) { treff(u, 'amts58', 0, 1.6, 1, 54, 7, 'head'); n++; } return n; }; const a = zahl(100), b = zahl(400), c = zahl(1000); expect(a).toBeLessThanOrEqual(3); expect(b).toBeGreaterThan(a); expect(c).toBeGreaterThan(b * 1.8); });
   it('ohne Kopf lebt niemand', () => { const { u } = neu(1000); u.part[0] = partHp(0, 1000) - 10; const r = treff(u, 'amts58', 0, 1.6, 1, 20, 3, 'head'); expect(u.gib & 1).toBe(1); expect(u.alive).toBe(false); expect(r.kill).toBe(true); });
 });
+
+describe('Gewicht', () => {
+  const lauf = (n: number, bio = -1, sek = 1.5) => { const p = new Player(['amts58'], new Rng(1)); p.pos = v3(0, 0, 0); p.prev = { ...p.pos }; const h = new Horde(new FlowField(BO, -60, -60, 60, 60, 0.5), new Rng(5)); h.blow = 0; for (let k = 0; k < n; k++) h.spawn(0, -1.2 - k * 0.68, 0.001, 1e6).bio = bio; const u = h.list[0]!, z = u.pos.z, i = emptyInput(); i.mz = 1; for (let k = 0; k < 60 * sek; k++) { p.step(i, BO, [], []); h.step(p); } return { p, u, weg: Math.abs(u.pos.z - z), ich: Math.abs(p.pos.z) }; };
+  it('ein Toter laesst sich nicht wegschieben, nur langsam zurueckdraengen', () => { const a = lauf(1); expect(a.weg).toBeGreaterThan(0.1); expect(a.weg).toBeLessThan(0.8); expect(a.ich).toBeLessThan(1.3); });
+  it('schwere geben weniger nach als leichte, eine Reihe fast gar nicht', () => { const leicht = lauf(1, 5).weg, schwer = lauf(1, 4).weg; expect(leicht).toBeGreaterThan(schwer * 1.3); expect(lauf(4).weg).toBeLessThan(lauf(1).weg * 0.75); });
+  it('wer steht, wird nicht verschoben', () => { const p = new Player(['amts58'], new Rng(1)); p.pos = v3(0, 0, 0); p.prev = { ...p.pos }; const h = new Horde(new FlowField(BO, -60, -60, 60, 60, 0.5), new Rng(5)); h.blow = 0; for (let k = 0; k < 6; k++) h.spawn(Math.cos(k) * 3, Math.sin(k) * 3, 2, 100); for (let k = 0; k < 300; k++) { p.step(emptyInput(), BO, [], []); h.step(p); } expect(Math.hypot(p.pos.x, p.pos.z)).toBeLessThan(0.02); });
+});

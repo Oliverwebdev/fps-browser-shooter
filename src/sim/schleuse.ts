@@ -32,7 +32,7 @@ export class Schleuse {
   field: FlowField; horde: Horde; private base: Uint8Array; solids: Box[] = []; walls: Box[] = []; private shots: Box[] = []; private dirty = true;
   constructor(public player: Player, private rng: Rng) {
     this.salt = (rng.s % 1000003) + 1; /* aus der Partie abgeleitet, vor der ersten Ziehung */
-    const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.salt = this.salt; this.horde.fallback = mk(); this.lanes = LANES.map((d, i) => { const l = new Lane(d, SHUTTERS[i]!); l.field = mk(); return l; }); this.refresh();
+    const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.salt = this.salt; this.horde.free = (x, z) => !this.walls.some((b) => b.max.y > 0.3 && b.min.y < 1.7 && x > b.min.x - 0.37 && x < b.max.x + 0.37 && z > b.min.z - 0.37 && z < b.max.z + 0.37); this.horde.fallback = mk(); this.lanes = LANES.map((d, i) => { const l = new Lane(d, SHUTTERS[i]!); l.field = mk(); return l; }); this.refresh();
   }
   private refresh() {
     this.dirty = false; const d: Box[] = []; for (const g of this.gates) if (g.solid) d.push(g.box); if (!this.south) d.push(DOOR_S); if (!this.north) d.push(DOOR_N);
@@ -55,11 +55,11 @@ export class Schleuse {
   // --- Tore ---
   private inGate(g: Gate, x: number, z: number, r: number) { return Math.abs(x - g.cx) < 0.125 + r && z > -8 - r && z < -4 + r; }
   private gateStep(out: MapEvent[]) {
-    if (!this.power) return; const prev = this.clock; this.held = false;
+    this.horde.carried = false; if (!this.power) return; const prev = this.clock; this.held = false;
     this.gates.forEach((g) => { const t = (((this.clock - g.offset) % CYCLE) + CYCLE) % CYCLE, phase = t < 1 ? 'oeffnet' : t < 12 ? 'offen' : t < 13 ? 'schliesst' : 'zu'; if (this.clock < g.offset) { g.phase = 'zu'; return; }
       if (phase === 'schliesst' && !g.solid) { let clear = true; if (!g.closing) { g.closing = true; this.dirty = true; }
         const push = (o: { x: number; z: number }, vel: number, r: number, solidAt: (x: number) => boolean) => { if (!this.inGate(g, o.x, o.z, r)) return vel; clear = false; const s = Math.sign(o.x - g.cx) || 1, nx = o.x + s * 3 * DT - vel * DT; if (!solidAt(nx)) o.x = nx; return s * Math.max(0, vel * s); };
-        const pl = this.player; pl.vel.x = push(pl.pos, pl.vel.x, 0.37, () => false); for (const u of this.horde.list) if (u.alive && !u.led) u.vx = push(u.pos, u.vx, 0.32 * u.size + 0.24, (x) => !!this.base[this.field.idx(x, u.pos.z)]);
+        const pl = this.player; if (this.inGate(g, pl.pos.x, pl.pos.z, 0.37)) this.horde.carried = true; pl.vel.x = push(pl.pos, pl.vel.x, 0.37, () => false); for (const u of this.horde.list) if (u.alive && !u.led) u.vx = push(u.pos, u.vx, 0.32 * u.size + 0.24, (x) => !!this.base[this.field.idx(x, u.pos.z)]);
         if (clear) { g.solid = true; g.closing = false; this.dirty = true; out.push({ type: 'torZu', x: g.cx, z: -6 }); } else this.held = true; }
       if (phase === 'offen' && g.solid) { g.solid = false; this.dirty = true; } if (phase === 'oeffnet' && g.phase === 'zu') { out.push({ type: 'torAuf', x: g.cx, z: -6 }); }
       const warn = t >= 9 && t < 12; if (warn && !g.warn) out.push({ type: 'relais', x: g.cx, z: -6 }); g.warn = warn; g.phase = phase; g.open = phase === 'oeffnet' ? t : phase === 'offen' || (phase === 'schliesst' && !g.solid) ? 1 : phase === 'schliesst' ? 1 - (t - 12) : 0; });
