@@ -112,7 +112,7 @@ function netz(r:number){
   const [x,n,X,Y]=q
   const root=ix((x+X)/2,(n+Y)/2,0),b=bez[root]
   const pivots:Record<string,number[][]>={
-    A:[[48,36],[77,34]],B:[[9,22],[30,22]],C:[[98,20],[119,22]],D:[[49,65],[78,64]],
+    A:[[48,36],[77,34]],B:[[9,22],[30,22]],C:[[98,20],[119,22]],D:[[49,65],[78,64]],E:[[51,94],[77,94]],
   }
   const [l,h]=pivots[id]!
   const tag=new Int8Array(N).fill(-1)

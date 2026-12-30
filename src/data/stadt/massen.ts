@@ -52,6 +52,17 @@ export const massen = [
   ['D Feinkost',[54,77,60,80],4,'holz','sattel',.2],
   ['D Herberge',[68,77,74,80],6,'putz','walm',.42],
   ['D Handel',[78,77,88,80],5,'klinker','sattel',.29],
+  ['E Frachtbrief',[.5,89,5,98],4,'ziegel','sattel',.22],
+  ['E Personal',[33,105,34,114],3,'werk','pult',.25],
+  ['E Zoll',[42,89,44,92],4,'putz','sattel',.14],
+  ['E Unterkunft',[123,89,127.5,99],5,'putz','walm',.32],
+  ['E Wagenamt',[.5,122,10,127.5],4,'putz','walm',.19],
+  ['E Posten',[16,122,27,127.5],3,'ziegel','sattel',.13],
+  ['E Arbeiterheim',[27,122,34,127.5],5,'ziegel','sattel',.45],
+  ['E Speisekammer',[85,122,86,127.5],3,'klinker','pult',.21],
+  ['E Gasthof',[94,122,98,127.5],5,'putz','walm',.34],
+  ['E Bahnhotel',[102,122,112,127.5],6,'putz','walm',.4],
+  ['E Fremdenzimmer',[112,122,123,127.5],4,'holz','sattel',.22],
 ] as const satisfies readonly Masse[]
 
 // Sichtbare Gesamtzahl über der Straße, einschließlich betretbarer Geschosse.
@@ -69,6 +80,7 @@ export const aufbauten = [
 // Freie Bodenflächen. Laternen hängen, keine Pfosten auf dem Feld.
 export const hoefe = [
   ['A',[55,18,71,32]],['B',[8,30,24,44]],['C',[89,.5,105,14.5]],['D',[41,49,57,63]],
+  ['E',[43,99,59,113]],
 ] as const satisfies readonly (readonly [string,Rect])[]
 
 // Messstreifen von Fassade zu Fassade, kein bloßer Belag.
@@ -76,4 +88,5 @@ export const schluchten = [
   ['Wehrblick',[60,34,68,37]],['Kohlendamm',[16,17,25,29]],
   ['Kurpromenade',[104,15,112,28]],['Quellweg Nord',[104,39,112,51]],
   ['Markt',[60,60,68,62]],
+  ['Expressgasse',[86,90,94,98]],
 ] as const satisfies readonly (readonly [string,Rect])[]
