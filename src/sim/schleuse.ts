@@ -1,6 +1,6 @@
 import { type Box, DT, type Rng, nahe, rayWorld, v3 } from './core';
 import { type Gun, type Input, type SimEvent, Player, newGun } from './player';
-import { type Befehl, type Ereignis, type Magazin, type Platz, dienstStart, dienstTick } from './dienst';
+import { type Befehl, type Ereignis, type Magazin, type Platz, PLAETZE, dienstStart, dienstTick } from './dienst';
 import { Beobachter, zeuge } from './beobachtung';
 import { Einsatz, type EinsatzMeldung, Wegnetz } from './einsatz';
 import { Schwarm, type Ereignis as Beobachtung, type Entscheidung, type Option, type Plan } from './schwarm';
@@ -134,7 +134,7 @@ export class Schleuse {
 
   /** Verguenstigung kaufen. Drei Plaetze, der vierte Kauf ersetzt nach Rueckfrage den aeltesten. */
   private automat(s: Shop, perk: Platz, press: boolean, out: MapEvent[]) {
-    const D = this.dienst, full = D.plaetze.length >= 3, old = D.plaetze[0]; if (!this.power) { this.prompt = { key: 'autostrom', de: `${PERK_NAME[perk].de}: Automat ohne Strom`, en: `${PERK_NAME[perk].en}: no power`, blocked: true }; return; } if (D.plaetze.includes(perk)) { this.prompt = { key: s.id + 'hat', de: `${PERK_NAME[perk].de} ist genehmigt`, en: `${PERK_NAME[perk].en} is granted`, blocked: true }; return; }
+    const D = this.dienst, full = D.plaetze.length >= PLAETZE, old = D.plaetze[0]; if (!this.power) { this.prompt = { key: 'autostrom', de: `${PERK_NAME[perk].de}: Automat ohne Strom`, en: `${PERK_NAME[perk].en}: no power`, blocked: true }; return; } if (D.plaetze.includes(perk)) { this.prompt = { key: s.id + 'hat', de: `${PERK_NAME[perk].de} ist genehmigt`, en: `${PERK_NAME[perk].en} is granted`, blocked: true }; return; }
     this.prompt = full && old ? this.ask ? { key: s.id + 'ja', de: `Nochmal drücken: ${PERK_NAME[old].de} abgeben`, en: `Press again: give up ${PERK_NAME[old].en}`, price: s.price } : { key: s.id + 'voll', de: `${s.label.de} (ersetzt ${PERK_NAME[old].de})`, en: `${s.label.en} (replaces ${PERK_NAME[old].en})`, price: s.price } : { key: s.id, ...s.label, price: s.price };
     if (!press) return; if (this.marks < s.price) { out.push({ type: 'arm', shop: s }); return; } if (full && !this.ask) { this.ask = { id: s.id, t: this.time }; return; } this.ask = null; this.todo.push({ art: 'kauf', name: perk, marken: this.marks, strom: this.power, ...(full && old ? { ersetze: old, bestaetigt: true } : {}) }); out.push({ type: 'automat', shop: s });
   }

@@ -28,7 +28,7 @@ describe('Prüfzug 3 im Spiel', () => {
 describe('Automaten', () => {
   it('alle sechs neuen Kaeufe sind an ihrem Platz erreichbar', () => { for (const id of ['wende', 'pruef', 'atem', 'vor', 'wieder', 'nach'] as ShopId[]) { const { s } = make(); s.power = true; s.south = s.north = true; s.marks = 9000; const q = SHOPS.find((x) => x.id === id)!, r = buy(s, id); expect(r.out.some((e) => e.type === 'kauf' || e.type === 'automat'), id).toBe(true); expect(s.marks, id).toBe(9000 - q.price); } });
   it('ohne Strom kein Kauf', () => { const { s } = make(); s.marks = 9000; buy(s, 'wieder'); expect(s.marks).toBe(9000); expect(s.dienst.plaetze).toEqual([]); });
-  it('vierter Kauf erst nach zweitem Druck, der aelteste weicht', () => { const { s } = make(); s.power = true; s.marks = 9000; buy(s, 'atem'); buy(s, 'vor'); buy(s, 'wieder'); const m = s.marks; buy(s, 'nach'); expect(s.marks).toBe(m); buy(s, 'nach'); expect(s.marks).toBe(m - 1100); expect(s.dienst.plaetze).toEqual(['vorarbeiter', 'wiedervorlage', 'nachschlag']); });
+  it('fuenfter Kauf erst nach zweitem Druck, der aelteste weicht', () => { const { s } = make(); s.power = true; s.marks = 9000; buy(s, 'atem'); buy(s, 'vor'); buy(s, 'wieder'); s.dienst = { ...s.dienst, plaetze: [...s.dienst.plaetze, 'anschluss'] }; const m = s.marks; buy(s, 'nach'); expect(s.marks).toBe(m); buy(s, 'nach'); expect(s.marks).toBe(m - 1100); expect(s.dienst.plaetze).toEqual(['vorarbeiter', 'wiedervorlage', 'anschluss', 'nachschlag']); });
 });
 describe('Wirkung im Spiel', () => {
   it('Atemzulage: 12 m Sprint, der Hieb stoesst ohne Schaden bis 1,5 m weg', () => {

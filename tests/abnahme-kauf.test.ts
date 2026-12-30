@@ -62,8 +62,10 @@ function voll(){
   const {s}=make()
   s.power=true
   s.marks=30000
+  // Vier Plaetze seit 31.12.: den vierten belegt eine Genehmigung, die es in der Schleuse nicht gibt
   for(const id of ['atem','vor','wieder'] as const) buy(s,id)
-  expect(s.dienst.plaetze).toHaveLength(3)
+  s.dienst={...s.dienst,plaetze:[...s.dienst.plaetze,'anschluss']}
+  expect(s.dienst.plaetze).toHaveLength(4)
   return s
 }
 
@@ -74,7 +76,7 @@ it('Beim fünften Kauf geht die älteste Genehmigung, die vierte bleibt',()=>{
   expect(s.dienst.plaetze).toContain('nachschlag')
   buy(s,'atem')
   buy(s,'atem')
-  expect([...s.dienst.plaetze].sort()).toEqual(['atemzulage','nachschlag','wiedervorlage'])
+  expect([...s.dienst.plaetze].sort()).toEqual(['anschluss','atemzulage','nachschlag','wiedervorlage'])
 })
 
 it('Verlassen des Automaten verwirft die offene Bestätigung',()=>{

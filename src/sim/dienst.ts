@@ -17,6 +17,8 @@ export const preise = {
   wetterdienst: 1350,
   sprint: 1500,
 } as const;
+/** Besprochen am 31.12.: vier Plaetze, die Sprintgenehmigung zaehlt extra. */
+export const PLAETZE = 4;
 export type Recht = keyof typeof preise;
 export type Platz = Exclude<Recht, 'sprint'>;
 // ID der konkreten Waffe, bei Neukauf neu vergeben. Für Schere und Stempel null.
@@ -199,7 +201,7 @@ export function dienstTick(
           s.sprint = true;
         } else {
           if (hat(a.name)) break;
-          if (s.plaetze.length === 3) {
+          if (s.plaetze.length === PLAETZE) {
             if (!a.bestaetigt || !a.ersetze || !hat(a.ersetze)) break;
             vergessen(a.ersetze);
             // Reihenfolge = Kaufreihenfolge, vorn steht die aelteste

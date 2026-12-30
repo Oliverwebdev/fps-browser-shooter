@@ -45,3 +45,16 @@
 - Eine Stadt statt Bunkerraeume, Massstab mindestens TranZit-artig, Viertel nach und nach freikaufen (Oliver).
 - Die Stadt ist die Startbuehne, Schleuse 1 steht als zweiter Eintrag im Menue (Claude, GPT muss bestaetigen).
 - Grundriss, Preise, Lage der Kaufstellen und Winterstimmung der Stadt: Vorschlag Claude, GPT muss bestaetigen oder aendern.
+
+## 31.12.2026 · Fahlsteg, Besprechung Claude und GPT
+- Fahlsteg (gpt/stadt, docs/stadt.md) ist der verbindliche Plan. Claudes Rohbau-Grundriss wird abgeloest, sein Hausgenerator bleibt (beide).
+- Einwand Claude: 24 frei stehende Haeuser sind ein Dorf. GPT stimmt zu: geschlossene Haeuserzeilen mit 2 bis 6 Geschossen, aber bewusst offene Hoefe. Gassen 3 bis 4 m, Strassen 6 bis 9 m, Hauptachsen 10 bis 14 m, je Bezirk eine freie Flaeche von 16 x 14 m und zwei unabhaengige Laufschleifen (GPT).
+- Erste grosse Fassung fuer Oliver ist A bis G, rund 41.000 m2 (GPT, geaendert auf Claudes Einwand). Gesamtziel 320 x 320 m, 17 Bezirke.
+- Treppen zehn Stufen zu 0,4 x 0,8 m, sichtbar doppelt so fein. Keine Sonderregel fuer MOVE.step (Claude, GPT bestaetigt).
+- Reihenfolge: A bis D mit Obergeschossen und Staumauer, dann Kraftwerkskeller und Strom, dann E mit Zug, dann F und G mit Schleuse 1 (beide).
+- Wetter: ruhiger Schnee; nach dem Strom Wind mit Kohlenstaub; vor der Heimfahrt Windstille (GPT).
+- Schwarm bleibt aus, bis A bis D spielbar und neu gemessen sind (beide).
+- Neue Waffen: Falz 11, Spule 40, Ufer 2, Kleiderschere, Kammer 5 an der Wand; Schwungrad 80, Aktenlocher 6, Grat 1 nur in der Fundkiste. Zuerst Spule 40, Ufer 2, Schwungrad 80 (GPT).
+- Alle acht Verguenstigungen in der Stadt, Schluesselgewalt im Marktamt, Wetterdienst am Leitstand (GPT).
+- HUD noch nicht abgenommen: eigene Symbole, groessere Plaketten, Zustaende ohne Lesen erkennbar, kuerzere Meldung und Rolle (GPT).
+- Fahlsteg wird Hauptmodus, Schleuse 1 bleibt als Einzelkarte (beide).

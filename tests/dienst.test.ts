@@ -42,8 +42,8 @@ const schuss = (...ids: number[]) => ({
 const welle = { art: 'welle' as const, nr: 2, magazine: [m] };
 const uhr = (id: number, meter: number, wartend = 3) => ({ id, meter, wartend, bezirk: 'A', erlaubt: true });
 
-it('drei Plätze plus Sprint, Strom, Preis und Bestätigung vor Abbuchung', () => {
-  const a = spiel('nachschlag', 'anschluss');
+it('vier Plätze plus Sprint, Strom, Preis und Bestätigung vor Abbuchung', () => {
+  const a = spiel('wiedervorlage', 'nachschlag', 'anschluss');
   expect(a.tick([{ ...kauf('vorarbeiter'), strom: false }])).toEqual([]);
   expect(a.tick([{ ...kauf('vorarbeiter'), marken: 1399 }])).toEqual([]);
   expect(a.tick([kauf('vorarbeiter'), kauf('sprint')])).toHaveLength(1);
@@ -52,7 +52,7 @@ it('drei Plätze plus Sprint, Strom, Preis und Bestätigung vor Abbuchung', () =
   expect(a.tick([kauf('nachschlag')])).toEqual([]);
   expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'anschluss' }])).toEqual([]);
   expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'anschluss', bestaetigt: true }])).toHaveLength(1);
-  expect(a.s.plaetze).toEqual(['nachschlag', 'vorarbeiter', 'atemzulage']);
+  expect(a.s.plaetze).toEqual(['wiedervorlage', 'nachschlag', 'vorarbeiter', 'atemzulage']);
   expect(a.s.sprint).toBe(true);
 });
 it('Nachschlag merkt sich die Wende-Seite über eine Drehung und füllt nur fehlende Plätze', () => {
