@@ -15,12 +15,14 @@ export class Lane {
   get lever() { return lane(this.def, -0.35, 0); } get land() { return lane(this.def, -1.2, 0); } get solid() { return this.state !== 'offen'; }
 }
 export type MapEvent = { type: 'relais' | 'torAuf' | 'torZu' | 'kauf' | 'arm' | 'strom' | 'welle' | 'pause' | 'bossDa' | 'bossSirene' | 'bossAufprall' | 'plakette' | 'geheim' | 'karte' | 'stempel' | 'ende' | 'loch' | 'klingel' | 'ausgabeAuf' | 'ausgabeZu' | 'ratsche' | 'gegengezeichnet' | 'gong' | 'landung'; x?: number; z?: number; n?: number; shop?: Shop };
-export interface Prompt { key: string; de: string; en: string; price?: number; progress?: number }
+export interface Prompt { key: string; de: string; en: string; price?: number; progress?: number; /** Es fehlt etwas anderes als Marken. Dann kein Preis und kein Kauf. */ blocked?: boolean }
+/** Oeffnungszeit der Kauftueren (GPT). Erst danach geben Koerper, Sicht und Wege gemeinsam frei. */ export const DOOR_TIME = 0.8;
 /** Dauer von der Kante bis zum Boden: 0,24 s Schritt, 0,61 s Fall aus 1,8 m. */ const JUMP = 0.85, SLOT = [1.0, 2.4, 3.8], D0 = 6.2, T0 = 4.5;
 
 export class Schleuse {
   marks = 500; wave = 0; toSpawn = 0; spawnT = 0; pauseT = 4; time = 0; kills = 0; heads = 0; over = false; signed = 0;
   south = false; north = false; power = false; clock = 0; held = false; gates = [new Gate(GATE_A, 0), new Gate(GATE_B, 16)]; lanes: Lane[]; jumps: { u: Undead; l: Lane; t: number; ax: number; az: number; bx: number; bz: number }[] = [];
+  /** Sekunden seit dem Kauf, -1 = nicht gekauft. */ doorT = { S: -1, N: -1 };
   janitorWave = -1; sign: { l: Lane; t: number } | null = null;
   boss: { u: Undead; s: 'gang' | 'folgt' | 'zielt' | 'stoss' | 'offen'; t: number; cd: number; dx: number; dz: number; hit: boolean; max: number; belly: boolean } | null = null;
   secret = { card: false, in: false, stamped: false, badge: null as { x: number; z: number } | null, carry: false, done: 0 }; permits = 0; near: Shop | null = null; prompt: Prompt | null = null; private useHeld = false; forceSwap = -1;
@@ -42,7 +44,7 @@ export class Schleuse {
     const out: MapEvent[] = [], p = this.player, h = this.horde; if (this.over) return out; this.time += DT; const n0 = ev.length; let shot = false;
     p.step(inp, this.shots, h.list, ev, this.walls, this.shots);
     for (let i = n0; i < ev.length; i++) { const e = ev[i]!; if (e.type === 'shot') shot = true; if (e.type !== 'hit') continue; const u = h.list.find((q) => q.id === e.target); if (!u) continue; if (u.paid < 40) { u.paid += 10; this.marks += 10; } if (e.kill) { this.kills++; this.marks += 60; if (e.zone === 'head') { this.marks += 30; this.heads++; } if (this.boss?.u === u) { this.dropBadge(u, out); this.boss = null; } } }
-    this.gateStep(out); this.interact(inp, shot, out); this.waves(out); this.laneStep(out); this.bossStep(out); if (this.dirty) this.refresh(); /* Sperren gelten im selben Schritt */ h.step(p); this.secretStep(out);
+    this.gateStep(out); this.doorStep(); this.interact(inp, shot, out); this.waves(out); this.laneStep(out); this.bossStep(out); if (this.dirty) this.refresh(); /* Sperren gelten im selben Schritt */ h.step(p); this.secretStep(out);
     if (p.hp <= 0) { this.over = true; out.push({ type: 'ende' }); } return out;
   }
 
@@ -60,8 +62,12 @@ export class Schleuse {
     if (!this.held) this.clock = prev + DT;
   }
 
+  private doorStep() { const D = this.doorT; for (const k of ['S', 'N'] as const) if (D[k] >= 0 && D[k] < DOOR_TIME) { D[k] += DT; if (D[k] >= DOOR_TIME) { if (k === 'S') this.south = true; else this.north = true; this.dirty = true; } } }
+  /** Naechster Punkt der sichtbaren Tuerflaeche, von beiden Seiten. */
+  private face(b: Box) { const p = this.player.pos; return { x: p.x < b.min.x ? b.min.x : Math.min(b.max.x, p.x), z: Math.max(b.min.z + 0.25, Math.min(b.max.z - 0.25, p.z)) }; }
+
   // --- Benutzen: Gegenzeichnen, Kaufen ---
-  available(s: Shop): boolean { const S = this.secret; switch (s.id) { case 'doorS': return !this.south; case 'doorN': return this.power && !this.north; case 'power': return this.south && !this.power; case 'permit': return !this.player.runReload; case 'upgrade': return !this.player.gun.up; case 'ammo': return this.has('amts58') && this.refill('amts58'); case 'mp': return this.refill('kurz9'); case 'shotgun': return this.refill('kahl12'); case 'card': return !S.card; case 'desk': return S.stamped && S.carry && !S.done; } }
+  available(s: Shop): boolean { const S = this.secret; switch (s.id) { case 'doorS': return !this.south && this.doorT.S < 0; case 'doorN': return !this.north && this.doorT.N < 0; case 'power': return this.south && !this.power; case 'permit': return !this.player.runReload; case 'upgrade': return !this.player.gun.up; case 'ammo': return this.has('amts58'); case 'mp': case 'shotgun': return true; case 'card': return !S.card; case 'desk': return S.stamped && S.carry && !S.done; } }
   /** Waffenplatz: verkauft die Waffe, danach Munition fuer genau diese Waffe. Volle Taschen bekommen nichts. */
   private refill(id: WeaponId) { const g = this.player.guns.find((q) => q.id === id); return !g || g.reserve < WEAPONS[id].reserve; }
   price(s: Shop) { const id = s.id === 'mp' ? 'kurz9' : s.id === 'shotgun' ? 'kahl12' : null, g = id && this.player.guns.find((q) => q.id === id); return g ? (g.up ? 900 : Math.round(s.price / 2 / 50) * 50) : s.price; }
@@ -73,10 +79,13 @@ export class Schleuse {
     const l = this.lanes.find((q) => D(q.lever) < 1.5 && this.canSign(q));
     if (this.sign && (this.sign.l !== l || !use || shot || p.sinceHurt < DT * 1.5)) this.sign = null;
     if (l) { if (press && !this.sign) this.sign = { l, t: 0 }; if (this.sign) { const k = Math.floor(this.sign.t / 0.15); this.sign.t += DT; if (Math.floor(this.sign.t / 0.15) > k) out.push(this.at('ratsche', l.lever)); if (this.sign.t >= SIGN_TIME) { this.sign = null; l.state = 'schliesst'; l.t = 0; l.closedWave = true; l.slow = true; if (!l.forced) { this.marks += SIGN_PAY; this.signed++; } out.push(this.at('gegengezeichnet', l.lever, l.forced ? 0 : SIGN_PAY)); return; } } this.prompt = { key: 'sign' + l.def.nr, de: 'Gegenzeichnen (halten)', en: 'Countersign (hold)', progress: this.sign ? this.sign.t / SIGN_TIME : 0 }; return; }
-    let best = 1.5; for (const s of SHOPS) { const d = D(s); if (d >= best || !this.available(s)) continue; if (s.face !== undefined && Math.cos(p.yaw - s.face) < 0.906) continue; /* nichts anbieten, was hinter einem liegt */ if (d > 0.5 && (-Math.sin(p.yaw) * (s.x - p.pos.x) - Math.cos(p.yaw) * (s.z - p.pos.z)) / d < 0.2) continue; best = d; this.near = s; }
-    const s = this.near as Shop | null; if (!s) return; const cost = this.price(s), own = this.owns(s); this.prompt = own ? { key: s.id + 'm', de: `Munition ${s.label.de}`, en: `${s.label.en} ammo`, price: cost } : { key: s.id, ...s.label, price: cost }; if (!press) return; if (this.marks < cost) { out.push({ type: 'arm', shop: s }); return; } this.marks -= cost; if (own) { const id: WeaponId = s.id === 'mp' ? 'kurz9' : 'kahl12', g = p.guns.find((q) => q.id === id)!; g.reserve = g.id === p.gun.id ? p.def.reserve : WEAPONS[id].reserve; out.push({ type: 'kauf', shop: s }); return; }
+    let best = 1.5; for (const s of SHOPS) { const door = s.id === 'doorS' ? DOOR_S : s.id === 'doorN' ? DOOR_N : null; if (door) { const f = this.face(door), d = D(f); if (d < best && this.available(s) && (-Math.sin(p.yaw) * (f.x - p.pos.x) - Math.cos(p.yaw) * (f.z - p.pos.z)) / (d || 1) > 0.819) { best = d; this.near = s; } continue; } const d = D(s); if (d >= best || !this.available(s)) continue; if (s.face !== undefined && Math.cos(p.yaw - s.face) < 0.906) continue; /* nichts anbieten, was hinter einem liegt */ if (d > 0.5 && (-Math.sin(p.yaw) * (s.x - p.pos.x) - Math.cos(p.yaw) * (s.z - p.pos.z)) / d < 0.2) continue; best = d; this.near = s; }
+    const s = this.near as Shop | null; if (!s) return; const cost = this.price(s), own = this.owns(s), wid: WeaponId | null = s.id === 'mp' ? 'kurz9' : s.id === 'shotgun' ? 'kahl12' : null, nm = wid && WEAPONS[wid].name;
+    if (s.id === 'doorN' && !this.power) { this.prompt = { key: 'nostrom', de: 'Leitwarte: Riegel ohne Strom', en: 'Control room: bolt has no power', blocked: true }; return; }
+    if ((own && wid && !this.refill(wid)) || (s.id === 'ammo' && !this.refill('amts58'))) { this.prompt = { key: s.id + 'voll', de: 'Reserve voll', en: 'Reserve full', blocked: true }; return; }
+    this.prompt = own ? { key: s.id + 'm', de: `Reserve auffüllen · ${nm}`, en: `Refill reserve · ${nm}`, price: cost } : wid && p.guns.length > 1 ? { key: s.id + 't' + p.gun.id, de: `${nm} nehmen, ${p.def.name} abgeben`, en: `Take ${nm}, hand in ${p.def.name}`, price: cost } : { key: s.id, ...s.label, price: cost }; if (!press) return; if (this.marks < cost) { out.push({ type: 'arm', shop: s }); return; } this.marks -= cost; if (own) { const id: WeaponId = s.id === 'mp' ? 'kurz9' : 'kahl12', g = p.guns.find((q) => q.id === id)!; g.reserve = g.id === p.gun.id ? p.def.reserve : WEAPONS[id].reserve; out.push({ type: 'kauf', shop: s }); return; }
     const give = (id: WeaponId) => { const g = { id, mag: WEAPONS[id].mag, reserve: WEAPONS[id].reserve }; if (p.guns.length < 2) { p.guns.push(g); p.next = -1; this.forceSwap = p.guns.length - 1; } else { p.guns[p.cur] = g; p.state = 'raise'; p.stateT = 0; p.stateLen = WEAPONS[id].raise; } };
-    switch (s.id) { case 'doorS': this.south = this.dirty = true; break; case 'doorN': this.north = this.dirty = true; break; case 'power': this.power = true; this.clock = 0; out.push({ type: 'strom' }); break; case 'permit': p.runReload = true; this.permits++; break; case 'upgrade': p.gun.up = true; p.gun.mag = p.def.mag; p.gun.reserve = p.def.reserve; break; case 'ammo': p.guns.find((g) => g.id === 'amts58')!.reserve = WEAPONS.amts58.reserve; break; case 'mp': give('kurz9'); break; case 'shotgun': give('kahl12'); break; case 'card': this.secret.card = true; out.push({ type: 'karte' }); break; case 'desk': this.secret.done = this.time; out.push({ type: 'geheim' }); break; }
+    switch (s.id) { case 'doorS': this.doorT.S = 0; break; case 'doorN': this.doorT.N = 0; break; case 'power': this.power = true; this.clock = 0; out.push({ type: 'strom' }); break; case 'permit': p.runReload = true; this.permits++; break; case 'upgrade': p.gun.up = true; p.gun.mag = p.def.mag; p.gun.reserve = p.def.reserve; break; case 'ammo': p.guns.find((g) => g.id === 'amts58')!.reserve = WEAPONS.amts58.reserve; break; case 'mp': give('kurz9'); break; case 'shotgun': give('kahl12'); break; case 'card': this.secret.card = true; out.push({ type: 'karte' }); break; case 'desk': this.secret.done = this.time; out.push({ type: 'geheim' }); break; }
     out.push({ type: 'kauf', shop: s });
   }
 

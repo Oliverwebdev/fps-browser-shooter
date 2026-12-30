@@ -5,7 +5,7 @@ export type Zone = 'head' | 'torso' | 'limb';
 
 export interface WeaponDef {
   id: WeaponId;
-  name: string;
+  /** Modell und Hersteller sind Wortschoepfungen (GPT, vision-2 Abschnitt 5). */ name: string; maker: string; line: { de: string; en: string };
   klasse: { de: string; en: string };
   /** Warum nimmt man sie, und was ist die echte Schwaeche? Pflichtfeld. */
   grund: { de: string; en: string };
@@ -35,7 +35,7 @@ export interface WeaponDef {
 
 export const WEAPONS: Record<WeaponId, WeaponDef> = {
   amts58: {
-    id: 'amts58', name: 'Amts 58', klasse: { de: 'Pistole', en: 'Pistol' },
+    id: 'amts58', name: 'P 58', maker: 'Veldrath Feinmechanik', line: { de: 'Dienstpistole · Einzelfeuer · 12 Patronen', en: 'Service pistol · Semi-automatic · 12 rounds' }, klasse: { de: 'Pistole', en: 'Pistol' },
     grund: { de: 'Schnellster Wechsel im Spiel. Verliert ab 15 Metern jeden Zweikampf.', en: 'Fastest swap in the game. Loses every duel past 15 metres.' },
     mode: 'semi', rpm: 430, pellets: 1,
     damage: { near: 34, far: 21, nearM: 12, farM: 28 }, zone: { head: 1.6, torso: 1, limb: 0.85 },
@@ -46,7 +46,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     kick: { back: 0.055, up: 7.5, roll: 2.2, stiff: 310, damp: 21, shake: 0.35 },
   },
   kurz9: {
-    id: 'kurz9', name: 'Kurz 9', klasse: { de: 'Maschinenpistole', en: 'SMG' },
+    id: 'kurz9', name: 'M 62 K', maker: 'Veldrath Feinmechanik', line: { de: 'Maschinenpistole · Dauerfeuer · 32 Patronen', en: 'Submachine gun · Automatic · 32 rounds' }, klasse: { de: 'Maschinenpistole', en: 'SMG' },
     grund: { de: 'Frisst aus der Bewegung alles unter 10 Metern. Darüber nur noch Lärm.', en: 'Devours anything under 10 metres on the move. Beyond that, just noise.' },
     mode: 'auto', rpm: 920, pellets: 1,
     damage: { near: 25, far: 13, nearM: 9, farM: 22 }, zone: { head: 1.35, torso: 1, limb: 0.9 },
@@ -57,7 +57,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     kick: { back: 0.028, up: 1.9, roll: 1.4, stiff: 420, damp: 24, shake: 0.2 },
   },
   regel76: {
-    id: 'regel76', name: 'Regelwerk 76', klasse: { de: 'Sturmgewehr', en: 'Assault rifle' },
+    id: 'regel76', name: 'G 76', maker: 'Kesselgrat-Werke', line: { de: 'Sturmgewehr · Dauerfeuer · 30 Patronen', en: 'Assault rifle · Automatic · 30 rounds' }, klasse: { de: 'Sturmgewehr', en: 'Assault rifle' },
     grund: { de: 'Verlässlich auf jede Distanz. Nirgends die beste Wahl.', en: 'Reliable at every range. Never the best choice at any.' },
     mode: 'auto', rpm: 640, pellets: 1,
     damage: { near: 33, far: 24, nearM: 28, farM: 50 }, zone: { head: 1.5, torso: 1, limb: 0.9 },
@@ -68,7 +68,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     kick: { back: 0.04, up: 2.3, roll: 1.1, stiff: 360, damp: 22, shake: 0.3 },
   },
   kahl12: {
-    id: 'kahl12', name: 'Kahlschlag 12', klasse: { de: 'Schrotflinte', en: 'Shotgun' },
+    id: 'kahl12', name: 'R 12', maker: 'Brannweid Apparatebau', line: { de: 'Vorderschaftrepetierer · 6 Patronen · einzeln laden', en: 'Pump action · 6 shells · loads one by one' }, klasse: { de: 'Schrotflinte', en: 'Shotgun' },
     grund: { de: 'Ein Schuss, eine Tür, ein Problem weniger. Wer verfehlt, wartet.', en: 'One shot, one doorway, one problem less. Miss and you wait.' },
     mode: 'pump', rpm: 72, pellets: 9,
     damage: { near: 16, far: 4, nearM: 6, farM: 15 }, zone: { head: 1.25, torso: 1, limb: 0.9 },
@@ -79,7 +79,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     kick: { back: 0.12, up: 9, roll: 3.2, stiff: 190, damp: 16, shake: 0.9 },
   },
   fern8: {
-    id: 'fern8', name: 'Fernamt 8', klasse: { de: 'Scharfschützengewehr', en: 'Sniper rifle' },
+    id: 'fern8', name: 'Z 68', maker: 'Kesselgrat-Werke', line: { de: 'Präzisionsgewehr · Repetierer · 5 Patronen', en: 'Precision rifle · Bolt action · 5 rounds' }, klasse: { de: 'Scharfschützengewehr', en: 'Sniper rifle' },
     grund: { de: 'Ein Treffer in Kopf oder Rumpf genügt. Ohne Zielfernrohr nutzlos.', en: 'One hit to head or torso is enough. Useless without the scope.' },
     mode: 'bolt', rpm: 50, pellets: 1,
     damage: { near: 95, far: 88, nearM: 40, farM: 80 }, zone: { head: 2, torso: 1.15, limb: 0.9 },

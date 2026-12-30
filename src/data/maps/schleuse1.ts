@@ -29,9 +29,9 @@ export const BOUNDS = [-1, -14.5, 21, 2.5] as const;
 export type ShopId = 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'permit' | 'upgrade' | 'card' | 'desk';
 export interface Shop { id: ShopId; x: number; z: number; price: number; label: { de: string; en: string }; face?: number }
 export const SHOPS: Shop[] = [
-  { id: 'ammo', ...at(0.5, 6), price: 250, label: { de: 'Pistolenmunition', en: 'Pistol ammo' } }, { id: 'mp', ...at(2.5, 11.6), price: 900, label: { de: 'Kurz 9', en: 'Kurz 9' } },
-  { id: 'doorS', ...at(5.5, 1), price: 750, label: { de: 'Südgang öffnen', en: 'Open south passage' } }, { id: 'doorN', ...at(5.5, 11), price: 500, label: { de: 'Nordgang öffnen', en: 'Open north passage' } },
-  { id: 'power', ...at(19.5, 11.4), price: 0, label: { de: 'Strom einschalten', en: 'Turn on power' } }, { id: 'shotgun', ...at(17, 0.4), price: 1200, label: { de: 'Kahlschlag 12', en: 'Kahlschlag 12' } },
+  { id: 'ammo', ...at(0.5, 6), price: 250, label: { de: 'Reserve auffüllen · P 58', en: 'Refill reserve · P 58' } }, { id: 'mp', ...at(2.5, 11.6), price: 900, label: { de: 'M 62 K nehmen', en: 'Take M 62 K' } },
+  { id: 'doorS', ...at(5.5, 1), price: 750, label: { de: 'Pumpengang öffnen', en: 'Open pump passage' } }, { id: 'doorN', ...at(5.5, 11), price: 500, label: { de: 'Leitwarte öffnen', en: 'Open control room' } },
+  { id: 'power', ...at(19.5, 11.4), price: 0, label: { de: 'Strom einschalten', en: 'Turn on power' } }, { id: 'shotgun', ...at(17, 0.4), price: 1200, label: { de: 'R 12 nehmen', en: 'Take R 12' } },
   { id: 'permit', ...at(10, 7.7), price: 1500, face: 0, label: { de: 'Sondergenehmigung: Nachladen im Laufschritt', en: 'Special permit: reload while sprinting' } }, { id: 'upgrade', ...at(10, 4.3), price: 3000, face: Math.PI, label: { de: 'Aktive Waffe nachrüsten', en: 'Upgrade current weapon' } },
   { id: 'card', ...at(0.6, 11.5), price: 0, label: { de: 'Stempelkarte ziehen', en: 'Take time card' } }, { id: 'desk', ...at(19.5, 6), price: 0, label: { de: 'Karte und Prüfplakette abgeben', en: 'Hand in card and test badge' } },
 ];
