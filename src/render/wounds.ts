@@ -21,8 +21,8 @@ export function makeHoles(weapon: WeaponId, pts: P3[], dir: P3, J3: Float32Array
   /* Je weiter ein Teil zerstoert ist, desto groesser das naechste Stueck, das fehlt. Vom Kopf bleibt am Ende nur der Kiefer */ for (const h of out) { const q = PART_OF[h.bone]!, w = Math.max(worn[q] ?? 0, q === 3 || q === 4 ? worn[q + 2] ?? 0 : 0); if (w > 0.3 && h === out[out.length - 1]) { const cap = h.bone === 2 ? 0.078 : h.bone <= 1 ? 0.07 : 0.036; h.r = Math.max(h.r, Math.min(cap, (h.bone === 2 ? 0.022 : 0.014) + w * cap * 0.8)); } }
   return out;
 }
-/** Knochen zu Teil: 0 Kopf, 1 Arm links, 2 Arm rechts, 3 Bein links, 4 Bein rechts, 5 Rumpf. */
-export const PART_OF = [5, 5, 0, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4];
+/** Knochen zu Teil: 0 Kopf, 1 Arm links, 2 Arm rechts, 3 Bein links, 4 Bein rechts, -1 Rumpf. */
+export const PART_OF = [-1, -1, 0, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4];
 /** Abgerissenes Teil als Koerper im Raum. Traegt eine Kopie der Haltung und fliegt starr. */
 export class Piece {
   v = { x: 0, y: 0, z: 0 }; q = [0, 0, 0, 1]; w: [number, number, number]; t = 0; still = false; private hitN = 0;

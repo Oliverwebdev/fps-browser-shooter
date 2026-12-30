@@ -1,0 +1,23 @@
+/** Eine Koerperhaltung fuer alle: Bild (render/skeleton.ts), Trefferzonen und Teilzuordnung (sim/horde.ts) lesen dieselben Gelenke. Ohne DOM und three.
+ *  Reihenfolge wie J in skeleton.ts: 0 Becken 1 Hals 2 Kopf 3/4 Schulter 5/6 Ellbogen 7/8 Hand 9/10 Huefte 11/12 Knie 13/14 Knoechel. L liegt bei +x, Blick nach -z. */
+const ss = (a: number, b: number, x: number) => { const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a); return t * t * (3 - 2 * t); };
+/** Platz, den ein Kriechender hinter seiner Brust braucht, wenn er die Beine anzieht. */
+export const TAIL = 0.95;
+/** Kriechhaltung in lokalen Koordinaten, Brust ueber dem Standpunkt. back: freier Platz nach hinten in Metern. */
+export function crawlJoints(o: Float32Array, ph: number, atk: number, gib: number, back = 9) {
+  const set = (i: number, x: number, y: number, z: number) => { o[i * 3] = x; o[i * 3 + 1] = y; o[i * 3 + 2] = z; };
+  const s = Math.sin(ph), roll = s * 0.05, bite = atk >= 0 ? ss(0.25, 0.5, atk) * (1 - ss(0.6, 0.9, atk)) : 0, wind = atk >= 0 ? ss(0, 0.25, atk) * (1 - ss(0.3, 0.5, atk)) : 0, ny = 0.27 + wind * 0.12 + bite * 0.14, nz = -0.06 - bite * 0.2;
+  set(0, -s * 0.05, 0.135, 0.41); set(1, s * 0.03, ny, nz); set(2, s * 0.03, ny + 0.185, nz - 0.075);
+  for (const [q, sh, el, ha, lost] of [[1, 3, 5, 7, gib & 2], [-1, 4, 6, 8, gib & 4]] as const) { const c = ph + (q > 0 ? 0 : Math.PI), pull = Math.cos(c), lift = Math.max(0, Math.sin(c)), sx = q * 0.2, sy = ny - 0.055 + q * roll, sz = nz + 0.05; set(sh, sx, sy, sz); let hx = q * (0.23 + 0.06 * lift), hy = 0.04 + lift * 0.12 + (atk >= 0 ? wind * 0.4 + bite * 0.25 : 0), hz = sz - 0.24 - pull * 0.21 - bite * 0.15; if (lost) { hy = 0.1; hz = sz - 0.12; } const dx = hx - sx, dy = hy - sy, dz = hz - sz, L = Math.min(0.545, Math.hypot(dx, dy, dz)) || 0.1, l = Math.hypot(dx, dy, dz) || 0.1, a = (0.262 ** 2 - 0.29 ** 2 + L * L) / (2 * L), e = Math.sqrt(Math.max(0, 0.262 ** 2 - a * a)), ux = dx / l, uy = dy / l, uz = dz / l; let kx = q * 0.9, ky = 0.35, kz = 0.35; const k = kx * ux + ky * uy + kz * uz; kx -= k * ux; ky -= k * uy; kz -= k * uz; const kl = Math.hypot(kx, ky, kz) || 1; set(el, sx + ux * a + (kx / kl) * e, Math.max(0.045, sy + uy * a + (ky / kl) * e), sz + uz * a + (kz / kl) * e); set(ha, sx + ux * L, sy + uy * L, sz + uz * L); }
+  /* Beine: gestreckt 1,25 m hinter der Brust, bei wenig Platz seitlich angewinkelt */ const Z = Math.max(TAIL - 0.02, Math.min(1.25, back)), kz = Math.min(0.88, 0.49 + Math.max(0.2, (Z - 0.49) * 0.52)), a = kz - 0.49, side = Math.sqrt(Math.max(0, 0.39 ** 2 - a * a - 0.055 ** 2));
+  for (const [q, hi, kn, an, lost] of [[1, 9, 11, 13, gib & 32], [-1, 10, 12, 14, gib & 64]] as const) { const w = Math.sin(ph + (q > 0 ? 2.4 : 5.5)) * (lost ? 0.1 : 0.045), f = Z / 1.25; set(hi, q * 0.085 - s * 0.05, 0.125, 0.49); set(kn, q * Math.max(0.115, side * 0.9) + w * f, 0.07 + (lost ? Math.max(0, w) * 0.6 : 0), kz); set(an, q * 0.12 + w * 2.2 * f, 0.06, Z); }
+}
+/** Trefferkoerper des Kriechenden: Gelenk a, Gelenk b, Anteil dazwischen, Halbmesser, Zone, Teil (-1 Rumpf), Fuss, fehlt bei. */
+export const CRAWL_HIT: readonly { a: number; b: number; m: number; r: number; y?: number; zone: 'head' | 'torso' | 'limb'; k: number; foot: boolean; lost: number }[] = [
+  { a: 2, b: 2, m: 0, r: 0.135, y: 0.03, zone: 'head', k: 0, foot: false, lost: 1 }, { a: 1, b: 0, m: 0.12, r: 0.17, zone: 'torso', k: -1, foot: false, lost: 0 }, { a: 1, b: 0, m: 0.6, r: 0.16, zone: 'torso', k: -1, foot: false, lost: 0 }, { a: 1, b: 0, m: 1, r: 0.15, zone: 'torso', k: -1, foot: false, lost: 0 },
+  { a: 5, b: 7, m: 0.3, r: 0.085, zone: 'limb', k: 1, foot: false, lost: 2 }, { a: 5, b: 7, m: 0.9, r: 0.075, zone: 'limb', k: 1, foot: false, lost: 2 }, { a: 6, b: 8, m: 0.3, r: 0.085, zone: 'limb', k: 2, foot: false, lost: 4 }, { a: 6, b: 8, m: 0.9, r: 0.075, zone: 'limb', k: 2, foot: false, lost: 4 },
+  { a: 9, b: 11, m: 0.55, r: 0.1, zone: 'limb', k: 3, foot: false, lost: 0 }, { a: 10, b: 12, m: 0.55, r: 0.1, zone: 'limb', k: 4, foot: false, lost: 0 }, { a: 11, b: 13, m: 0.1, r: 0.085, zone: 'limb', k: 3, foot: false, lost: 32 }, { a: 12, b: 14, m: 0.1, r: 0.085, zone: 'limb', k: 4, foot: false, lost: 64 }, { a: 11, b: 13, m: 0.55, r: 0.075, zone: 'limb', k: 3, foot: false, lost: 32 }, { a: 12, b: 14, m: 0.55, r: 0.075, zone: 'limb', k: 4, foot: false, lost: 64 },
+  { a: 13, b: 13, m: 0, r: 0.09, zone: 'limb', k: 3, foot: true, lost: 8 | 32 }, { a: 14, b: 14, m: 0, r: 0.09, zone: 'limb', k: 4, foot: true, lost: 16 | 64 },
+];
+/** Trefferkoerper der Beine im Stand, je Seite. */
+export const LEG_X = 0.1, FOOT_H = 0.2, KNEE_H = 0.45;
