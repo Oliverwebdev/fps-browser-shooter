@@ -8,10 +8,14 @@ export const IMPACT: Record<WeaponId, ImpactProfile> = {
   kahl12: { near: 3, mid: 6, push: [2.8, 1.6, 0.42], stagger: [540, 310, 90], fall: [100, 45, 3], sever: [80, 38, 5], shot: true },
   fern8: { near: 10, mid: 40, push: [1.35, 1.2, 0.92], stagger: [270, 240, 180], fall: [48, 40, 25], sever: [72, 65, 46] },
 };
-export interface Pellet { zone: Zone; dmg: number; t: number }
+export interface Pellet { zone: Zone; dmg: number; t: number; p?: { x: number; y: number; z: number } }
+/** Koerperteile: 0 Kopf, 1 Arm links, 2 Arm rechts, 3 Bein links, 4 Bein rechts. Substanz als Anteil am vollen Leben, deshalb waechst sie mit den Wellen mit. */
+export const PART_HP = [0.8, 0.26, 0.26, 0.34, 0.34] as const;
+/** Abgerissen: Kopf 1, Unterarm links 2, rechts 4, Fuss links 8, rechts 16, Unterschenkel links 32, rechts 64. */
+export const GIB = { head: 1, armL: 2, armR: 4, footL: 8, footR: 16, legL: 32, legR: 64 } as const;
 /** Alles, was ein Schuss an einem Ziel angerichtet hat. Wird erst gesammelt, dann einmal angewandt. */
 export interface HitGroup { weapon: WeaponId; shotId: number; pellets: Pellet[]; dir: { x: number; y: number; z: number }; p: { x: number; y: number; z: number } }
-export interface ImpactResult { push: number; stagger: number; down: boolean }
+export interface ImpactResult { push: number; stagger: number; down: boolean; /** Tod durch Verlust des Kopfes. */ kill?: boolean }
 /** Wuerfel aus Partie, Schuss und Ziel. Getrennt von Streuung und Spawnfolge, deshalb reproduzierbar. */
 export function dice(salt: number, shot: number, target: number, n: number) { let h = (salt * 374761393 + shot * 668265263 + target * 2246822519 + n * 3266489917) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
 /** Werte eines Schusses auf ein Ziel, ohne Wuerfel. */

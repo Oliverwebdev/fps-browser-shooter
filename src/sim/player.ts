@@ -19,7 +19,7 @@ export type SimEvent =
   | { type: 'shot'; weapon: WeaponId; last: boolean; ads: number }
   | { type: 'impact'; p: V3; n: V3; mat: Mat }
   | { type: 'tracer'; to: V3 }
-  | { type: 'hit'; target: number; zone: Zone; dmg: number; kill: boolean; p: V3; dist: number; n?: number; push?: number; down?: boolean }
+  | { type: 'hit'; target: number; zone: Zone; dmg: number; kill: boolean; p: V3; dist: number; n?: number; push?: number; down?: boolean; weapon?: WeaponId; /** Einschlaege jeder Kugel, nur fuers Bild. */ pts?: V3[] }
   | { type: 'dry' | 'land' | 'jump' | 'step' | 'cycle' | 'reloadDone' | 'reloadCancel' | 'shellIn' | 'magIn' | 'magOut' | 'boltBack' | 'melee'; v?: number }
   | { type: 'reloadStart'; empty: boolean; time: number }
   | { type: 'swap'; weapon: WeaponId };
@@ -226,7 +226,7 @@ export class Player {
     const o = this.eyePos(), base = dirFrom(this.aimYaw, this.aimPitch);
     const right = v3(Math.cos(this.aimYaw), 0, -Math.sin(this.aimYaw));
     const up = v3(right.y * base.z - right.z * base.y, right.z * base.x - right.x * base.z, right.x * base.y - right.y * base.x);
-    const agg = new Map<Hittable, { zone: Zone; p: V3; g: HitGroup }>(); // erst alle Bahnen gegen denselben Zustand, dann einmal anwenden
+    const agg = new Map<Hittable, { zone: Zone; p: V3; g: HitGroup; pts: V3[] }>(); // erst alle Bahnen gegen denselben Zustand, dann einmal anwenden
     for (let i = 0; i < w.pellets; i++) {
       // Schrot: feste Ringe mit leichter Drehung, damit ein guter Schuss nie am Zufall scheitert
       let a: number, r: number;
@@ -241,10 +241,10 @@ export class Player {
       const p = v3(o.x + d.x * best, o.y + d.y * best, o.z + d.z * best);
       if (i < 3) ev.push({ type: 'tracer', to: p });
       if (who) {
-        const dmg = damageAt(w, best) * w.zone[zone] * (g.up ? 1.35 : 1); let e = agg.get(who); if (!e) agg.set(who, (e = { zone, p, g: { weapon: w.id, shotId: this.shots, pellets: [], dir: base, p } })); e.g.pellets.push({ zone, dmg, t: best }); if (zone === 'head') { e.zone = 'head'; e.p = p; }
+        const dmg = damageAt(w, best) * w.zone[zone] * (g.up ? 1.35 : 1); let e = agg.get(who); if (!e) agg.set(who, (e = { zone, p, pts: [], g: { weapon: w.id, shotId: this.shots, pellets: [], dir: base, p } })); e.g.pellets.push({ zone, dmg, t: best, p }); e.pts.push(p); if (zone === 'head') { e.zone = 'head'; e.p = p; }
       } else if (wh) ev.push({ type: 'impact', p, n: wh.n, mat: wh.mat });
     }
-    for (const [who, h] of agg) { const dmg = h.g.pellets.reduce((a, q) => a + q.dmg, 0), weak = h.g.pellets.filter((q) => q.zone === 'head').reduce((a, q) => a + q.dmg, 0); /* Kopfanteil getrennt, damit der Messbalg des Pruefkoerpers richtig rechnet */ let kill = false; if (dmg - weak > 0) kill = who.damage(dmg - weak, h.g.pellets.some((q) => q.zone === 'torso') ? 'torso' : 'limb'); if (weak > 0 && !kill) kill = who.damage(weak, 'head'); const r = who.impact?.(h.g, kill); ev.push({ type: 'hit', target: who.id, zone: h.zone, dmg, kill, p: h.p, dist: Math.min(...h.g.pellets.map((q) => q.t)), n: h.g.pellets.length, push: r?.push, down: r?.down }); }
+    for (const [who, h] of agg) { const dmg = h.g.pellets.reduce((a, q) => a + q.dmg, 0), weak = h.g.pellets.filter((q) => q.zone === 'head').reduce((a, q) => a + q.dmg, 0); /* Kopfanteil getrennt, damit der Messbalg des Pruefkoerpers richtig rechnet */ let kill = false; if (dmg - weak > 0) kill = who.damage(dmg - weak, h.g.pellets.some((q) => q.zone === 'torso') ? 'torso' : 'limb'); if (weak > 0 && !kill) kill = who.damage(weak, 'head'); const r = who.impact?.(h.g, kill); kill ||= !!r?.kill; ev.push({ type: 'hit', target: who.id, zone: h.zone, dmg, kill, p: h.p, dist: Math.min(...h.g.pellets.map((q) => q.t)), n: h.g.pellets.length, push: r?.push, down: r?.down, weapon: w.id, pts: h.pts }); }
     const rc = w.recoil, i = this.burst < rc.pattern.length ? this.burst : rc.loopFrom + ((this.burst - rc.loopFrom) % (rc.pattern.length - rc.loopFrom));
     const [rp, ry] = rc.pattern[i]!, m = (1 - this.ads * (1 - rc.adsMul)) * (this.crouching ? 0.9 : 1);
     const jp = 1 + (this.rng.next() - 0.5) * rc.jitter, jy = (this.rng.next() - 0.5) * rc.jitter * 2;
