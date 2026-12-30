@@ -9,8 +9,11 @@ export const IMPACT: Record<WeaponId, ImpactProfile> = {
   fern8: { near: 10, mid: 40, push: [1.35, 1.2, 0.92], stagger: [270, 240, 180], fall: [48, 40, 25], sever: [72, 65, 46] },
 };
 export interface Pellet { zone: Zone; dmg: number; t: number; p?: { x: number; y: number; z: number } }
-/** Koerperteile: 0 Kopf, 1 Arm links, 2 Arm rechts, 3 Bein links, 4 Bein rechts. Substanz als Anteil am vollen Leben, deshalb waechst sie mit den Wellen mit. */
-export const PART_HP = [0.8, 0.26, 0.26, 0.34, 0.34] as const;
+/** Koerperteile: 0 Kopf, 1 Arm links, 2 Arm rechts, 3 Bein links, 4 Bein rechts, 5 Fuss links, 6 Fuss rechts. Grundsubstanz nach GPT (docs/arsenal.md). Ab 200 Leben waechst sie mit, weil spaete Wellen zaeher sein sollen (Oliver). */
+export const PART_HP = [110, 80, 80, 80, 80, 50, 50] as const;
+export const partHp = (k: number, maxHp: number) => PART_HP[k]! * Math.max(1, maxHp / 200);
+/** Was der Verlust bedeutet: Tempo, Schlagweite, Vorlauf, Schadensanteil am normalen Schlag (34). */
+export function body(gib: number) { const L = gib & 32, R = gib & 64, fl = gib & (8 | 32), fr = gib & (16 | 64), arms = (gib & 2 ? 1 : 0) + (gib & 4 ? 1 : 0), crawl = !!(L || R || (fl && fr)); const speed = L && R ? (arms === 2 ? 0.25 : 0.35) : crawl ? 0.55 : fl || fr ? 0.72 : 1; return crawl ? { crawl, speed, reach: 0.85, wind: 0.5, hurt: 24 / 34 } : arms === 2 ? { crawl, speed, reach: 0.82, wind: 0.58, hurt: 1 } : arms ? { crawl, speed, reach: 1.05, wind: 0.52, hurt: 1 } : { crawl, speed, reach: 1.35, wind: 0.4, hurt: 1 }; }
 /** Abgerissen: Kopf 1, Unterarm links 2, rechts 4, Fuss links 8, rechts 16, Unterschenkel links 32, rechts 64. */
 export const GIB = { head: 1, armL: 2, armR: 4, footL: 8, footR: 16, legL: 32, legR: 64 } as const;
 /** Alles, was ein Schuss an einem Ziel angerichtet hat. Wird erst gesammelt, dann einmal angewandt. */
@@ -20,7 +23,7 @@ export interface ImpactResult { push: number; stagger: number; down: boolean; /*
 export function dice(salt: number, shot: number, target: number, n: number) { let h = (salt * 374761393 + shot * 668265263 + target * 2246822519 + n * 3266489917) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
 /** Werte eines Schusses auf ein Ziel, ohne Wuerfel. */
 export function profile(g: HitGroup) {
-  const P = IMPACT[g.weapon], n = g.pellets.length, dist = Math.min(...g.pellets.map((q) => q.t)), k = dist <= P.near ? 0 : dist <= P.mid ? 1 : 2, torso = g.pellets.filter((q) => q.zone === 'torso').length, head = g.pellets.filter((q) => q.zone === 'head').length; let f = 1; if (P.shot) f = Math.min(1, n / 6) * (dist > 15 ? 0.25 : 1);
+  const P = IMPACT[g.weapon], n = g.pellets.length, dist = Math.min(...g.pellets.map((q) => q.t)), k = dist <= P.near ? 0 : dist <= P.mid ? 1 : 2, torso = g.pellets.filter((q) => q.zone === 'torso').length, head = g.pellets.filter((q) => q.zone === 'head').length; let f = 1; if (P.shot) f = Math.min(1, n / 6) * (dist >= 15 ? 0.25 : 1);
   let fall = P.fall[k] * f; if (P.shot) { if (n < 3 || torso < 1) fall = 0; else if (torso < 6) fall = Math.min(50, fall); } else if (!torso) fall = 0;
   return { dist, n, torso, head, push: P.push[k] * f, stagger: (P.stagger[k] * f) / 1000, fall: fall / 100, sever: (P.sever[k] * f) / 100, /** Volle Garbe auf den Rumpf aus naechster Naehe. */ sure: !!P.shot && torso >= 6 && dist <= 3, shot: !!P.shot };
 }

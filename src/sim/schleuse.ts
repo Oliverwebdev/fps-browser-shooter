@@ -1,6 +1,6 @@
 import { type Box, DT, type Rng, rayWorld, v3 } from './core';
 import { type Input, type SimEvent, Player } from './player';
-import { FlowField, Horde, Undead } from './horde';
+import { FlowField, Horde, type Undead } from './horde';
 import { bioOrder } from '../data/biographies';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { BOUNDS, DOOR_N, DOOR_S, GATE_A, GATE_B, LANES, LEDGE, SHOPS, SHUTTERS, STATIC, type LaneDef, type Shop, lane } from '../data/maps/schleuse1';
@@ -31,8 +31,8 @@ export class Schleuse {
   secret = { card: false, in: false, stamped: false, badge: null as { x: number; z: number } | null, carry: false, done: 0 }; permits = 0; near: Shop | null = null; prompt: Prompt | null = null; private useHeld = false; forceSwap = -1;
   field: FlowField; horde: Horde; private base: Uint8Array; solids: Box[] = []; walls: Box[] = []; private shots: Box[] = []; private dirty = true;
   constructor(public player: Player, private rng: Rng) {
-    this.salt = Undead.salt = (rng.s % 1000003) + 1; /* aus der Partie abgeleitet, vor der ersten Ziehung */
-    const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.fallback = mk(); this.lanes = LANES.map((d, i) => { const l = new Lane(d, SHUTTERS[i]!); l.field = mk(); return l; }); this.refresh();
+    this.salt = (rng.s % 1000003) + 1; /* aus der Partie abgeleitet, vor der ersten Ziehung */
+    const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.salt = this.salt; this.horde.fallback = mk(); this.lanes = LANES.map((d, i) => { const l = new Lane(d, SHUTTERS[i]!); l.field = mk(); return l; }); this.refresh();
   }
   private refresh() {
     this.dirty = false; const d: Box[] = []; for (const g of this.gates) if (g.solid) d.push(g.box); if (!this.south) d.push(DOOR_S); if (!this.north) d.push(DOOR_N);
