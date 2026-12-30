@@ -1,4 +1,6 @@
-import { Stadt } from './sim/stadt';
+import { ROHBAU, Stadt } from './sim/stadt';
+import { ORT, START as FAHL_START } from './data/stadt/fahlsteg';
+import { FahlstegView } from './render/fahlstegview';
 import { StadtView } from './render/stadtview';
 import { START as STADT_START } from './data/stadt/entwurf';
 import * as THREE from 'three';
@@ -21,7 +23,7 @@ import { SchleuseView } from './render/schleuseView';
 import { weaponBoard } from './render/weaponBoard';
 /** Was die Zielhilfe und das automatische Feuern sehen duerfen. */
 export interface AimTarget { x: number; z: number; lo: number; hi: number; ray(o: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, m: number): unknown }
-export interface Stage { id: 'range' | 'schleuse' | 'stadt'; group: THREE.Group; player: Player; yaw: number; flesh: boolean; boxes(): Box[]; step(i: Input, ev: SimEvent[]): MapEvent[] | 'start' | 'go' | 'done' | null; update(dt: number, time: number, alpha: number): void; aim(): AimTarget[]; light(x: number, z: number, y?: number): number; hv: HordeView | null; ready: Promise<unknown>; warm(on: boolean): void }
+export interface Stage { id: 'range' | 'schleuse' | 'stadt' | 'fahlsteg'; group: THREE.Group; player: Player; yaw: number; flesh: boolean; boxes(): Box[]; step(i: Input, ev: SimEvent[]): MapEvent[] | 'start' | 'go' | 'done' | null; update(dt: number, time: number, alpha: number): void; aim(): AimTarget[]; light(x: number, z: number, y?: number): number; hv: HordeView | null; ready: Promise<unknown>; warm(on: boolean): void }
 
 export class RangeStage implements Stage {
   id = 'range' as const; group = new THREE.Group(); player = new Player(WEAPON_ORDER, new Rng(42)); yaw = RANGE_SPAWN.yaw; range = new Range(new Rng((Date.now() & 0xffff) | 1)); flesh = false; horde: Horde | null = null; hv: HordeView | null = null; private tv: TargetView; private office: Office; private baker: Baker; private t = 0; private N: number;
@@ -53,14 +55,14 @@ export class SchleuseStage implements Stage {
   warm(on: boolean) { this.hv.warm(on); this.view.warm(on); }
 }
 
-/** Die Stadt. Rohbau nach Claudes Entwurf, bis GPTs Plan vorliegt. */
+/** Die Stadt. 'stadt' ist Claudes Rohbau, 'fahlsteg' entsteht nach GPTs Plan. */
 export class StadtStage implements Stage {
-  id = 'stadt' as const; group = new THREE.Group(); sim!: Stadt; player!: Player; yaw = 0; pitch = 0.02; flesh = true; hv: HordeView; lm = null; akten = null; ready: Promise<unknown>; private view!: StadtView;
-  constructor(small: boolean, private surf: Record<string, Surf>, private R: THREE.WebGLRenderer | null = null) { this.hv = new HordeView(72, small ? 0.022 : 0.0145, () => this.sim.shotWorld, small ? 14 : 34); this.ready = this.hv.done; this.group.add(this.hv.mesh); this.restart(); }
-  restart() { const p = new Player(['amts58'], new Rng((Date.now() & 0xffff) | 1)); p.pos = v3(STADT_START.x, 0, -STADT_START.n); p.prev = { ...p.pos }; this.player = p; this.sim = new Stadt(p, new Rng((Date.now() >> 3) | 1)); this.hv.clear(); if (this.view) this.view.reset(this.sim); else { this.view = new StadtView(this.sim, this.surf, this.R); this.group.add(this.view.group); } }
+  id: 'stadt' | 'fahlsteg'; group = new THREE.Group(); sim!: Stadt; player!: Player; yaw = 0; pitch = 0.02; flesh = true; hv: HordeView; lm = null; akten = null; ready: Promise<unknown>; private view!: StadtView;
+  constructor(small: boolean, private surf: Record<string, Surf>, private R: THREE.WebGLRenderer | null = null, private fahl = false) { this.id = fahl ? 'fahlsteg' : 'stadt'; this.hv = new HordeView(72, small ? 0.022 : 0.0145, () => this.sim.shotWorld, small ? 14 : 34); this.ready = this.hv.done; this.group.add(this.hv.mesh); this.restart(); }
+  restart() { const p = new Player(['amts58'], new Rng((Date.now() & 0xffff) | 1)); p.pos = this.fahl ? v3(FAHL_START.x, 0, -FAHL_START.n) : v3(STADT_START.x, 0, -STADT_START.n); p.prev = { ...p.pos }; this.player = p; this.sim = new Stadt(p, new Rng((Date.now() >> 3) | 1), this.fahl ? ORT : ROHBAU); this.hv.clear(); if (this.view) this.view.reset(this.sim); else { this.view = new (this.fahl ? FahlstegView : StadtView)(this.sim, this.surf, this.R); this.group.add(this.view.group); } }
   boxes() { return this.sim.shotWorld; }
   step(i: Input, ev: SimEvent[]) { if (this.sim.forceSwap >= 0) { i.swap = this.sim.forceSwap; this.sim.forceSwap = -1; } return this.sim.step(i, ev); }
-  update(dt: number, time: number, a: number) { const p = this.player; CAST.n.value = 0; this.view.update(dt, time, p.pos, p.yaw, this.R); this.hv.eye = p.pos; this.hv.update(this.sim.horde, a, dt, time, (x, y, z, c) => { const h = y > 1 ? 1.5 : 0.7; c[0] = this.view.hell(x, h, z, 1, 0, 0); c[1] = this.view.hell(x, h, z, -1, 0, 0); c[2] = this.view.hell(x, h, z, 0, 1, 0); c[3] = this.view.hell(x, h, z, 0, -1, 0) * 0.6; c[4] = this.view.hell(x, h, z, 0, 0, 1); c[5] = this.view.hell(x, h, z, 0, 0, -1); }); }
+  update(dt: number, time: number, a: number) { const p = this.player; CAST.n.value = 0; this.view.update(dt, time, p.pos, p.yaw, this.R); this.hv.eye = p.pos; this.hv.update(this.sim.horde, a, dt, time, (x, y, z, c) => { const h = this.fahl ? y : y > 1 ? 1.5 : 0.7; c[0] = this.view.hell(x, h, z, 1, 0, 0); c[1] = this.view.hell(x, h, z, -1, 0, 0); c[2] = this.view.hell(x, h, z, 0, 1, 0); c[3] = this.view.hell(x, h, z, 0, -1, 0) * 0.6; c[4] = this.view.hell(x, h, z, 0, 0, 1); c[5] = this.view.hell(x, h, z, 0, 0, -1); }); }
   aim() { return this.sim.horde.list.filter((u) => u.alive).map((u) => ({ x: u.pos.x, z: u.pos.z, lo: u.pos.y + (u.lying > 0.5 ? 0.12 : 0.95), hi: u.pos.y + (u.lying > 0.5 ? 0.4 : 1.55), ray: u.ray.bind(u) })); }
   light(x: number, z: number, y = 0) { return this.view.hell(x, y + 1.3, z, 0, 0.6, 0.6) * 1.4; }
   warm(on: boolean) { this.hv.warm(on); this.view.warm(on); }
