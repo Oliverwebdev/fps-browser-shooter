@@ -175,8 +175,8 @@ describe('Paket 1 – unabhängige Gegenproben',()=>{
         return u.impact({...group(1),weapon:'fern8',shotId},false).down
       })
     }
-    const before=Undead.salt
-    try{expect(run(true)).toEqual(run(false))}finally{Undead.salt=before}
+    const before=(Undead as any).salt
+    try{expect(run(true)).toEqual(run(false))}finally{(Undead as any).salt=before}
   })
   it('reine Rumpftreffer entfernen keine Arme',()=>{
     const u=new Undead(1000)

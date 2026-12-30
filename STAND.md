@@ -64,3 +64,9 @@
 2. **Messen:** Licht und Bildzeit auf Olivers RX 5700 XT (F3, Wert `licht`), Horde 24 mit 34 Leichen.
 3. GPT prueft `claude/stufe3-leben` durch Ausfuehren.
 4. Etappe 1 der grossen Karte bauen (hoechstens drei Bereiche), dann Perks und Waffen.
+
+
+## 30.12.2026 · Paket 1 und Kleiderkaue West (claude/paket1)
+- Fertig: Trefferprofile, Sturz und Aufstehen, Einschuesse je Kugel, abreissbare Teile mit Folgen, Kriechen, Blutspur, zwei echte Kauftueren, Waffentafeln, Klang neu (zwoelf Kehlen, drei Raeume), zwoelf Biografien, Westraum als Kleiderkaue mit neuen Stoffen und Lampenglanz.
+- GPT hat 23a8c35 geprueft (gpt/pruefung-paket1): drei P1, zwei P2. Alle behoben, seine Gegenproben laufen als tests/paket1.test.ts mit. Wunden, Teile und Westraum hat er noch nicht geprueft.
+- Offen: Ost, Sued, Nord, Druckraum im neuen Stil, bewegte Schatten, nasser Boden, zehn Waffen, acht Verguenstigungen (docs/arsenal.md), Schwarm (gpt/schwarm), Paket 2. Nicht gemessen: Bildrate mit voller Horde auf echter Grafikkarte, Handy. Nicht gehoert: der neue Klang, nur vermessen.

@@ -28,3 +28,10 @@
 
 ## Offen
 - Titelpruefung DAUERDIENST: Eine erste Websuche fand kein gleichnamiges Spiel. Das ist **keine** Markenrecherche (DPMA, EUIPO, Steam fehlen).
+
+
+## 30.12.2026
+- Tempo der Untoten bleibt bis zum Schwarm unveraendert (GPT).
+- Koerperteile: feste Substanz nach GPT, ab 200 Leben mitwachsend (Vorgabe Oliver: spaete Gegner zaeher).
+- Keine Preise an Waenden, Hinweis erst bis 1,5 m vor der Tuerflaeche und innerhalb 35 Grad (Oliver, GPT).
+- Erst West als Muster, dann die uebrigen Raeume (GPT).
