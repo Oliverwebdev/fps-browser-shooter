@@ -42,6 +42,7 @@ export class Undead implements Hittable {
     let out = false; if (this.down < 0 && this.steady <= 0 && (q.sure || r(2) < q.fall)) { this.down = 0; this.fx = dx; this.fz = dz; this.atkT = -1; this.goal = null; out = true; }
     const p = Math.min(2.8, q.push); if (p >= Math.hypot(this.kx, this.kz) * (this.kt / 0.16)) { this.kx = dx * p; this.kz = dz * p; this.kt = 0.16; } if (this.stagCd <= 0 && this.down < 0) { this.stag = q.stagger; this.stagCd = 0.35; } if (q.sure) this.atkT = -1; return { push: p, stagger: q.stagger, down: out };
   }
+  /** Nummer der Biografie, -1 = namenlos. */ bio = -1;
   maxHp = 100; /** Abgetrennt: 1 Kopf, 2 rechter Arm, 4 linker Arm. */ gib = 0; /** Handlung an einer Sperre, 0 bis 1, sonst -1. */ act = -1;
   constructor(public id: number) {}
   /** Kopf und Rumpf folgen derselben Vorbeugung wie das Bild (render/undead.ts). */
@@ -62,7 +63,7 @@ export class Horde {
   blocked: (u: Undead) => boolean = () => false;
   list: Undead[] = []; private grid = new Map<number, Undead[]>(); private d = { x: 0, z: 0 }; hits = 0;
   constructor(public field: FlowField, private rng: Rng) {}
-  spawn(x: number, z: number, speed: number, hp = 100) { const u = this.list.find((q) => !q.alive && q.dead > 9) ?? (this.list.push(new Undead(1000 + this.list.length)), this.list[this.list.length - 1]!); const r = this.rng; Object.assign(u, { gen: u.gen + 1, origin: 0, air: 0, land: 0, pos: v3(x, 0, z), vx: 0, vz: 0, kx: 0, kz: 0, kt: 0, stag: 0, stagCd: 0, down: -1, steady: 0, goal: null, goalT: 0, hold: false, led: false, maxHp: hp, gib: 0, act: -1, role: 'laeufer', paid: 0, size: 1, weak: false, weakHit: false, hp, alive: true, dead: 0, flinch: 0, atkT: -1, atk: 0, speed: speed * r.range(0.85, 1.15), phase: r.next() * 6.28, seed: r.next(), kind: Math.floor(r.next() * 3), lean: r.range(0.16, 0.4) }); return u; }
+  spawn(x: number, z: number, speed: number, hp = 100) { const u = this.list.find((q) => !q.alive && q.dead > 9) ?? (this.list.push(new Undead(1000 + this.list.length)), this.list[this.list.length - 1]!); const r = this.rng; Object.assign(u, { gen: u.gen + 1, origin: 0, bio: -1, air: 0, land: 0, pos: v3(x, 0, z), vx: 0, vz: 0, kx: 0, kz: 0, kt: 0, stag: 0, stagCd: 0, down: -1, steady: 0, goal: null, goalT: 0, hold: false, led: false, maxHp: hp, gib: 0, act: -1, role: 'laeufer', paid: 0, size: 1, weak: false, weakHit: false, hp, alive: true, dead: 0, flinch: 0, atkT: -1, atk: 0, speed: speed * r.range(0.85, 1.15), phase: r.next() * 6.28, seed: r.next(), kind: Math.floor(r.next() * 3), lean: r.range(0.16, 0.4) }); return u; }
   get living() { let n = 0; for (const u of this.list) if (u.alive) n++; return n; }
   step(p: Player) {
     const f = this.field, g = this.grid; f.update(p.pos.x, p.pos.z); this.fallback?.update(p.pos.x, p.pos.z); const near = 3.4 / f.cell; g.clear();

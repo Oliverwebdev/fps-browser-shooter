@@ -14,3 +14,7 @@ describe('Trefferwirkung (vision-2, Abschnitt 4)', () => {
   it('gleiche Partie, gleicher Schuss, gleiches Ergebnis', () => { for (let k = 1; k < 20; k++) { const a = schuss('fern8', 6, { seed: k }), b = schuss('fern8', 6, { seed: k }); expect(a.u.down).toBe(b.u.down); expect(a.hit).toEqual(b.hit); } });
   it('Taumeln erneuert sich fruehestens nach 0,35 s', () => { const s = schuss('kurz9', 3); s.u.stag = 0; const g = { weapon: 'kurz9' as const, shotId: 5, pellets: [{ zone: 'torso' as const, dmg: 1, t: 3 }], dir: v3(0, 0, -1), p: v3() }; s.u.impact(g, false); expect(s.u.stag).toBe(0); for (let k = 0; k < 22; k++) s.h.step(s.p); s.u.impact(g, false); expect(s.u.stag).toBeGreaterThan(0); });
 });
+
+import { BIOS, bioOrder } from '../src/data/biographies'; import { VOICES } from '../src/audio/synth';
+describe('Biografien', () => { it('jede Uhr geht alle drei durch, nie zweimal derselbe hintereinander, je Partie reproduzierbar', () => { for (let salt = 1; salt < 40; salt++) for (let c = 1; c <= 4; c++) { const l = Array.from({ length: 30 }, (_, n) => bioOrder(salt, c, n)); for (let i = 0; i < 30; i += 3) expect(new Set(l.slice(i, i + 3)).size).toBe(3); for (let i = 1; i < 30; i++) expect(l[i]).not.toBe(l[i - 1]); expect(Math.min(...l)).toBe((c - 1) * 3); expect(Math.max(...l)).toBe((c - 1) * 3 + 2); expect(l).toEqual(Array.from({ length: 30 }, (_, n) => bioOrder(salt, c, n))); } });
+  it('Kehle und Mensch haben dasselbe Geschlecht', () => { BIOS.forEach((b, i) => expect(VOICES[i]!.fem).toBe(b.fem)); }); });

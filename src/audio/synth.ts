@@ -29,22 +29,24 @@ function norm(d: Float32Array, p: number) { let m = 1e-6; for (const x of d) m =
 /** Drei Raeume: gekachelte Nische, enger Gang mit Flatterecho, hohe Halle. */
 function room(len: number, t60: number, bright: number, taps: [number, number][], flutter: number, seed: number) { return [0, 1].map((ch) => { const r = new Rng(seed + ch * 13), d = new Float32Array(Math.ceil(len * SR)); let l = 0; for (let i = 0; i < d.length; i++) { const t = i / SR, a = Math.min(0.95, bright * Math.exp((-t * 2.2) / t60) + 0.05); l += (r.next() * 2 - 1 - l) * a; d[i] = l * 10 ** ((-3 * t) / t60) * Math.min(1, t / 0.012) * 0.5; } for (const [t, g] of taps) { const i = Math.floor((t * (1 + ch * 0.09)) * SR); if (i < d.length) d[i]! += g; } if (flutter) for (let k = 1; k < 22; k++) { const i = Math.floor((k * flutter + ch * 0.0009) * SR); if (i < d.length) for (let j = 0; j < 30; j++) if (i + j < d.length) d[i + j]! += 0.55 * 0.8 ** k * (r.next() * 2 - 1) * (1 - j / 30); } return fade(d, 2000); }); }
 
-/** Acht Menschen. f: Grundton, tract: Laenge des Mundraums, air: Hauch, rough: Rauheit, creak: Unterton. */
+/** Zwoelf Menschen, eine Kehle je Biografie (data/biographies.ts). f: Grundton, tract: Laenge des Mundraums, air: Hauch, rough: Rauheit, creak: Unterton. */
 export const VOICES = [
-  { fem: 1, f: 188, tract: 1.17, air: 0.3, rough: 0.12, creak: 0.1 }, { fem: 1, f: 156, tract: 1.1, air: 0.55, rough: 0.3, creak: 0.45 }, { fem: 1, f: 232, tract: 1.22, air: 0.4, rough: 0.2, creak: 0 }, { fem: 1, f: 171, tract: 1.13, air: 0.2, rough: 0.5, creak: 0.3 },
-  { fem: 0, f: 96, tract: 0.98, air: 0.25, rough: 0.18, creak: 0.15 }, { fem: 0, f: 74, tract: 0.9, air: 0.3, rough: 0.42, creak: 0.55 }, { fem: 0, f: 128, tract: 1.04, air: 0.45, rough: 0.15, creak: 0.05 }, { fem: 0, f: 86, tract: 0.94, air: 0.65, rough: 0.35, creak: 0.3 },
+  { fem: 1, f: 152, tract: 1.1, air: 0.5, rough: 0.34, creak: 0.35 }, { fem: 0, f: 146, tract: 1.05, air: 0.3, rough: 0.1, creak: 0 }, { fem: 1, f: 184, tract: 1.15, air: 0.16, rough: 0.14, creak: 0.05 },
+  { fem: 1, f: 171, tract: 1.12, air: 0.24, rough: 0.5, creak: 0.2 }, { fem: 0, f: 72, tract: 0.9, air: 0.28, rough: 0.45, creak: 0.55 }, { fem: 0, f: 167, tract: 1.09, air: 0.42, rough: 0.28, creak: 0.1 },
+  { fem: 1, f: 163, tract: 1.16, air: 0.2, rough: 0.08, creak: 0.02 }, { fem: 0, f: 104, tract: 0.97, air: 0.6, rough: 0.3, creak: 0.1 }, { fem: 1, f: 238, tract: 1.22, air: 0.5, rough: 0.05, creak: 0 },
+  { fem: 0, f: 131, tract: 1.13, air: 0.46, rough: 0.22, creak: 0.3 }, { fem: 1, f: 207, tract: 1.18, air: 0.55, rough: 0.42, creak: 0.12 }, { fem: 0, f: 88, tract: 0.94, air: 0.12, rough: 0.3, creak: 0.4 },
 ];
 type V = 'a' | 'o' | 'u' | 'e' | 'i' | 'm'; const FORM: Record<V, [number, number, number, number]> = { a: [730, 1150, 2450, 1], o: [480, 850, 2400, 0.9], u: [330, 760, 2250, 0.7], e: [540, 1750, 2500, 0.9], i: [310, 2150, 2900, 0.7], m: [250, 1000, 2150, 0.28] };
 /** Eine Lautaeusserung: Dauer, Lautfolge, Tonhoehenverlauf, Lautstaerkeverlauf, Hauchanteil. */
 interface Utter { len: number; v: V[]; p: number[]; e: number[]; air?: number; rough?: number; only?: boolean }
 const lerp = (l: number[], u: number) => { const x = Math.max(0, Math.min(0.9999, u)) * (l.length - 1), i = Math.floor(x), f = x - i, k = f * f * (3 - 2 * f); return l[i]! + (l[i + 1]! - l[i]!) * k; };
 export const UTTER: Record<string, Utter[]> = {
-  ruhe: [{ len: 1.5, v: ['m', 'u', 'o', 'm'], p: [0.92, 0.96, 0.86, 0.74], e: [0, 0.7, 0.55, 0] }, { len: 1.15, v: ['u', 'o', 'u'], p: [0.8, 0.9, 0.7], e: [0, 0.8, 0], rough: 0.2 }],
-  klage: [{ len: 1.9, v: ['o', 'a', 'o', 'u'], p: [0.95, 1.22, 1.08, 0.8], e: [0, 1, 0.8, 0] }, { len: 1.6, v: ['m', 'e', 'a', 'o'], p: [1.0, 1.12, 1.18, 0.78], e: [0, 0.75, 1, 0], rough: 0.15 }],
-  schlag: [{ len: 0.62, v: ['u', 'a', 'a'], p: [1.0, 1.7, 1.35], e: [0.2, 1, 0], rough: 0.5 }, { len: 0.55, v: ['e', 'a', 'e'], p: [1.2, 1.9, 1.3], e: [0.3, 1, 0], rough: 0.6 }],
+  ruhe: [{ len: 1.5, v: ['m', 'u', 'o', 'm'], p: [0.92, 0.96, 0.86, 0.74], e: [0, 0.7, 0.55, 0] }, { len: 1.15, v: ['u', 'o', 'u'], p: [0.8, 0.9, 0.7], e: [0, 0.8, 0], rough: 0.2 }, { len: 0.95, v: ['m', 'e', 'm'], p: [1.0, 0.9, 0.82], e: [0, 0.7, 0] }],
+  klage: [{ len: 1.9, v: ['o', 'a', 'o', 'u'], p: [0.95, 1.22, 1.08, 0.8], e: [0, 1, 0.8, 0] }, { len: 1.6, v: ['m', 'e', 'a', 'o'], p: [1.0, 1.12, 1.18, 0.78], e: [0, 0.75, 1, 0], rough: 0.15 }, { len: 1.45, v: ['u', 'a', 'e', 'o'], p: [0.88, 1.16, 1.3, 0.92], e: [0, 0.8, 0.9, 0] }],
+  schlag: [{ len: 0.62, v: ['u', 'a', 'a'], p: [1.0, 1.7, 1.35], e: [0.2, 1, 0], rough: 0.5 }, { len: 0.55, v: ['e', 'a', 'e'], p: [1.2, 1.9, 1.3], e: [0.3, 1, 0], rough: 0.6 }, { len: 0.68, v: ['o', 'a', 'o'], p: [0.95, 1.55, 1.6], e: [0.15, 1, 0], rough: 0.45 }],
   schmerz: [{ len: 0.34, v: ['a', 'e'], p: [1.6, 1.05], e: [1, 0], rough: 0.3 }, { len: 0.42, v: ['o', 'a', 'm'], p: [1.35, 1.5, 0.95], e: [0.8, 1, 0], rough: 0.25 }],
   tod: [{ len: 1.3, v: ['a', 'a', 'o', 'u'], p: [1.75, 1.35, 0.85, 0.5], e: [1, 0.8, 0.45, 0], rough: 0.3 }, { len: 1.6, v: ['e', 'o', 'u', 'm'], p: [1.3, 1.05, 0.75, 0.5], e: [1, 0.6, 0.35, 0], air: 0.35 }],
-  atem: [{ len: 1.0, v: ['e', 'i', 'e'], p: [1, 1, 1], e: [0, 0.8, 0], only: true }, { len: 1.25, v: ['a', 'o', 'u'], p: [1, 1, 1], e: [0, 1, 0], only: true }],
+  atem: [{ len: 1.0, v: ['e', 'i', 'e'], p: [1, 1, 1], e: [0, 0.8, 0], only: true }, { len: 1.25, v: ['a', 'o', 'u'], p: [1, 1, 1], e: [0, 1, 0], only: true }, { len: 0.8, v: ['i', 'e', 'o'], p: [1, 1, 1], e: [0, 0.9, 0], only: true }],
 };
 export function utter(k: number, u: Utter, seed: number) {
   const v = VOICES[k]!, sr = VR, n = Math.ceil(u.len * sr), d = new Float32Array(n), r = new Rng(seed + 1), R = [0, 1, 2].map(() => new Res(500, 80, sr)), R4 = new Res(3400 * v.tract, 260, sr), rough = Math.min(0.85, v.rough + (u.rough ?? 0)), air = Math.min(0.9, v.air + (u.air ?? 0)); let ph = r.next(), jit = 1, shim = 1, open = 0.6, dc = 0, pv = 0, cyc = 0, nl = 0; const wob = 4 + r.next() * 3, w0 = r.next() * 6;

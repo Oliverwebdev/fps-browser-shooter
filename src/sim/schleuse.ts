@@ -1,6 +1,7 @@
 import { type Box, DT, type Rng, rayWorld, v3 } from './core';
 import { type Input, type SimEvent, Player } from './player';
-import { FlowField, Horde, type Undead } from './horde';
+import { FlowField, Horde, Undead } from './horde';
+import { bioOrder } from '../data/biographies';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { BOUNDS, DOOR_N, DOOR_S, GATE_A, GATE_B, LANES, LEDGE, SHOPS, SHUTTERS, STATIC, type LaneDef, type Shop, lane } from '../data/maps/schleuse1';
 
@@ -9,6 +10,7 @@ export const CYCLE = 32, SIGN_TIME = 1.2, SIGN_PAY = 30;
 export class Gate { open = 0; solid = true; closing = false; phase: 'zu' | 'oeffnet' | 'offen' | 'schliesst' = 'zu'; warn = false; constructor(public box: Box, public offset: number) {} get cx() { return (this.box.min.x + this.box.max.x) / 2; } }
 /** Personalausgabe: Die Toten stempeln sich ein, der Spieler zeichnet gegen. */
 export class Lane {
+  /** Laufende Nummer der Ausgabe. */ born = 0;
   state: 'zu' | 'pruefung' | 'oeffnet' | 'offen' | 'schliesst' = 'zu'; t = 0; holes = 0; queue: Undead[] = []; way = new Map<Undead, number>(); nextJump = 0; landedOpen = 0; landedWave = 0; closedWave = false; forced = false; boss = false; open = 0; /** Nach einer Gegenzeichnung dauert die naechste Pruefung doppelt so lang (GPT). */ slow = false;
   field!: FlowField; constructor(public def: LaneDef, public box: Box) {}
   /** Sekunden je Stempelschlag. */ get beat() { return this.slow ? 2 : 1; }
@@ -23,11 +25,13 @@ export class Schleuse {
   marks = 500; wave = 0; toSpawn = 0; spawnT = 0; pauseT = 4; time = 0; kills = 0; heads = 0; over = false; signed = 0;
   south = false; north = false; power = false; clock = 0; held = false; gates = [new Gate(GATE_A, 0), new Gate(GATE_B, 16)]; lanes: Lane[]; jumps: { u: Undead; l: Lane; t: number; ax: number; az: number; bx: number; bz: number }[] = [];
   /** Sekunden seit dem Kauf, -1 = nicht gekauft. */ doorT = { S: -1, N: -1 };
+  private salt = 1;
   janitorWave = -1; sign: { l: Lane; t: number } | null = null;
   boss: { u: Undead; s: 'gang' | 'folgt' | 'zielt' | 'stoss' | 'offen'; t: number; cd: number; dx: number; dz: number; hit: boolean; max: number; belly: boolean } | null = null;
   secret = { card: false, in: false, stamped: false, badge: null as { x: number; z: number } | null, carry: false, done: 0 }; permits = 0; near: Shop | null = null; prompt: Prompt | null = null; private useHeld = false; forceSwap = -1;
   field: FlowField; horde: Horde; private base: Uint8Array; solids: Box[] = []; walls: Box[] = []; private shots: Box[] = []; private dirty = true;
   constructor(public player: Player, private rng: Rng) {
+    this.salt = Undead.salt = (rng.s % 1000003) + 1; /* aus der Partie abgeleitet, vor der ersten Ziehung */
     const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.fallback = mk(); this.lanes = LANES.map((d, i) => { const l = new Lane(d, SHUTTERS[i]!); l.field = mk(); return l; }); this.refresh();
   }
   private refresh() {
@@ -97,7 +101,7 @@ export class Schleuse {
   }
   pickLane(): Lane | null { const c = this.lanes.filter((l) => (l.def.side === 'W' || this.south) && !l.boss && l.queue.length < 3); if (!c.length) return null; if (this.wave === 1 && this.toSpawn === Math.round(6.2)) return this.lanes[0]!; const m = Math.min(...c.map((l) => l.queue.length)), b = c.filter((l) => l.queue.length === m); return b[Math.floor(this.rng.next() * b.length)]!; }
   /** Neuer Untoter hinter dem Knick, auf Hoehe der Ausgabe. */
-  enter(l: Lane, speed: number, hp: number) { const s = lane(l.def, D0, T0), u = this.horde.spawn(s.x, s.z, speed, hp); u.pos.y = LEDGE; u.led = true; u.origin = l.def.nr; l.queue.push(u); l.way.set(u, 0); return u; }
+  enter(l: Lane, speed: number, hp: number) { const s = lane(l.def, D0, T0), u = this.horde.spawn(s.x, s.z, speed, hp); u.pos.y = LEDGE; u.led = true; u.origin = l.def.nr; u.bio = bioOrder(this.salt, l.def.nr, l.born++); l.queue.push(u); l.way.set(u, 0); return u; }
 
   // --- Personalausgaben ---
   private laneStep(out: MapEvent[]) {
