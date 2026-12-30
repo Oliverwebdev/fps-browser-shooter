@@ -14,7 +14,9 @@ import { BloodMap } from './render/bloodmap';
 import { glowTex } from './render/textures';
 import { ViewModel } from './render/view';
 import { Fx } from './render/fx';
-import { Sound } from './audio/audio';
+import { gait } from './render/skeleton';
+import { Sound, type Room } from './audio/audio';
+import { type Ear, Throats } from './audio/throats';
 import { Controls } from './input/input';
 import { load, save } from './ui/settings';
 import { Ui } from './ui/ui';
@@ -37,11 +39,11 @@ mark('pmrem0'); const pm = new THREE.PMREMGenerator(R), env = pm.fromScene(envS,
 const hemi = new THREE.HemisphereLight(0xe8e2cc, 0x4a463a, 1.1); scene.add(hemi);
 const surf = gpuSurfaces(R, small ? 512 : R.capabilities.maxTextureSize >= 16384 && set.quality !== 'low' ? 2048 : 1024), post = new Post(R), blood = new BloodMap(R, small ? 1024 : 2048, small ? 512 : 1024); mark('surfaces');
 const flash = glowTex('flash'), fx = new Fx(flash), view = new ViewModel(flash, env); scene.add(fx.group); mark('fx'); view.preload(Object.keys(WEAPONS) as (keyof typeof WEAPONS)[]); mark('waffen');
-const snd = new Sound(() => mark('sound')); let stage!: Stage; const stages: Partial<Record<Stage['id'], Stage>> = {};
+const SHOTVOL: Record<string, number> = { amts58: 0.62, kurz9: 0.5, regel76: 0.72, kahl12: 0.95, fern8: 0.95 }, snd = new Sound(() => mark('sound')); let stage!: Stage; const stages: Partial<Record<Stage['id'], Stage>> = {};
 const ctl = new Controls(cv, set, () => stage.player.guns.length, () => (stage.player.next >= 0 ? stage.player.next : stage.player.cur)), ui = new Ui(document.querySelector('#ui')!, set, ctl), voice = new Voice(snd, (t, s) => ui.say(t, s), () => set.volume);
 function freshBlood() { fx.clearBlood(); fx.floor = (x, z, s, k, a) => blood.add(x, z, s, k, a ?? 1); if (stage.id === 'range') blood.reset(-8.5, -59, 17, 66); else blood.reset(-7.5, -14.8, 35, 17.6); }
 /** Untote hinterlassen Lachen und Sohlenabdruecke. */
-function wire() { const h = stage.hv; if (!h) return; h.onSoup = (x, z, y, r) => { if (y < 0.1) blood.add(x + (Math.random() - 0.5) * 0.08, z + (Math.random() - 0.5) * 0.08, r * 2.1, 3, 0.75); }; h.onStep = (x, z, yaw, left, id) => blood.step(`${id}${left ? 'l' : 'r'}`, x, z, yaw, left ? 1 : -1); }
+function wire() { const h = stage.hv; if (!h) return; h.onSoup = (x, z, y, r) => { if (y < 0.1) blood.add(x + (Math.random() - 0.5) * 0.08, z + (Math.random() - 0.5) * 0.08, r * 2.1, 3, 0.75); }; h.onStep = (x, z, yaw, left, id) => { blood.step(`${id}${left ? 'l' : 'r'}`, x, z, yaw, left ? 1 : -1); const u = stage instanceof SchleuseStage ? stage.sim.horde.list.find((q) => q.id === id) : null; if (u) { const g = gait(u.seed); throats.step(u, g.limp > 0.3 && left === u.seed > 0.5); } } }
 function show(id: Stage['id']) { stage?.group.removeFromParent(); stage = stages[id] ??= id === 'range' ? new RangeStage(small, surf, () => stage.id === 'range' && snd.play('stamp', { gain: 0.1, pan: -0.7, wet: 0.5, lp: 1500 }), () => set.best, () => set.lang) : new SchleuseStage(small, surf, R, atlas); freshBlood(); wire(); fx.light2 = (x, z, y) => stage.light(x, z, y); scene.add(stage.group); ctl.yaw = stage.yaw; ctl.pitch = 0; ui.stage = id; hemi.intensity = id === 'range' ? 1.1 : 0.42; AMBIENT.value = id === 'range' ? 1 : 0.28; scene.fog = new THREE.FogExp2(id === 'range' ? 0x1b1e1b : 0x0b0e0d, id === 'range' ? 0.0125 : 0.028); }
 show(/range|horde|frisch/.test(location.hash) ? 'range' : 'schleuse'); mark('baked');
 fx.onCase = (x) => snd.play('case', { gain: 0.1, pan: clamp((x - stage.player.pos.x) * 0.3, -0.6, 0.6), wet: 0.2 });
@@ -75,7 +77,7 @@ ctl.onPause = () => { if (performance.now() < fsUntil && !document.hidden) retur
 const free = new Map<Stage, true | string>();
 ui.onRetry = () => { free.delete(stage); ui.hold(false); void warm(); };
 ui.onPlay = (id) => {
-  if (id !== stage.id) { show(id); void warm(); } if (free.get(stage) !== true) { ui.hold(typeof free.get(stage) === 'string'); return; } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); freshBlood(); toldOpen = 0; ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); } resumable = true;
+  if (id !== stage.id) { show(id); void warm(); } if (free.get(stage) !== true) { ui.hold(typeof free.get(stage) === 'string'); return; } if (stage instanceof SchleuseStage && (stage.sim.over || (stage.sim.time > 0 && !resumable))) { stage.restart(); freshBlood(); toldOpen = 0; ctl.yaw = stage.yaw; ctl.pitch = 0; voice.reset(); throats.clear(); } resumable = true;
   denied = 0; mark('play'); snd.start(); mark('audio'); last = performance.now(); snd.setVolume(set.volume); playing = true; ctl.active = true; ui.playing(true); last = performance.now(); acc = 0;
   if (ctl.touch) { void document.documentElement.requestFullscreen?.().then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}); }
   else { grab(); full(); }
@@ -89,15 +91,15 @@ function handle(ev: SimEvent[], stamp: number) {
   const player = stage.player;
   let tr = 0;
   for (const e of ev) switch (e.type) {
-    case 'shot': { const w = WEAPONS[e.weapon]; view.shot(e.weapon, e.ads); view.muzzleWorld(cam, tmp); fx.muzzle(tmp, w.kick.shake + 0.5); snd.play('shot_' + e.weapon, { gain: 0.62, wet: w.pellets > 1 || w.mode === 'bolt' ? 0.75 : 0.42 }); if (player.gun.mag <= 3 && w.mode === 'auto') snd.play('dry', { gain: 0.2 + (3 - player.gun.mag) * 0.08, delay: 0.02 }); if (w.mode === 'semi' || w.mode === 'auto') { view.ejectWorld(player, cam, tmp); right.set(1, 0, 0).applyQuaternion(cam.quaternion); fx.eject(tmp, right, player.vel, false); } if (ctl.lastFireAt) { pendingLat = ctl.lastFireAt; ctl.lastFireAt = 0; } void stamp; firstShown = true; break; }
-    case 'cycle': snd.play(player.def.mode === 'pump' ? 'pump' : 'bolt', { gain: 0.5, wet: 0.15 }); setTimeout(() => { view.ejectWorld(player, cam, tmp); right.set(1, 0, 0).applyQuaternion(cam.quaternion); fx.eject(tmp, right, player.vel, true); }, 110); break;
+    case 'shot': { const w = WEAPONS[e.weapon]; view.shot(e.weapon, e.ads); view.muzzleWorld(cam, tmp); fx.muzzle(tmp, w.kick.shake + 0.5); { const rm = roomAt(); snd.play('shot_' + e.weapon, { gain: SHOTVOL[e.weapon], wet: 0.2, own: true }); snd.play('tail_' + e.weapon, { gain: SHOTVOL[e.weapon] * TAIL[rm], delay: 0.012, wet: 0.35 }); } if (player.gun.mag <= 3 && w.mode === 'auto') snd.play('dry', { gain: 0.2 + (3 - player.gun.mag) * 0.08, delay: 0.02 }); if (w.mode === 'semi' || w.mode === 'auto') { view.ejectWorld(player, cam, tmp); right.set(1, 0, 0).applyQuaternion(cam.quaternion); fx.eject(tmp, right, player.vel, false); } if (ctl.lastFireAt) { pendingLat = ctl.lastFireAt; ctl.lastFireAt = 0; } void stamp; firstShown = true; break; }
+    case 'cycle': snd.play(player.def.mode === 'pump' ? 'pump' : 'repetier', { gain: 0.55, wet: 0.15 }); snd.play(player.def.mode === 'pump' ? 'huelse' : 'case', { gain: 0.16, delay: 0.62, wet: 0.25 }); setTimeout(() => { view.ejectWorld(player, cam, tmp); right.set(1, 0, 0).applyQuaternion(cam.quaternion); fx.eject(tmp, right, player.vel, true); }, 110); break;
     case 'tracer': if (tr++ === 0 || player.def.pellets > 1) { view.muzzleWorld(cam, tmp); fx.tracer(tmp, e.to); } break;
     case 'impact': fx.impact(e.p, e.n, e.mat); { const d = Math.hypot(e.p.x - player.pos.x, e.p.z - player.pos.z); snd.play('impact', { gain: 0.35 / (1 + d * 0.09), delay: d / 343, wet: 0.3, lp: 7000 - d * 90 }); } break;
     case 'melee': view.melee(); snd.play('swing', { gain: 0.7 }); break;
-    case 'hit': { if (stage.flesh) { const d = dirFrom(player.aimYaw, player.aimPitch); fx.blood(e.p, e.kill, d, stage.boxes(), e.zone === 'head'); stage.hv?.hit(e.target, d, e.zone === 'head', e.push || 0.3); } else fx.impact(e.p, { x: 0, y: 0.2, z: 1 }, 'steel'); if (e.dmg > 0) ui.hit(e.zone, e.kill); snd.play(e.kill ? 'kill' : e.zone === 'head' ? 'head' : 'hit', { gain: e.kill ? 0.55 : 0.42 }); if (e.kill && e.zone === 'head') snd.play('head', { gain: 0.4 }); if (stage.flesh) { snd.play('flesh', { gain: 0.5 / (1 + e.dist * 0.08), wet: 0.1 }); if (e.kill) snd.play('zdie', { gain: 0.5 / (1 + e.dist * 0.1), ...where(e.p.x, e.p.z), wet: 0.35 }); } else snd.play('ping', { gain: 0.5 / (1 + e.dist * 0.05), rate: e.zone === 'head' ? 1.5 : 1, delay: e.dist / 343, wet: 0.6 }); break; }
+    case 'hit': { if (stage.flesh) { const d = dirFrom(player.aimYaw, player.aimPitch); fx.blood(e.p, e.kill, d, stage.boxes(), e.zone === 'head'); stage.hv?.hit(e.target, d, e.zone === 'head', e.push || 0.3); } else fx.impact(e.p, { x: 0, y: 0.2, z: 1 }, 'steel'); if (e.dmg > 0) ui.hit(e.zone, e.kill); snd.play(e.kill ? 'kill' : e.zone === 'head' ? 'head' : 'hit', { gain: e.kill ? 0.3 : 0.2 }); if (stage.flesh) { const u = stage instanceof SchleuseStage ? stage.sim.horde.list.find((q) => q.id === e.target) : null, at = ear(e.p.x, e.p.z, 1), big = (e.push ?? 0) > 0.9, body = !!u && u.role !== 'pruefkoerper'; if (!body) snd.play('ping', { ...at, gain: at.gain! * 0.6, rate: 0.7, wet: 0.4 }); else { snd.play(big ? 'wucht' : 'flesh', { ...at, gain: at.gain! * (big ? 0.95 : 0.6), wet: 0.12 }); if (e.kill && e.zone === 'head') snd.play('schaedel', { ...at, gain: at.gain! * 0.75, wet: 0.15 }); if (e.kill && u.gib) snd.play('reissen', { ...at, gain: at.gain! * 0.7, wet: 0.15 }); if (e.kill || e.down) snd.play('umfallen', { ...at, gain: at.gain! * 0.8, delay: 0.46, wet: 0.2 }); if (e.kill) throats.die(u); else throats.hurt(u); } } else snd.play('ping', { gain: 0.5 / (1 + e.dist * 0.05), rate: e.zone === 'head' ? 1.5 : 1, delay: e.dist / 343, wet: 0.6 }); break; }
     case 'dry': snd.play('dry', { gain: 0.6 }); break;
-    case 'magOut': snd.play('magOut', { gain: 0.5 }); break; case 'boltBack': snd.play('bolt', { gain: 0.55, wet: 0.12 }); break;
-    case 'magIn': snd.play('magIn', { gain: 0.6 }); break; case 'shellIn': snd.play('shellIn', { gain: 0.55 }); break;
+    case 'magOut': snd.play('magOut', { gain: 0.5, rate: HAND[player.def.id] }); break; case 'boltBack': snd.play('bolt', { gain: 0.55, wet: 0.12, rate: HAND[player.def.id] }); break;
+    case 'magIn': snd.play('magIn', { gain: 0.6, rate: HAND[player.def.id] }); break; case 'shellIn': snd.play('shellIn', { gain: 0.55 }); break;
     case 'reloadDone': if (player.def.reload.kind === 'shell' && player.reloadEmpty) snd.play('pump', { gain: 0.45 }); break;
     case 'swap': snd.play('raise', { gain: 0.7 }); break;
     case 'step': { const L = (pstep = !pstep), c = Math.cos(ctl.yaw), q = Math.sin(ctl.yaw), o = L ? -0.11 : 0.11; blood.step(L ? 'pl' : 'pr', player.pos.x + c * o, player.pos.z - q * o, ctl.yaw, L ? 1 : -1); if (stage.flesh && blood.amount(player.pos.x, player.pos.z) > 0.5) snd.play('flesh', { gain: 0.11, rate: 0.7, wet: 0.1 }); } snd.play('step', { gain: 0.16 * (e.v ?? 0.6), wet: 0.12 }); break; case 'jump': snd.play('step', { gain: 0.14 }); break; case 'land': view.landed(e.v ?? 4); snd.play('land', { gain: 0.3, wet: 0.1 }); break;
@@ -105,8 +107,11 @@ function handle(ev: SimEvent[], stamp: number) {
 }
 let pstep = false, toldOpen = 0, resumable = false, pendingLat = 0, firstShown = false;
 /** Richtung und Entfernung eines Geraeuschs relativ zum Blick. */
-function where(x: number, z: number) { const p = stage.player.pos, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, c = Math.cos(ctl.yaw), s = Math.sin(ctl.yaw); return { pan: ((dx * c - dz * s) / d) * Math.min(0.85, d * 0.4), lp: Math.max(900, 9000 - d * 520) }; }
-const near = (x: number, z: number, g: number, k = 0.13) => { const p = stage.player.pos; return g / (1 + Math.hypot(x - p.x, z - p.z) * k); };
+/** Richtung, Hoehen und Lautstaerke eines Ortes. Von hinten dumpfer, hinter Wand oder Tor deutlich leiser. */
+const ear: Ear = (x, z, gain) => { const p = stage.player.pos, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 0.01, c = Math.cos(ctl.yaw), s = Math.sin(ctl.yaw), side = (dx * c - dz * s) / d, back = (dx * s + dz * c) / d; const wall = d > 1.2 && !!rayWorld(stage.boxes(), { x: p.x, y: 1.5, z: p.z }, { x: dx / d, y: 0, z: dz / d }, d - 0.4); return { d, pan: side * Math.min(0.85, d * 0.5), lp: Math.max(500, (14000 - d * 620) * (back > 0 ? 1 - back * 0.45 : 1) * (wall ? 0.13 : 1)), gain: (gain / (1 + d * 0.13)) * (wall ? 0.5 : 1) }; };
+function where(x: number, z: number) { const e = ear(x, z, 1); return { pan: e.pan, lp: e.lp }; }
+const near = (x: number, z: number, g: number, k = 0.13) => { const p = stage.player.pos; return g / (1 + Math.hypot(x - p.x, z - p.z) * k); }, throats = new Throats(snd, ear), HAND: Record<string, number> = { amts58: 1.16, kurz9: 1.06, regel76: 0.92, kahl12: 1, fern8: 0.86 };
+const roomAt = (): Room => { if (!stage.flesh) return 'halle'; const { x, z } = stage.player.pos; return x < 6 || x > 14 ? 'halle' : z < -4 && z > -8 ? 'nah' : 'gang'; }, TAIL: Record<Room, number> = { nah: 0.32, gang: 0.6, halle: 0.75 };
 function mapEvents(l: MapEvent[]) {
   if (!(stage instanceof SchleuseStage)) return; const s = stage.sim, L = set.lang;
   for (const e of l) { const x = e.x ?? 0, z = e.z ?? 0, w = where(x, z); switch (e.type) {
@@ -119,18 +124,18 @@ function mapEvents(l: MapEvent[]) {
     case 'ratsche': snd.play('relay', { ...w, gain: 0.3, wet: 0.15, rate: 1.7 }); break; case 'gegengezeichnet': snd.play('stamp', { gain: 0.9 }); snd.play('grind', { ...w, gain: 0.7, wet: 0.3, rate: 1.5 }); if (e.n) snd.play('coin', { gain: 0.5, delay: 0.12 }); break;
     case 'gong': for (const d of [0, 0.7]) snd.play('gong', { ...w, gain: near(x, z, 0.9, 0.04), wet: 0.6, delay: d, rate: 0.75 }); break;
     case 'landung': snd.play('land', { ...w, gain: near(x, z, 0.7), wet: 0.3 }); break;
-    case 'kauf': snd.play('stamp', { gain: 0.7 }); snd.play('coin', { gain: 0.35, delay: 0.05 }); if (e.shop?.id === 'doorS' || e.shop?.id === 'doorN') { snd.play('grind', { gain: 0.7, wet: 0.4, delay: 0.1 }); snd.play('lock', { gain: 0.7, wet: 0.5, delay: 1.1 }); } break;
+    case 'kauf': snd.play('stamp', { gain: 0.7 }); snd.play('coin', { gain: 0.35, delay: 0.05 }); if (e.shop?.id === 'doorS' || e.shop?.id === 'doorN') { if (e.shop.id === 'doorS') { snd.play('druckstange', { gain: 0.8, wet: 0.4, delay: 0.06 }); snd.play('angel', { gain: 0.5, wet: 0.45, delay: 0.12 }); snd.play('hiss', { gain: 0.3, wet: 0.3, delay: 0.5 }); } else { snd.play('summer', { gain: 0.6, wet: 0.3 }); snd.play('relay', { gain: 0.8, wet: 0.35, delay: 0.1 }); snd.play('angel', { gain: 0.3, rate: 1.4, wet: 0.4, delay: 0.16 }); snd.play('lock', { gain: 0.4, wet: 0.5, delay: 0.72 }); } } break;
     case 'arm': snd.play('deny', { gain: 0.5 }); ui.say(e.shop ? (L === 'de' ? 'Nicht genügend Marken.' : 'Not enough coupons.') : L === 'de' ? 'Durchgang nicht frei.' : 'Passage not clear.', 1.4); break;
     case 'strom': snd.play('relay', { gain: 0.9, wet: 0.7 }); snd.play('lock', { gain: 0.6, wet: 0.7, delay: 0.3 }); voice.speak(LINES.strom[L], L, true, 2); break;
     case 'welle': if (!e.x) voice.speak(LINES.welle[L](e.n!), L); ui.wave(e.n!); if (e.n! > set.bestWave) { set.bestWave = e.n!; save(set); } break; case 'pause': voice.dry(s.time, L); break;
     case 'bossDa': voice.speak(LINES.boss[L], L, true, 3); break; case 'bossSirene': snd.play('siren', { ...w, gain: 0.6, wet: 0.4 }); break; case 'bossAufprall': snd.play('lock', { ...w, gain: 1, wet: 0.7 }); snd.play('hiss', { ...w, gain: 0.8, wet: 0.4 }); view.shake = 1.2; break;
     case 'karte': case 'stempel': snd.play('stamp', { gain: 0.8 }); break; case 'plakette': snd.play('coin', { ...w, gain: 0.8, wet: 0.5 }); break;
     case 'geheim': voice.speak(LINES.geheim[L], L, true, 4); if (!set.bestSecret || s.secret.done < set.bestSecret) { set.bestSecret = Math.round(s.secret.done); save(set); } break;
-    case 'ende': resumable = false; snd.play('zdie', { gain: 0.6, rate: 0.7, wet: 0.6 }); ctl.release(); ui.endShift(s, () => { snd.play('stamp', { gain: 0.8 }); }); setTimeout(() => { if (stage instanceof SchleuseStage && stage.sim.over) { resumable = false; pause(); } }, 6500); break;
+    case 'ende': resumable = false; snd.play('umfallen', { gain: 0.8, wet: 0.5 }); snd.play('ferne', { gain: 0.8, wet: 0.5 }); ctl.release(); ui.endShift(s, () => { snd.play('stamp', { gain: 0.8 }); }); setTimeout(() => { if (stage instanceof SchleuseStage && stage.sim.over) { resumable = false; pause(); } }, 6500); break;
   } }
 }
 let groanT = 1, hurtWas = 9;
-function ambience(dt: number) { const h = stage instanceof SchleuseStage ? stage.sim.horde : stage instanceof RangeStage ? stage.horde : null; if (!h) return; const p = stage.player; if (p.sinceHurt < hurtWas) { snd.play('hurt', { gain: 0.8 }); view.shake = Math.max(view.shake, 0.9); } hurtWas = p.sinceHurt; groanT -= dt; if (groanT > 0) return; const l = h.list.filter((u) => u.alive); groanT = l.length ? Math.max(0.22, 1.5 / Math.sqrt(l.length)) * (0.6 + Math.random() * 0.8) : 0.5; const u = l[Math.floor(Math.random() * l.length)]; if (u) snd.play(u.atkT >= 0 ? 'snarl' : 'groan', { ...where(u.pos.x, u.pos.z), gain: near(u.pos.x, u.pos.z, 0.62), rate: 0.85 + u.seed * 0.35, wet: 0.35 }); }
+function ambience(dt: number) { const h = stage instanceof SchleuseStage ? stage.sim.horde : stage instanceof RangeStage ? stage.horde : null; if (!h) return; const p = stage.player; if (p.sinceHurt < hurtWas) { snd.play('hurt', { gain: 0.8 }); view.shake = Math.max(view.shake, 0.9); } hurtWas = p.sinceHurt; snd.setRoom(roomAt()); throats.update(dt, h.list); groanT -= dt; if (groanT > 0 || !stage.flesh) return; groanT = 5 + Math.random() * 11; const k = Math.random(), x = p.pos.x + (Math.random() - 0.5) * 22, z = p.pos.z + (Math.random() - 0.5) * 22; snd.play(k < 0.5 ? 'tropfen' : k < 0.85 ? 'rohr' : 'ferne', { ...where(x, z), gain: k < 0.5 ? 0.22 : 0.3, wet: 0.7 }); }
 /** Zielhilfe nur fuer Touch: bremst am Ziel, zieht sanft mit. Nie durch Deckung, abschaltbar. */
 function assist(dt: number) {
   const player = stage.player, W = stage.boxes(), T = ctl.touch ? stage.aim() : [];

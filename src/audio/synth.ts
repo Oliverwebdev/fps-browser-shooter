@@ -1,69 +1,95 @@
-/** Klangsynthese. Laeuft im Hintergrund, im Notfall direkt. */
+/** Klangsynthese. Laeuft im Hintergrund, im Notfall direkt. Alles gerechnet, keine fremden Aufnahmen. */
 import type { WeaponId } from '../data/weapons';
 import { Rng } from '../sim/core';
-const SR = 48000;
-interface Shot { crack: number; body: number; bodyF: number; bodyT: number; noiseLP: number; noiseT: number; mech: number; tail: number; len: number; drive: number; hp: number }
-const SHOTS: Record<WeaponId, Shot> = {
-  amts58: { crack: 0.9, body: 0.8, bodyF: 210, bodyT: 0.05, noiseLP: 5200, noiseT: 0.055, mech: 0.35, tail: 0.5, len: 0.34, drive: 2.2, hp: 90 },
-  kurz9: { crack: 0.7, body: 0.65, bodyF: 260, bodyT: 0.032, noiseLP: 6200, noiseT: 0.038, mech: 0.6, tail: 0.32, len: 0.24, drive: 2, hp: 140 },
-  regel76: { crack: 1, body: 1, bodyF: 150, bodyT: 0.07, noiseLP: 4300, noiseT: 0.075, mech: 0.4, tail: 0.6, len: 0.42, drive: 2.8, hp: 60 },
-  kahl12: { crack: 0.6, body: 1.4, bodyF: 92, bodyT: 0.13, noiseLP: 2500, noiseT: 0.16, mech: 0.1, tail: 0.95, len: 0.62, drive: 3.4, hp: 35 },
-  fern8: { crack: 1.4, body: 1.25, bodyF: 105, bodyT: 0.12, noiseLP: 3400, noiseT: 0.13, mech: 0.1, tail: 1.2, len: 0.75, drive: 3.6, hp: 40 },
+const SR = 48000, VR = 24000, TAU = 6.283185;
+/** rate: Abtastrate, stereo: ein Klang mit zwei Kanaelen statt mehrerer Varianten. */
+export type Sink = (name: string, data: Float32Array[], rate?: number, stereo?: boolean) => void;
+const fade = (d: Float32Array, n = 240) => { for (let i = 0; i < n && i < d.length; i++) d[d.length - 1 - i]! *= i / n; return d; };
+function make(len: number, f: (t: number, r: Rng) => number, seed: number, sr = SR) { const d = new Float32Array(Math.ceil(len * sr)), r = new Rng(seed + 1); for (let i = 0; i < d.length; i++) d[i] = f(i / sr, r); return fade(d); }
+/** Resonator zweiter Ordnung. */
+class Res { a = 0; b = 0; private c = 0; private r2 = 0; private g = 0; constructor(f: number, bw: number, private sr = SR) { this.set(f, bw); } set(f: number, bw: number) { const r = Math.exp((-Math.PI * bw) / this.sr); this.c = 2 * r * Math.cos((TAU * f) / this.sr); this.r2 = r * r; this.g = (1 - r) * Math.sqrt(1 + r * r - 2 * r * Math.cos((2 * TAU * f) / this.sr)); } run(x: number) { const y = this.g * x + this.c * this.a - this.r2 * this.b; this.b = this.a; this.a = y; return y; } }
+
+/** Ein Schuss besteht aus getrennten Schichten: Ueberschallknall, Druckwelle, Gasrauschen in drei Baendern, tiefer Koerper, Verschluss. */
+interface Shot { snap: number; blast: number; blastMs: number; bands: [f: number, bw: number, gain: number, decay: number][]; sub: number; subF: number; subT: number; drive: number; len: number; bolt: number; boltAt: number; boltF: number; tail: number; tailT: number; tailF: number }
+export const SHOTS: Record<WeaponId, Shot> = {
+  /* trocken, spitz, kurz */ amts58: { snap: 0.55, blast: 1.1, blastMs: 0.55, bands: [[2100, 1500, 1.5, 0.018], [820, 700, 1.2, 0.03], [5200, 3500, 0.7, 0.009]], sub: 0.55, subF: 165, subT: 0.032, drive: 1.9, len: 0.3, bolt: 0.3, boltAt: 0.034, boltF: 2300, tail: 0.5, tailT: 0.24, tailF: 2200 },
+  /* leicht und blechern, der Verschluss ist fast so laut wie der Knall */ kurz9: { snap: 0.3, blast: 0.7, blastMs: 0.45, bands: [[1450, 900, 1.3, 0.014], [560, 420, 0.9, 0.02], [3900, 2600, 0.5, 0.008]], sub: 0.35, subF: 205, subT: 0.02, drive: 1.5, len: 0.2, bolt: 0.62, boltAt: 0.03, boltF: 1350, tail: 0.3, tailT: 0.16, tailF: 1700 },
+  /* harter doppelter Schlag, viel Mitte */ regel76: { snap: 1.15, blast: 1.5, blastMs: 0.8, bands: [[1250, 900, 1.9, 0.034], [430, 380, 1.7, 0.05], [3600, 2600, 1.1, 0.016]], sub: 0.95, subF: 112, subT: 0.055, drive: 2.5, len: 0.42, bolt: 0.26, boltAt: 0.052, boltF: 1700, tail: 0.75, tailT: 0.42, tailF: 1500 },
+  /* breiter Druckstoss, kaum Knall, langer Bauch */ kahl12: { snap: 0.12, blast: 2.1, blastMs: 2.4, bands: [[310, 300, 2.7, 0.1], [130, 120, 2.0, 0.14], [1050, 900, 1.1, 0.05]], sub: 1.7, subF: 62, subT: 0.15, drive: 2.6, len: 0.72, bolt: 0, boltAt: 0, boltF: 900, tail: 1.05, tailT: 0.75, tailF: 620 },
+  /* Peitsche, 20 ms Luft, dann der Donner */ fern8: { snap: 2.3, blast: 1.7, blastMs: 1.3, bands: [[2700, 1900, 1.5, 0.022], [240, 220, 2.1, 0.13], [760, 520, 1.3, 0.07]], sub: 1.35, subF: 78, subT: 0.12, drive: 2.9, len: 0.85, bolt: 0, boltAt: 0, boltF: 900, tail: 1.3, tailT: 1.05, tailF: 1100 },
 };
+function shot(s: Shot, seed: number, sniper: boolean) {
+  const r = new Rng(seed), v = () => 0.94 + r.next() * 0.12, B = s.bands.map(([f, bw, g, d]) => ({ q: new Res(f * v(), bw), g: g * v(), d: d * v() })), late = sniper ? 0.02 : 0, bm = s.blastMs / 1000; let ph = 0, hp = 0, prev = 0; const m1 = new Res(s.boltF * v(), 70), m2 = new Res(s.boltF * 1.83 * v(), 110), m3 = new Res(s.boltF * 3.1 * v(), 190);
+  const d = make(s.len, (t, q) => { const n = q.next() * 2 - 1, u = t - late; let x = t < 0.0016 ? s.snap * (1 - t / 0.0008) * 1.4 : 0; /* N-Welle */ x += n * s.snap * 0.55 * Math.exp(-t / 0.0035); if (u >= 0) { x += s.blast * (1 - u / bm) * Math.exp((-1.6 * u) / bm) * 1.1; for (const b of B) x += b.q.run(n * Math.exp(-u / b.d)) * b.g * 3.4; ph += (TAU * s.subF * (0.62 + 1.1 * Math.exp(-u / 0.018))) / SR; x += Math.sin(ph) * s.sub * Math.exp(-u / s.subT) * Math.min(1, u * 900); }
+    const y = Math.tanh(x * s.drive * 0.62); /* Der Verschluss liegt hinter der Verzerrung, sonst verschluckt ihn der Knall */ let z = y * 0.82; const w = t - s.boltAt; if (s.bolt && w > 0) { const e = (w < 0.0012 ? 1 : 0) + (w > 0.021 && w < 0.022 ? 0.8 : 0) + n * 0.04 * Math.exp(-w / 0.02); z += (m1.run(e) + m2.run(e) * 0.7 + m3.run(e) * 0.5) * s.bolt * 7; } const k = 0.9965; hp = k * (hp + z - prev); prev = z; return hp; }, seed); return norm(d, 0.92); }
+/** Raumantwort eines Schusses als eigene Spur. So bleibt der Schlag auch im Dauerfeuer trocken und die Halle dahinter hoerbar. */
+function tail(s: Shot, seed: number) { return [0, 1].map((ch) => { let l1 = 0, l2 = 0; const taps = [0.011, 0.019, 0.031, 0.047, 0.071].map((x, i) => x * (1 + ch * 0.13 + i * 0.01)); return norm(make(s.tailT * 1.9, (t, r) => { const n = r.next() * 2 - 1, cut = s.tailF * Math.exp(-t / (s.tailT * 0.8)) + 120, a = 1 - Math.exp((-TAU * cut) / SR); l1 += (n - l1) * a; l2 += (l1 - l2) * a; let e = Math.exp(-t / (s.tailT * 0.42)) * Math.min(1, t / 0.02); for (const q of taps) if (t > q) e += 0.7 * Math.exp(-(t - q) / 0.007); return l2 * e; }, seed + ch * 77), 0.8); }); }
+function norm(d: Float32Array, p: number) { let m = 1e-6; for (const x of d) m = Math.max(m, Math.abs(x)); for (let i = 0; i < d.length; i++) d[i]! *= p / m; return d; }
 
-export type Sink = (name: string, data: Float32Array[]) => void;
-function make(len: number, f: (t: number, r: Rng) => number, seed: number) { const d = new Float32Array(Math.ceil(len * SR)), r = new Rng(seed + 1); for (let i = 0; i < d.length; i++) d[i] = f(i / SR, r) * Math.min(1, (d.length - i) / 200); return d; }
-function shot(s: Shot, seed: number) {
-    const sr = SR; let l1 = 0, l2 = 0, hp = 0, prev = 0, ph = 0;
-    return make(s.len, (t, r) => {
-      const n = r.next() * 2 - 1, cut = 300 + s.noiseLP * Math.exp(-t / (s.noiseT * 0.9)), a = 1 - Math.exp((-6.283 * cut) / sr); l1 += (n - l1) * a; l2 += (l1 - l2) * a;
-      ph += (6.283 * (s.bodyF * (0.38 + 1.5 * Math.exp(-t / 0.014)))) / sr;
-      let x = n * s.crack * Math.exp(-t / 0.0022) + l2 * 2.4 * Math.exp(-t / s.noiseT) + Math.sin(ph) * s.body * Math.exp(-t / s.bodyT) + l2 * s.tail * 0.5 * Math.exp(-t / (s.len * 0.28));
-      const mt = t - 0.028; if (mt > 0) x += (Math.sin(6.283 * 1850 * mt) + Math.sin(6.283 * 2930 * mt)) * 0.12 * s.mech * Math.exp(-mt / 0.011);
-      const y = Math.tanh(x * s.drive) * 0.8, k = Math.exp((-6.283 * s.hp) / sr); hp = k * (hp + y - prev); prev = y; return hp;
-    }, seed);
+/** Drei Raeume: gekachelte Nische, enger Gang mit Flatterecho, hohe Halle. */
+function room(len: number, t60: number, bright: number, taps: [number, number][], flutter: number, seed: number) { return [0, 1].map((ch) => { const r = new Rng(seed + ch * 13), d = new Float32Array(Math.ceil(len * SR)); let l = 0; for (let i = 0; i < d.length; i++) { const t = i / SR, a = Math.min(0.95, bright * Math.exp((-t * 2.2) / t60) + 0.05); l += (r.next() * 2 - 1 - l) * a; d[i] = l * 10 ** ((-3 * t) / t60) * Math.min(1, t / 0.012) * 0.5; } for (const [t, g] of taps) { const i = Math.floor((t * (1 + ch * 0.09)) * SR); if (i < d.length) d[i]! += g; } if (flutter) for (let k = 1; k < 22; k++) { const i = Math.floor((k * flutter + ch * 0.0009) * SR); if (i < d.length) for (let j = 0; j < 30; j++) if (i + j < d.length) d[i + j]! += 0.55 * 0.8 ** k * (r.next() * 2 - 1) * (1 - j / 30); } return fade(d, 2000); }); }
+
+/** Acht Menschen. f: Grundton, tract: Laenge des Mundraums, air: Hauch, rough: Rauheit, creak: Unterton. */
+export const VOICES = [
+  { fem: 1, f: 188, tract: 1.17, air: 0.3, rough: 0.12, creak: 0.1 }, { fem: 1, f: 156, tract: 1.1, air: 0.55, rough: 0.3, creak: 0.45 }, { fem: 1, f: 232, tract: 1.22, air: 0.4, rough: 0.2, creak: 0 }, { fem: 1, f: 171, tract: 1.13, air: 0.2, rough: 0.5, creak: 0.3 },
+  { fem: 0, f: 96, tract: 0.98, air: 0.25, rough: 0.18, creak: 0.15 }, { fem: 0, f: 74, tract: 0.9, air: 0.3, rough: 0.42, creak: 0.55 }, { fem: 0, f: 128, tract: 1.04, air: 0.45, rough: 0.15, creak: 0.05 }, { fem: 0, f: 86, tract: 0.94, air: 0.65, rough: 0.35, creak: 0.3 },
+];
+type V = 'a' | 'o' | 'u' | 'e' | 'i' | 'm'; const FORM: Record<V, [number, number, number, number]> = { a: [730, 1150, 2450, 1], o: [480, 850, 2400, 0.9], u: [330, 760, 2250, 0.7], e: [540, 1750, 2500, 0.9], i: [310, 2150, 2900, 0.7], m: [250, 1000, 2150, 0.28] };
+/** Eine Lautaeusserung: Dauer, Lautfolge, Tonhoehenverlauf, Lautstaerkeverlauf, Hauchanteil. */
+interface Utter { len: number; v: V[]; p: number[]; e: number[]; air?: number; rough?: number; only?: boolean }
+const lerp = (l: number[], u: number) => { const x = Math.max(0, Math.min(0.9999, u)) * (l.length - 1), i = Math.floor(x), f = x - i, k = f * f * (3 - 2 * f); return l[i]! + (l[i + 1]! - l[i]!) * k; };
+export const UTTER: Record<string, Utter[]> = {
+  ruhe: [{ len: 1.5, v: ['m', 'u', 'o', 'm'], p: [0.92, 0.96, 0.86, 0.74], e: [0, 0.7, 0.55, 0] }, { len: 1.15, v: ['u', 'o', 'u'], p: [0.8, 0.9, 0.7], e: [0, 0.8, 0], rough: 0.2 }],
+  klage: [{ len: 1.9, v: ['o', 'a', 'o', 'u'], p: [0.95, 1.22, 1.08, 0.8], e: [0, 1, 0.8, 0] }, { len: 1.6, v: ['m', 'e', 'a', 'o'], p: [1.0, 1.12, 1.18, 0.78], e: [0, 0.75, 1, 0], rough: 0.15 }],
+  schlag: [{ len: 0.62, v: ['u', 'a', 'a'], p: [1.0, 1.7, 1.35], e: [0.2, 1, 0], rough: 0.5 }, { len: 0.55, v: ['e', 'a', 'e'], p: [1.2, 1.9, 1.3], e: [0.3, 1, 0], rough: 0.6 }],
+  schmerz: [{ len: 0.34, v: ['a', 'e'], p: [1.6, 1.05], e: [1, 0], rough: 0.3 }, { len: 0.42, v: ['o', 'a', 'm'], p: [1.35, 1.5, 0.95], e: [0.8, 1, 0], rough: 0.25 }],
+  tod: [{ len: 1.3, v: ['a', 'a', 'o', 'u'], p: [1.75, 1.35, 0.85, 0.5], e: [1, 0.8, 0.45, 0], rough: 0.3 }, { len: 1.6, v: ['e', 'o', 'u', 'm'], p: [1.3, 1.05, 0.75, 0.5], e: [1, 0.6, 0.35, 0], air: 0.35 }],
+  atem: [{ len: 1.0, v: ['e', 'i', 'e'], p: [1, 1, 1], e: [0, 0.8, 0], only: true }, { len: 1.25, v: ['a', 'o', 'u'], p: [1, 1, 1], e: [0, 1, 0], only: true }],
+};
+export function utter(k: number, u: Utter, seed: number) {
+  const v = VOICES[k]!, sr = VR, n = Math.ceil(u.len * sr), d = new Float32Array(n), r = new Rng(seed + 1), R = [0, 1, 2].map(() => new Res(500, 80, sr)), R4 = new Res(3400 * v.tract, 260, sr), rough = Math.min(0.85, v.rough + (u.rough ?? 0)), air = Math.min(0.9, v.air + (u.air ?? 0)); let ph = r.next(), jit = 1, shim = 1, open = 0.6, dc = 0, pv = 0, cyc = 0, nl = 0; const wob = 4 + r.next() * 3, w0 = r.next() * 6;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr, x = i / n, env = lerp(u.e, x); if (i % 24 === 0) { const q = x * (u.v.length - 1), a = Math.min(u.v.length - 1, Math.floor(q)), b = Math.min(u.v.length - 1, a + 1), f = q - a, F = FORM[u.v[a]!]!, G = FORM[u.v[b]!]!; for (let j = 0; j < 3; j++) { const c = (F[j]! + (G[j]! - F[j]!) * f) * v.tract * (1 + 0.03 * Math.sin(t * 5 + j)); R[j]!.set(Math.min(sr * 0.45, c), [90, 110, 170][j]! * (1 + air * 0.8)); } open = F[3]! + (G[3]! - F[3]!) * f; }
+    const f0 = v.f * lerp(u.p, x) * jit * (1 + 0.025 * Math.sin(TAU * wob * t + w0)); ph += f0 / sr; if (ph >= 1) { ph -= 1; cyc++; jit = 1 + (r.next() - 0.5) * 0.09 * (0.4 + rough * 2); shim = 1 - r.next() * rough * 0.75; if (cyc % 2 && r.next() < v.creak + rough * 0.25) shim *= 0.3; }
+    /* Stimmlippen: langsam auf, schnell zu */ const g = ph < 0.55 ? 0.5 - 0.5 * Math.cos((Math.PI * ph) / 0.55) : ph < 0.72 ? Math.cos((Math.PI * (ph - 0.55)) / 0.34) : 0, w = r.next() * 2 - 1; nl += (w - nl) * 0.55; const src = u.only ? nl * 0.55 * (0.75 + 0.25 * Math.sin(t * 90 * (1 + rough))) : ((g - 0.36) * shim * (1 - air * 0.45) + nl * air * 0.34 * (0.35 + g)) * 1.0, df = src - pv; pv = src;
+    let y = R[0]!.run(df) * 1.0 + R[1]!.run(df) * 0.62 + R[2]!.run(df) * 0.36 + R4.run(df) * 0.16; y *= open * env; /* Feuchtes Rasseln im Hals */ y *= 1 - rough * 0.35 * (0.5 + 0.5 * Math.sin(TAU * (23 + 9 * v.creak) * t + 2 * Math.sin(t * 31))); dc += (y - dc) * 0.004; d[i] = y - dc;
   }
-
-function hall(len: number) { const out = [new Float32Array(len * SR), new Float32Array(len * SR)], r = new Rng(5); for (let ch = 0; ch < 2; ch++) { const d = out[ch]!; let l = 0; for (let i = 0; i < d.length; i++) { const t = i / SR, a = 0.75 * Math.exp(-t * 1.9) + 0.06; l += ((r.next() * 2 - 1) - l) * a; d[i] = l * Math.exp(-t / 0.42) * (t < 0.008 ? 0 : 1); } for (const [t, g] of [[0.013, 0.7], [0.021, 0.55], [0.034, 0.5], [0.058, 0.35], [0.11, 0.3]] as const) d[Math.floor((t + ch * 0.0017) * SR)]! += g; } return out; }
+  norm(d, 1); for (let i = 0; i < n; i++) d[i] = Math.tanh(d[i]! * (1.1 + rough)) * 0.8; return fade(norm(d, u.only ? 0.45 : 0.85), 400);
+}
 
 export function synthAll(send: Sink) {
-for (const id of ['regel76', 'kurz9', 'kahl12', 'fern8', 'amts58'] as WeaponId[]) send('shot_' + id, [1, 2, 3, 4].map((s) => shot(SHOTS[id], s * 31)));
-    const m = (n: string, l: number, f: (t: number, r: Rng) => number, v = 1) => { send(n, Array.from({ length: v }, (_, i) => make(l, f, i * 17 + n.length * 7))); };
-    const click = (t: number, f: number, d: number) => (t < 0 ? 0 : (Math.sin(6.283 * f * t) * 0.5 + Math.sin(6.283 * f * 2.76 * t) * 0.3 + Math.sin(6.283 * f * 5.4 * t) * 0.2) * Math.exp(-t / d));
-    const nz = (r: Rng, t: number, d: number) => (t < 0 ? 0 : (r.next() * 2 - 1) * Math.exp(-t / d));
-    m('magOut', 0.22, (t, r) => click(t, 900, 0.01) * 0.5 + nz(r, t, 0.012) * 0.5 + nz(r, t - 0.03, 0.05) * 0.18, 2);
-    m('magIn', 0.22, (t, r) => nz(r, t, 0.02) * 0.25 + click(t - 0.045, 520, 0.018) * 0.8 + nz(r, t - 0.045, 0.012) * 0.7, 2);
-    m('bolt', 0.26, (t, r) => click(t, 1300, 0.012) * 0.45 + nz(r, t, 0.03) * 0.35 + click(t - 0.09, 760, 0.018) * 0.8 + nz(r, t - 0.09, 0.016) * 0.8, 2);
-    m('pump', 0.4, (t, r) => nz(r, t, 0.05) * 0.4 + click(t - 0.03, 430, 0.02) * 0.6 + nz(r, t - 0.17, 0.05) * 0.45 + click(t - 0.2, 620, 0.022) * 0.9 + nz(r, t - 0.2, 0.012) * 0.7, 2);
-    m('shellIn', 0.2, (t, r) => nz(r, t, 0.03) * 0.22 + click(t - 0.04, 680, 0.014) * 0.6 + nz(r, t - 0.045, 0.01) * 0.5, 3);
-    m('dry', 0.08, (t, r) => click(t, 1700, 0.006) * 0.6 + nz(r, t, 0.004) * 0.6);
-    m('raise', 0.2, (t, r) => nz(r, t, 0.06) * 0.14 + click(t - 0.08, 1100, 0.008) * 0.25, 2);
-    m('step', 0.16, (t, r) => nz(r, t, 0.012) * 0.3 + Math.sin(6.283 * (90 - t * 160) * t) * Math.exp(-t / 0.03) * 0.7, 4);
-    m('ping', 1.1, (t, r) => (Math.sin(6.283 * 1240 * t) * Math.exp(-t / 0.22) + Math.sin(6.283 * 2115 * t) * 0.6 * Math.exp(-t / 0.13) + Math.sin(6.283 * 3390 * t) * 0.4 * Math.exp(-t / 0.07)) * 0.3 + nz(r, t, 0.005) * 0.6, 3);
-    m('hit', 0.06, (t) => Math.sin(6.283 * 1900 * t) * Math.exp(-t / 0.011) * 0.6 + Math.sin(6.283 * 3100 * t) * Math.exp(-t / 0.006) * 0.4);
-    m('head', 0.16, (t) => Math.sin(6.283 * 2650 * t) * Math.exp(-t / 0.03) * 0.5 + Math.sin(6.283 * 3980 * t) * Math.exp(-t / 0.022) * 0.4 + Math.sin(6.283 * 5300 * t) * Math.exp(-t / 0.012) * 0.2);
-    m('kill', 0.24, (t, r) => Math.sin(6.283 * 640 * t) * Math.exp(-t / 0.035) * 0.6 + Math.sin(6.283 * 960 * Math.max(0, t - 0.055)) * (t > 0.055 ? Math.exp(-(t - 0.055) / 0.05) : 0) * 0.7 + nz(r, t, 0.006) * 0.3);
-    m('impact', 0.14, (t, r) => nz(r, t, 0.012) * 0.6 + nz(r, t - 0.02, 0.04) * 0.15, 4);
-    m('case', 0.4, (t) => [0, 0.09, 0.15, 0.19].reduce((a, o, i) => a + click(t - o, 4100 + i * 330, 0.012) * (0.4 - i * 0.08), 0), 4);
-    m('land', 0.25, (t, r) => Math.sin(6.283 * (75 - t * 90) * t) * Math.exp(-t / 0.06) + nz(r, t, 0.03) * 0.25);
-    m('gong', 2.2, (t) => [[392, 0], [523.25, 0.38], [659.25, 0.76]].reduce((a, [f, o]) => { const q = t - o!; return q < 0 ? a : a + (Math.sin(6.283 * f! * q) + 0.35 * Math.sin(6.283 * f! * 2.01 * q)) * Math.exp(-q / 0.5) * 0.22 * Math.min(1, q * 90); }, 0));
-    m('stamp', 0.4, (t, r) => Math.sin(6.283 * (110 - t * 180) * t) * Math.exp(-t / 0.05) + nz(r, t, 0.02) * 0.6 + click(t - 0.12, 300, 0.02) * 0.25);
-    m('beep', 0.14, (t) => Math.sin(6.283 * 880 * t) * Math.min(1, t * 200) * (t < 0.12 ? 0.4 : 0));
-
-    // Untote: raue Stimmbaender durch zwei Formanten
-    { const voice = (len: number, f0: number, dir: number, seed: number) => { let ph = 0, a1 = 0, a2 = 0, b1 = 0, b2 = 0; return make(len, (t, r) => { const u = t / len, f = f0 * (1 + dir * u * 0.35 + 0.05 * Math.sin(t * 31 + seed)) * (1 + (r.next() - 0.5) * 0.09); ph += f / SR; const src = ((ph % 1) * 2 - 1) * 0.7 + (r.next() * 2 - 1) * 0.35, w1 = (6.283 * (430 + 170 * Math.sin(u * 3))) / SR, w2 = (6.283 * (1050 - 250 * u)) / SR; a1 += w1 * (src - a2 - a1 * 0.22); a2 += w1 * a1; b1 += w2 * (src - b2 - b1 * 0.2); b2 += w2 * b1; return Math.tanh((a1 + b1 * 0.55) * 1.1) * 0.6 * Math.min(1, t * 12) * Math.min(1, (len - t) * 5) * (0.7 + 0.3 * Math.sin(t * (17 + seed))); }, seed); };
-      send('groan', [0, 1, 2, 3, 4, 5].map((k) => voice(1.1 + (k % 3) * 0.35, 62 + k * 9, k % 2 ? -1 : 0.6, k + 3))); send('snarl', [0, 1, 2].map((k) => voice(0.45, 118 + k * 16, 0.9, k + 21))); send('zdie', [0, 1, 2].map((k) => voice(0.8, 104 + k * 12, -1.7, k + 41))); }
-    m('flesh', 0.16, (t, r) => Math.sin(6.283 * (150 - t * 500) * t) * Math.exp(-t / 0.03) * 0.8 + nz(r, t, 0.02) * 0.35, 3);
-    m('relay', 0.5, (t, r) => click(t, 1500, 0.01) * 0.7 + nz(r, t, 0.006) * 0.8 + click(t - 0.16, 900, 0.02) * 0.9 + nz(r, t - 0.16, 0.012) * 0.7 + Math.sin(6.283 * 100 * t) * (t > 0.18 ? 0.12 : 0));
-    m('lock', 0.7, (t, r) => Math.sin(6.283 * (62 - t * 25) * t) * Math.exp(-t / 0.14) * 1.1 + click(t, 210, 0.09) * 0.7 + nz(r, t, 0.03) * 0.6 + click(t - 0.11, 330, 0.06) * 0.35, 2);
-    { let l = 0; m('hiss', 1.6, (t, r) => { l += (r.next() * 2 - 1 - l) * (0.75 * Math.exp(-t * 1.4) + 0.08); return l * Math.exp(-t / 0.6) * Math.min(1, t * 40) * 0.9; }); }
-    { let l = 0; m('grind', 1.25, (t, r) => { l += (r.next() * 2 - 1 - l) * 0.06; return (l * 1.8 + Math.sin(6.283 * 47 * t) * 0.25 + Math.sin(6.283 * 94 * t + Math.sin(t * 60)) * 0.2) * Math.min(1, t * 8) * Math.min(1, (1.25 - t) * 8); }); }
-    m('hammer', 0.5, (t, r) => click(t, 780, 0.06) * 0.8 + click(t, 1930, 0.03) * 0.5 + nz(r, t, 0.008) * 0.8 + Math.sin(6.283 * 140 * t) * Math.exp(-t / 0.03) * 0.5, 3);
-    m('siren', 1.5, (t) => { const f = 330 + 190 * t; return (Math.sin(6.283 * f * t) * 0.5 + Math.sin(6.283 * f * 2 * t) * 0.25) * Math.min(1, t * 10) * Math.min(1, (1.5 - t) * 10) * 0.7; });
-    m('swing', 0.22, (t, r) => nz(r, t, 0.07) * 0.22 * Math.sin(Math.min(1, t / 0.16) * 3.14));
-    m('hurt', 0.35, (t, r) => Math.sin(6.283 * (88 - t * 110) * t) * Math.exp(-t / 0.08) * 1.1 + nz(r, t, 0.03) * 0.4);
-    m('coin', 0.3, (t) => click(t, 2100, 0.03) * 0.5 + click(t - 0.07, 2650, 0.05) * 0.5);
-    m('deny', 0.3, (t) => Math.sign(Math.sin(6.283 * 130 * t)) * 0.18 * (t < 0.1 || (t > 0.14 && t < 0.26) ? 1 : 0));
-send('hall', hall(1.7));
-let lp = 0; send('hum', [make(6, (t, r) => { lp += (r.next() * 2 - 1 - lp) * 0.02; return lp * 1.1 * (0.8 + 0.2 * Math.sin((6.283 * t) / 6)) + Math.sin(6.283 * 50 * t) * 0.012 + Math.sin(6.283 * 100 * t) * 0.008; }, 3)]);
+  for (const id of ['regel76', 'kurz9', 'kahl12', 'fern8', 'amts58'] as WeaponId[]) { send('shot_' + id, [1, 2, 3, 4].map((s) => shot(SHOTS[id], s * 31, id === 'fern8'))); send('tail_' + id, tail(SHOTS[id], id.length * 7), SR, true); }
+  const m = (n: string, l: number, f: (t: number, r: Rng) => number, v = 1) => { send(n, Array.from({ length: v }, (_, i) => make(l, f, i * 17 + n.length * 7))); }, nz = (r: Rng, t: number, d: number) => (t < 0 ? 0 : (r.next() * 2 - 1) * Math.exp(-t / d));
+  /** Blech, Stahl, Guss: unharmonische Eigentoene statt eines Pieptons. */
+  const metal = (t: number, f: number, d: number, k = 1) => { if (t < 0) return 0; let y = 0; const M = [1, 1.58, 2.24, 2.92, 4.17, 5.43]; for (let i = 0; i < 6; i++) y += Math.sin(TAU * f * M[i]! * t + i) * Math.exp((-t * (1 + i * 0.7 * k)) / d) * [0.3, 0.26, 0.2, 0.16, 0.12, 0.08][i]!; return y * Math.min(1, t * 6000); }, thud = (t: number, f: number, d: number) => (t < 0 ? 0 : Math.sin(TAU * f * (t + 0.012 * (1 - Math.exp(-t / 0.012)))) * Math.exp(-t / d) * Math.min(1, t * 1500));
+  // Handhabung der Waffe
+  m('magOut', 0.3, (t, r) => metal(t, 1150, 0.012) * 0.7 + nz(r, t, 0.006) * 0.4 + nz(r, t - 0.025, 0.05) * 0.12 + metal(t - 0.07, 720, 0.02) * 0.25, 2);
+  m('magIn', 0.3, (t, r) => nz(r, t, 0.03) * 0.16 + metal(t - 0.05, 640, 0.022) * 0.9 + thud(t - 0.05, 170, 0.03) * 0.6 + nz(r, t - 0.05, 0.006) * 0.6 + metal(t - 0.068, 1500, 0.01) * 0.4, 2);
+  m('bolt', 0.36, (t, r) => metal(t, 980, 0.018) * 0.55 + nz(r, t, 0.035) * 0.22 + metal(t - 0.12, 760, 0.026) * 1.0 + thud(t - 0.12, 210, 0.025) * 0.5 + nz(r, t - 0.12, 0.007) * 0.7, 2);
+  m('pump', 0.46, (t, r) => nz(r, t, 0.055) * 0.24 + metal(t - 0.055, 520, 0.03) * 0.85 + thud(t - 0.055, 130, 0.04) * 0.7 + nz(r, t - 0.055, 0.01) * 0.6 + nz(r, t - 0.17, 0.05) * 0.22 + metal(t - 0.225, 660, 0.032) * 1.1 + thud(t - 0.225, 150, 0.045) * 0.9 + nz(r, t - 0.225, 0.009) * 0.8, 2);
+  m('repetier', 0.62, (t, r) => metal(t, 1250, 0.014) * 0.5 + nz(r, t - 0.03, 0.09) * 0.16 + metal(t - 0.16, 830, 0.03) * 0.8 + thud(t - 0.16, 190, 0.03) * 0.5 + nz(r, t - 0.27, 0.08) * 0.16 + metal(t - 0.38, 700, 0.03) * 0.9 + metal(t - 0.45, 1450, 0.016) * 0.7 + thud(t - 0.38, 160, 0.03) * 0.5, 2);
+  m('shellIn', 0.24, (t, r) => nz(r, t, 0.035) * 0.14 + thud(t - 0.03, 260, 0.02) * 0.5 + metal(t - 0.07, 880, 0.018) * 0.7 + nz(r, t - 0.07, 0.005) * 0.4, 3);
+  m('dry', 0.09, (t, r) => metal(t, 2100, 0.008) * 0.8 + nz(r, t, 0.002) * 0.5); m('raise', 0.28, (t, r) => nz(r, t, 0.07) * 0.1 + metal(t - 0.09, 1300, 0.012) * 0.3 + metal(t - 0.13, 900, 0.01) * 0.16, 2);
+  m('case', 0.5, (t) => [0, 0.11, 0.18, 0.225, 0.25].reduce((a, o, i) => a + metal(t - o, 2700 + i * 190, 0.03, 0.4) * (0.55 - i * 0.1), 0), 4); m('huelse', 0.5, (t, r) => [0, 0.13, 0.21].reduce((a, o, i) => a + (thud(t - o, 420 - i * 30, 0.02) * 0.6 + metal(t - o, 1500, 0.012) * 0.25 + nz(r, t - o, 0.006) * 0.3) * (0.8 - i * 0.25), 0), 3);
+  // Eigene Schritte auf Beton, Sprung, Landung
+  { let l = 0; m('step', 0.2, (t, r) => { l += (r.next() * 2 - 1 - l) * 0.35; return thud(t, 105, 0.022) * 0.75 + l * Math.exp(-t / 0.012) * 0.7 + l * (t > 0.045 ? Math.exp(-(t - 0.045) / 0.022) : 0) * 0.32; }, 5); } m('land', 0.32, (t, r) => thud(t, 78, 0.07) * 1.0 + nz(r, t, 0.02) * 0.22 + nz(r, t - 0.05, 0.05) * 0.1, 2);
+  // Schritte der Toten: nackt und schlurfend, Schuh, nasser Schleppfuss. Danach der Aufsatz vor dem Schlag
+  { let l = 0, h = 0; m('zstep', 0.3, (t, r) => { const w = r.next() * 2 - 1; l += (w - l) * 0.22; h += (w - h) * 0.6; return thud(t, 88, 0.03) * 0.7 + l * Math.exp(-t / 0.02) * 0.6 + (h - l) * 0.16 * Math.sin(Math.min(1, t / 0.22) * 3.14); }, 5); m('zdrag', 0.52, (t, r) => { const w = r.next() * 2 - 1; l += (w - l) * 0.3; return l * Math.sin(Math.min(1, t / 0.5) * 3.14) * 0.42 * (0.75 + 0.25 * Math.sin(t * 160 + Math.sin(t * 40) * 3)) + thud(t - 0.42, 95, 0.03) * 0.5; }, 4); m('aufsatz', 0.34, (t, r) => { const w = r.next() * 2 - 1; l += (w - l) * 0.45; return thud(t, 72, 0.05) * 1.1 + l * Math.exp(-t / 0.012) * 0.8 + l * Math.sin(Math.min(1, Math.max(0, t - 0.06) / 0.26) * 3.14) * 0.38; }, 3); }
+  // Treffer: Stoff und Fleisch, nach Wucht getrennt. Kopf, Knochen, Koerper auf Beton
+  { let l = 0; const wet = (t: number, r: Rng, f: number, d: number, c: number) => { l += (r.next() * 2 - 1 - l) * c; return thud(t, f, d) + l * Math.exp(-t / (d * 0.9)) * 0.8 + l * (t > d ? Math.exp(-(t - d) / (d * 1.6)) : 0) * 0.45 * (0.5 + 0.5 * Math.sin(t * 330 + Math.sin(t * 90) * 4)); }; m('flesh', 0.18, (t, r) => wet(t, r, 165, 0.018, 0.4) * 0.9, 4); m('wucht', 0.42, (t, r) => wet(t, r, 74, 0.055, 0.22) * 1.2 + nz(r, t, 0.004) * 0.5, 3); m('schaedel', 0.3, (t, r) => wet(t, r, 140, 0.03, 0.35) * 0.7 + [0, 0.006, 0.013, 0.024].reduce((a, o, i) => a + nz(r, t - o, 0.0022) * (0.9 - i * 0.15), 0), 3); m('reissen', 0.5, (t, r) => wet(t, r, 95, 0.05, 0.28) * 0.8 + nz(r, t, 0.09) * 0.26 * (Math.sin(t * 410 + Math.sin(t * 77) * 5) > 0.2 ? 1 : 0.15) + [0.01, 0.05, 0.08].reduce((a, o) => a + nz(r, t - o, 0.003) * 0.6, 0), 3); m('umfallen', 0.6, (t, r) => thud(t, 66, 0.07) * 1.1 + thud(t - 0.09, 92, 0.05) * 0.6 + nz(r, t, 0.012) * 0.24 + nz(r, t - 0.09, 0.02) * 0.14 + thud(t - 0.2, 120, 0.03) * 0.3, 3); }
+  // Rueckmeldung: leise, trocken, kein Spielautomat
+  m('hit', 0.05, (t, r) => nz(r, t, 0.004) * 0.4 + Math.sin(TAU * 1700 * t) * Math.exp(-t / 0.006) * 0.35); m('head', 0.1, (t, r) => nz(r, t, 0.003) * 0.4 + metal(t, 1900, 0.016) * 0.5); m('kill', 0.14, (t, r) => thud(t, 210, 0.025) * 0.5 + nz(r, t, 0.005) * 0.3);
+  m('impact', 0.24, (t, r) => nz(r, t, 0.005) * 0.8 + thud(t, 240, 0.012) * 0.4 + nz(r, t - 0.03, 0.05) * 0.1 * (r.next() < 0.3 ? 2 : 0.3), 5); m('ping', 1.1, (t, r) => metal(t, 890, 0.26, 0.5) * 0.9 + nz(r, t, 0.003) * 0.6, 3);
+  // Haus: Uhren, Tore, Tueren
+  m('gong', 2.4, (t) => [[392, 0], [523.25, 0.38], [659.25, 0.76]].reduce((a, [f, o]) => { const q = t - o!; return q < 0 ? a : a + (Math.sin(TAU * f! * q) + 0.4 * Math.sin(TAU * f! * 2.005 * q) * Math.exp(-q / 0.2) + 0.2 * Math.sin(TAU * f! * 3.9 * q) * Math.exp(-q / 0.05)) * Math.exp(-q / 0.6) * 0.2 * Math.min(1, q * 200); }, 0)); m('stamp', 0.5, (t, r) => thud(t, 95, 0.05) + metal(t, 330, 0.05) * 0.7 + nz(r, t, 0.008) * 0.7 + metal(t - 0.13, 540, 0.03) * 0.4, 2); m('beep', 0.14, (t) => Math.sin(TAU * 880 * t) * Math.min(1, t * 200) * (t < 0.12 ? 0.4 : 0));
+  m('relay', 0.5, (t, r) => metal(t, 1700, 0.012) * 0.8 + nz(r, t, 0.004) * 0.7 + metal(t - 0.16, 1050, 0.02) * 1.0 + nz(r, t - 0.16, 0.006) * 0.6 + Math.sin(TAU * 100 * t) * (t > 0.18 ? 0.08 : 0)); m('lock', 0.9, (t, r) => thud(t, 52, 0.16) * 1.1 + metal(t, 175, 0.13) * 0.9 + nz(r, t, 0.015) * 0.5 + metal(t - 0.11, 260, 0.08) * 0.4, 2);
+  { let l = 0; m('hiss', 1.6, (t, r) => { l += (r.next() * 2 - 1 - l) * (0.7 * Math.exp(-t * 1.4) + 0.1); return l * Math.exp(-t / 0.6) * Math.min(1, t * 40) * 0.8; }); m('grind', 1.25, (t, r) => { l += (r.next() * 2 - 1 - l) * 0.07; return (l * 1.6 + Math.sin(TAU * 47 * t) * 0.2 + Math.sin(TAU * 94 * t + Math.sin(t * 60)) * 0.16 + l * Math.sin(TAU * 23 * t) * 1.4) * Math.min(1, t * 8) * Math.min(1, (1.25 - t) * 8); });
+    /* Druckstange, Angelquietschen, Schliesser */ m('druckstange', 0.4, (t, r) => metal(t, 460, 0.045) * 0.9 + thud(t, 150, 0.03) * 0.5 + nz(r, t, 0.007) * 0.6 + metal(t - 0.07, 780, 0.03) * 0.6); let ph = 0; m('angel', 0.9, (t, r) => { const f = 210 + 130 * Math.sin(t * 3.4) + 40 * Math.sin(t * 17); ph += f / SR; l += (r.next() * 2 - 1 - l) * 0.1; const s = ph % 1; return ((s < 0.12 ? 1 : -0.13) * 0.24 + l * 0.5) * Math.sin(Math.min(1, t / 0.85) * 3.14) + thud(t - 0.78, 80, 0.05) * 0.8; }); m('summer', 0.42, (t) => Math.sign(Math.sin(TAU * 100 * t)) * (0.6 + 0.4 * Math.sin(TAU * 200 * t)) * 0.2 * Math.min(1, t * 100) * Math.min(1, (0.42 - t) * 60)); }
+  m('hammer', 0.6, (t, r) => metal(t, 610, 0.09) * 0.9 + thud(t, 130, 0.03) * 0.5 + nz(r, t, 0.005) * 0.7, 3); m('siren', 1.5, (t) => { const f = 330 + 190 * t; return (Math.sin(TAU * f * t) * 0.5 + Math.sin(TAU * f * 2 * t) * 0.25) * Math.min(1, t * 10) * Math.min(1, (1.5 - t) * 10) * 0.7; });
+  { let l = 0; m('swing', 0.26, (t, r) => { const u = t / 0.24, a = 0.05 + 0.4 * Math.sin(Math.min(1, u) * 3.14) ** 2; l += (r.next() * 2 - 1 - l) * a; return l * Math.sin(Math.min(1, u) * 3.14) * 0.5; }, 2); } m('hurt', 0.4, (t, r) => thud(t, 70, 0.09) * 1.1 + nz(r, t, 0.015) * 0.3 + thud(t - 0.03, 130, 0.04) * 0.4, 2); m('coin', 0.4, (t) => metal(t, 1900, 0.05, 0.4) * 0.6 + metal(t - 0.08, 2300, 0.08, 0.4) * 0.6); m('deny', 0.3, (t, r) => (metal(t, 300, 0.03) + metal(t - 0.13, 270, 0.035)) * 0.8 + nz(r, t, 0.003) * 0.3);
+  // Was das leere Haus von selbst tut
+  m('tropfen', 0.35, (t) => (t < 0.02 ? 0 : Math.sin(TAU * (900 + 2600 * (t - 0.02)) * (t - 0.02)) * Math.exp(-(t - 0.02) / 0.03) * 0.6), 3); m('rohr', 1.4, (t, r) => metal(t, 118, 0.35, 0.4) * 0.8 + metal(t - 0.24, 121, 0.3, 0.4) * 0.5 + nz(r, t, 0.01) * 0.12, 3); { let l = 0; m('ferne', 2.6, (t, r) => { l += (r.next() * 2 - 1 - l) * 0.012; return (l * 3 + Math.sin(TAU * (52 + 9 * Math.sin(t * 1.3)) * t) * 0.35) * Math.sin(Math.min(1, t / 2.6) * 3.14) * 0.7; }, 2); }
+  for (let k = 0; k < VOICES.length; k++) for (const [n, l] of Object.entries(UTTER)) send(`v${k}_${n}`, l.map((u, i) => utter(k, u, k * 101 + i * 37 + n.length)), VR);
+  send('ir_nah', room(0.4, 0.32, 0.9, [[0.004, 0.6], [0.007, 0.5], [0.011, 0.42], [0.017, 0.3]], 0, 5), SR, true); send('ir_gang', room(1.3, 1.05, 0.75, [[0.006, 0.6], [0.0125, 0.5], [0.031, 0.4]], 0.0121, 9), SR, true); send('ir_halle', room(2.3, 1.95, 0.6, [[0.014, 0.6], [0.022, 0.5], [0.035, 0.45], [0.058, 0.35], [0.093, 0.25]], 0, 12), SR, true);
+  /* Lueftung, Netzbrummen. Anfang und Ende ueberblendet, damit die Schleife nicht knackt */ { let a = 0, b = 0; const L = 7, X = 1, d = make(L + X, (t, r) => { const w = r.next() * 2 - 1; a += (w - a) * 0.018; b += (w - b) * 0.12; return a * 1.0 * (0.8 + 0.2 * Math.sin((TAU * t) / L)) + (b - a) * 0.05 + Math.sin(TAU * 50 * t) * 0.012 + Math.sin(TAU * 100 * t) * 0.01 + Math.sin(TAU * 29 * t) * 0.02; }, 3), o = d.slice(0, L * SR); for (let i = 0; i < X * SR; i++) { const k = i / (X * SR); o[i] = d[i]! * Math.sqrt(k) + d[L * SR + i]! * Math.sqrt(1 - k); } send('hum', [o]); }
 }

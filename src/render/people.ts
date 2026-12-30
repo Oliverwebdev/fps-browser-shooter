@@ -1,7 +1,7 @@
 /** Wer war das? Aus Zufallswert und Herkunft entsteht ein einzelner Mensch: Beruf, Kleidung, Alter, Statur, Haut, Haar. */
 export const GEAR = { cap: 1, helmet: 2, glasses: 4, longHair: 8, skirt: 16, hat: 32, bun: 64, mask: 128, janitor: 256, beard: 512, bag: 1024, straps: 2048 } as const;
 /** Oberteil: 0 Sakko mit Hemd, 1 Hemd mit Krawatte, 2 Latzhose, 3 Krankenhemd, 4 Kittel, 5 Unterhemd, 6 Mantel, 7 Pullover. */
-export interface Person { skin: number[]; top: number[]; type: number; pants: number[]; mask: number; hair: number[]; hairType: number; girth: number; belly: number; fem: number; age: number; accent: number[]; size: number }
+export interface Person { skin: number[]; top: number[]; type: number; pants: number[]; mask: number; hair: number[]; hairType: number; girth: number; belly: number; fem: number; age: number; accent: number[]; size: number; /** Grundstimme 0 bis 7, sonst aus dem Zufallswert. */ voice?: number; /** 0 keine schwere, 1 Kiefer, 2 Hals, 3 Wange und Auge. */ wound: number }
 const SKIN = [[0.40, 0.36, 0.28], [0.36, 0.33, 0.27], [0.33, 0.27, 0.19], [0.25, 0.185, 0.125], [0.16, 0.115, 0.08], [0.115, 0.08, 0.06], [0.42, 0.39, 0.34]], HAIR = [[0.05, 0.035, 0.025], [0.09, 0.055, 0.03], [0.16, 0.10, 0.05], [0.24, 0.17, 0.08], [0.02, 0.018, 0.016], [0.17, 0.06, 0.025]], GREY = [0.27, 0.27, 0.26];
 const CLOTH = [[0.075, 0.09, 0.10], [0.13, 0.10, 0.06], [0.05, 0.075, 0.125], [0.10, 0.04, 0.04], [0.06, 0.10, 0.07], [0.15, 0.14, 0.12], [0.035, 0.035, 0.04], [0.14, 0.115, 0.045]], SHIRT = [[0.42, 0.41, 0.36], [0.25, 0.32, 0.38], [0.40, 0.33, 0.24], [0.34, 0.36, 0.30], [0.30, 0.20, 0.19]], TIE = [[0.20, 0.03, 0.025], [0.04, 0.06, 0.13], [0.16, 0.12, 0.04], [0.04, 0.10, 0.08], [0.09, 0.03, 0.08]];
 export function person(seed: number, origin: number, janitor: boolean): Person {
@@ -17,5 +17,6 @@ export function person(seed: number, origin: number, janitor: boolean): Person {
   else { type = c < 0.4 ? 0 : c < 0.6 ? 1 : c < 0.8 ? 7 : 5; if (type === 1) top = pick(SHIRT); if (type === 5) top = [0.38, 0.37, 0.32]; glasses(); }
   if (!fem && !(mask & G.mask) && r() < 0.28) mask |= G.beard; if (mask & (G.helmet | G.hat | G.cap) && mask & G.bun) mask &= ~G.bun; belly = Math.min(1, belly); girth = Math.max(-0.75, Math.min(1, girth));
   const mute = (c: number[]) => { const l = (c[0]! + c[1]! + c[2]!) / 3; return c.map((v) => l + (v - l) * 0.66); };
-  return { skin, top: mute(top), type, pants: mute(pants), mask, hair, hairType, girth, belly, fem, age, accent, size: (fem ? 0.945 : 1) * (0.95 + r() * 0.1) };
+  const wk = r(), wound = mask & G.mask ? 0 : wk < 0.22 ? 1 : wk < 0.4 ? 2 : wk < 0.62 ? 3 : 0;
+  return { wound, skin, top: mute(top), type, pants: mute(pants), mask, hair, hairType, girth, belly, fem, age, accent, size: (fem ? 0.945 : 1) * (0.95 + r() * 0.1) };
 }
