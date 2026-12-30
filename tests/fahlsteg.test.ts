@@ -4,9 +4,9 @@ import {stadt as S,type Rect,type Etage,type Punkt,type Seite} from '../src/data
 
 // Unabhängiger Rasterbau. Kein Umgehen von Ecken, kein Sprung, kein Zug.
 // Nur Enden von Treppen verbinden Ebenen. Verglasung hält den Körper auf.
-const W=256,A=W*W,N=3*A
-const ix=(x:number,n:number,h:number)=>(h+1)*A+Math.floor(n*2)*W+Math.floor(x*2)
-const ort=(i:number)=>[(i%W+.5)/2,((i% A/W|0)+.5)/2,(i/A|0)-1]
+const [west,,ost,nord]=S.abschnitt,W=(ost-west)*2,H=nord*2,A=W*H,N=3*A
+const ix=(x:number,n:number,h:number)=>(h+1)*A+Math.floor(n*2)*W+Math.floor((x-west)*2)
+const ort=(i:number)=>[west+(i%W+.5)/2,((i% A/W|0)+.5)/2,(i/A|0)-1]
 const region=(x:number,n:number)=>S.bezirke.find(([, ,[a,b,c,d]])=>x>=a&&x<c&&n>=b&&n<d)?.[0]
 const inBox=([x,n]:readonly number[],[a,b,c,d]:Rect)=>x>=a&&x<c&&n>=b&&n<d
 const ziel=(q:Punkt)=>ix(...q)
@@ -18,8 +18,8 @@ function netz(r:number){
  const treppen=new Map<number,number>(),tueren:Passage[]=[]
  const punkte:{name:string,i:number}[]=[]
  function raster([x,n,X,Y]:Rect,h:number,p:number,fn:(i:number)=>void){
-  for(let j=Math.max(0,Math.ceil(2*(n-p)-.5));j<Math.min(W,2*(Y+p)-.5);j++)
-   for(let k=Math.max(0,Math.ceil(2*(x-p)-.5));k<Math.min(W,2*(X+p)-.5);k++)
+  for(let j=Math.max(0,Math.ceil(2*(n-p)-.5));j<Math.min(H,2*(Y+p)-.5);j++)
+   for(let k=Math.max(0,Math.ceil(2*(x-west-p)-.5));k<Math.min(W,2*(X-west+p)-.5);k++)
     fn((h+1)*A+j*W+k)
  }
  function block(q:Rect,h:number){raster(q,h,r,i=>fest[i]=1)}
@@ -40,8 +40,13 @@ function netz(r:number){
   if(t<u)block(rechteck(t,u),h)
  }
  flaeche(S.abschnitt,0)
- for(const q of [[0,0,.5,128],[127.5,0,128,128],[0,0,128,.5],[0,127.5,128,128]] as const)block(q,0)
+ for(const q of [[west,0,west+.5,nord],[ost-.5,0,ost,nord],[west,0,ost,.5],[west,nord-.5,ost,nord]] as const)block(q,0)
  for(const [j,[id,axis,c,l,u,m]] of S.grenzen.entries())wand(id,axis==='x',c,l,u,0,[...m],3,1<<j)
+ for(const q of S.schleuse.luft)flaeche(q,-1)
+ // Halbe Meter Randabstand zur Felswand auch an den beiden Treppen.
+ raster(S.tiefbau[0][1],-1,0,i=>{
+  if(boden[i]&&ort(i)[1]>51&&[-1,1,-W,W].some(d=>!boden[i+d]))fest[i]=1
+ })
  for(const [,q] of massen)block(q,0)
  for(const [id,q,etagen,,tuer,fen] of S.haeuser){
   const [a,b,c,d]=q
@@ -104,7 +109,8 @@ function netz(r:number){
   return (i:number)=>seen[i]===tick
  }
  const start=ziel(S.start[0])
- const da=suche(start,255)
+ const alle=(1<<S.grenzen.length)-1
+ const da=suche(start,alle)
  // Zwei unabhängige Straßenrunden. Beim Kreuzen eines Strahls aus dem
  // Inneren eines Hindernisses wechselt das zugehörige Bit. Ein geschlossener
  // Weg mit Bit 1 bzw. 2 umläuft nur das jeweilige Hindernis ungerade oft.
@@ -112,16 +118,20 @@ function netz(r:number){
   const [x,n,X,Y]=q
   const root=ix((x+X)/2,(n+Y)/2,0),b=bez[root]
   const pivots:Record<string,number[][]>={
-    A:[[48,36],[77,34]],B:[[9,22],[30,22]],C:[[98,20],[119,22]],D:[[49,65],[78,64]],E:[[51,94],[77,94]],
+    A:[[48,36],[77,34]],B:[[9,22],[30,22]],C:[[98,20],[119,22]],D:[[49,65],[78,64]],E:[[51,94],[77,94]],F:[[-11,22],[-37,24]],G:[[153,21],[181,20]],
   }
   const [l,h]=pivots[id]!
+  const innen=new Uint8Array(N)
+  for(const [,r] of [...S.haeuser,...massen,...S.koerper.filter(o=>o[2]===0)])raster(r,0,1.25,i=>innen[i]=1)
+  const [, , [x0,n0,x1,n1]]=S.bezirke.find(a=>a[0]===id)!
+  raster([x0,n0,x1,n1],0,0,i=>{const [u,v]=ort(i);if(u<x0+1.75||u>x1-1.25||v<n0+1.75||v>n1-1.25)innen[i]=1})
   const tag=new Int8Array(N).fill(-1)
   let a=0,z=1,mask=1
   queue[0]=root;tag[root]=0
   while(a<z){
    const i=queue[a++], [u,v]=ort(i)
    for(const j of [i-1,i+1,i-W,i+W]){
-    if(bez[j]!==b||fest[j]||kauf[j])continue
+    if(innen[j]||bez[j]!==b||fest[j]||kauf[j])continue
     let bits=tag[i]
     if(Math.abs(i-j)===W){
      const y=v+(j>i?.25:-.25)
@@ -141,14 +151,32 @@ function netz(r:number){
  // umgehbar sein. Bei einem Kauf nur das zweite Blatt desselben Kaufs zulassen.
  for(const t of tueren)if(!suche(t.a,t.gruppe,t)(t.b))throw Error('Kein Rückweg '+t.id)
  // Alle Kombinationen, auch vor der Stromfreigabe ökonomisch unerreichbare.
- for(let mask=0;mask<256;mask++){
+ // Jeder Bezirk wird zuerst isoliert vollständig abgelaufen. Daraus
+ // entsteht der kleinere Graph realer Portale für sämtliche Kaufmasken.
+ const komponenten=new Uint8Array(N)
+ for(const b of [1,2,4,8,16,32,64]){
+  const offen=suche(roots[b],0)
+  for(const i of frei)if(offen(i)){
+   if(bez[i]!==b)throw Error('Grenze undicht '+name(i))
+   komponenten[i]=b
+  }
+ }
+ for(const i of frei)if(!komponenten[i])throw Error('Abgeschnitten '+name(i))
+ const kanten=tueren.filter(t=>t.gruppe).map(t=>{
+  const a=komponenten[t.a],b=komponenten[t.b]
+  if(!a||!b||a===b||!suche(t.a,t.gruppe)(t.b))throw Error(t.id)
+  return [a|b,t.gruppe]
+ })
+ for(let mask=0;mask<=alle;mask++){
   let soll=1
-  for(let j=0;j<5;j++)for(const [k,[id]] of S.grenzen.entries()){
+  for(let j=0;j<7;j++)for(const [k,[id]] of S.grenzen.entries()){
    const paar=(1<<(id.charCodeAt(0)-65))|(1<<(id.charCodeAt(1)-65))
    if((mask&(1<<k))&&(paar&soll))soll|=paar
   }
-  const da=suche(start,mask)
-  for(const b of [1,2,4,8,16])if(da(roots[b])!==!!(soll&b))throw Error('Leck/Sperre '+mask+' Bezirk '+b)
+  let ist=komponenten[start]
+  for(let j=0;j<7;j++)for(const [paar,g] of kanten)if((mask&g)&&(ist&paar))ist|=paar
+  const da=(i:number)=>!!(ist&komponenten[i])
+  for(const b of [1,2,4,8,16,32,64])if(da(roots[b])!==!!(soll&b))throw Error('Leck/Sperre '+mask+' Bezirk '+b)
   for(const p of punkte)if(da(p.i)!==!!(soll&bez[p.i]))throw Error('Kaufzustand '+mask+' '+p.name)
  }
  console.log({radius:r,verbindungen:tueren.length,ziele:punkte.length,freieZellen:frei.length})
@@ -186,7 +214,7 @@ it('Sichtachse, ruhende Bahn und Preisfolge',()=>{
  for(const [id,q] of S.haeuser)pruefe(q,4*aufbauten.find(a=>a[0]===id)![1]+3,id)
  for(const [id,q,z,h] of S.koerper)pruefe(q,4*z+h,id)
  for(const [id,axis,c,a,b] of S.grenzen)pruefe(axis==='n'?[a,c,b,c+.5]:[c,a,c+.5,b],S.grenzbau.hoehe,id)
- pruefe([0,127.5,128,128],S.grenzbau.rand,'Nordrand')
+ pruefe([west,nord-.5,ost,nord],S.grenzbau.rand,'Nordrand')
  for(const [X,Y] of S.bahn.linie){
   const [l,b]=S.bahn.wagen
   expect(inBox([X-l/2,Y-b/2],S.bahn.schacht)&&inBox([X+l/2,Y+b/2],S.bahn.schacht)).toBe(true)
@@ -198,7 +226,7 @@ it('Sichtachse, ruhende Bahn und Preisfolge',()=>{
   if(strom)expect(besuch.has(kraft)).toBe(true)
   for(let i=0;i<5;i++)for(const [id,,,,,,,bedarf] of S.grenzen)
    if((strom||!bedarf)&&[...id].some(a=>besuch.has(a)))for(const a of id)besuch.add(a)
-  expect([...besuch].sort().join('')).toBe(strom?'ABCDE':'ABCD')
+  expect([...besuch].sort().join('')).toBe(strom?'ABCDEFG':'ABCD')
  }
 })
 
@@ -217,7 +245,7 @@ it('Hauszeilen halten alle Verkehrsflächen, Öffnungen und Spielfelder frei',()
    }
  }
  for(const [id,a,c,,,ms] of S.grenzen)for(const m of ms)schutz.push([id,vorfeld(a==='x',c,m,2)])
- for(const [id,x,n] of S.anschluesse)schutz.push([id,vorfeld(x===0||x===128,x===0||x===128?x:n,x===0||x===128?n:x,2)])
+ for(const [id,x,n] of S.anschluesse)schutz.push([id,vorfeld(false,n,x,2)])
  for(const [[x,n,z]] of S.lampen)if(z===0)schutz.push(['Licht '+x+'/'+n,[x-.5,n-.5,x+.5,n+.5]])
  const fehler:string[]=[]
  for(const [id,q,h,,,f] of massen){
@@ -256,4 +284,22 @@ it('Kampfflächen und tatsächliche Straßenbreiten',()=>{
    expect(kanten.some(q=>q[0]<X&&q[2]>x),id).toBe(false)
   }
  }
+})
+
+it('getrennte Eintrittspunkte, echte Toröffnungen und passende Treppen',()=>{
+ for(const [id,p] of [...S.stellen,...S.quellen,...S.uhren]){
+  const [x,n,h]=p
+  for(const [k,q,e] of S.koerper)if(e===h)
+   expect(schneidet([x-.35,n-.35,x+.35,n+.35],q),id+' / '+k).toBe(false)
+ }
+ for(const [id,axis,c,,,ms] of S.grenzen)for(const m of ms){
+  const r=vorfeld(axis==='x',c,m,1.5)
+  for(const [k,q,e] of S.koerper)if(e===0)expect(schneidet(r,q),id+' / '+k).toBe(false)
+  for(const [k,q] of S.haeuser)expect(schneidet(r,q),id+' / '+k).toBe(false)
+ }
+ for(const [name,q,h] of S.treppen){
+  expect(q[3]-q[1],name).toBe(S.stufe.anzahl*S.stufe.lauf)
+  expect(S.ebenen.find(e=>e.id===h+1)!.h-S.ebenen.find(e=>e.id===h)!.h).toBe(S.stufe.anzahl*S.stufe.anstieg)
+ }
+ for(const arr of [S.haeuser,S.stellen,S.quellen,massen,S.grenzen])expect(new Set(arr.map(a=>a[0])).size).toBe(arr.length)
 })
