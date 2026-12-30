@@ -1,6 +1,10 @@
 import { type Box, DT, type Rng, rayWorld, v3 } from './core';
 import { type Gun, type Input, type SimEvent, Player, newGun } from './player';
 import { type Befehl, type Ereignis, type Magazin, type Platz, dienstStart, dienstTick } from './dienst';
+import { Beobachter, zeuge } from './beobachtung';
+import { Einsatz, type EinsatzMeldung, Wegnetz } from './einsatz';
+import { Schwarm, type Ereignis as Beobachtung, type Entscheidung, type Option, type Plan } from './schwarm';
+import { KNOTEN, optionen } from '../data/maps/schwarm1';
 import { FlowField, Horde, type Undead } from './horde';
 import { bioOrder } from '../data/biographies';
 import { WEAPONS, type WeaponId } from '../data/weapons';
@@ -17,7 +21,7 @@ export class Lane {
   /** Sekunden je Stempelschlag. */ get beat() { return this.slow ? 2 : 1; }
   get lever() { return lane(this.def, -0.35, 0); } get land() { return lane(this.def, -1.2, 0); } get solid() { return this.state !== 'offen'; }
 }
-export type MapEvent = { type: 'relais' | 'torAuf' | 'torZu' | 'kauf' | 'arm' | 'strom' | 'welle' | 'pause' | 'bossDa' | 'bossSirene' | 'bossAufprall' | 'plakette' | 'geheim' | 'karte' | 'stempel' | 'ende' | 'loch' | 'klingel' | 'ausgabeAuf' | 'ausgabeZu' | 'ratsche' | 'gegengezeichnet' | 'gong' | 'landung' | 'atem' | 'patrone' | 'nachgeladen' | 'gestossen' | 'automat'; x?: number; z?: number; n?: number; shop?: Shop };
+export type MapEvent = { type: 'relais' | 'torAuf' | 'torZu' | 'kauf' | 'arm' | 'strom' | 'welle' | 'pause' | 'bossDa' | 'bossSirene' | 'bossAufprall' | 'plakette' | 'geheim' | 'karte' | 'stempel' | 'ende' | 'loch' | 'klingel' | 'ausgabeAuf' | 'ausgabeZu' | 'ratsche' | 'gegengezeichnet' | 'gong' | 'landung' | 'atem' | 'patrone' | 'nachgeladen' | 'gestossen' | 'automat' | 'meldung' | 'akte' | EinsatzMeldung['type']; grund?: string; x?: number; z?: number; n?: number; shop?: Shop };
 export interface Prompt { key: string; de: string; en: string; price?: number; progress?: number; /** Es fehlt etwas anderes als Marken. Dann kein Preis und kein Kauf. */ blocked?: boolean }
 /** Oeffnungszeit der Kauftueren (GPT). Erst danach geben Koerper, Sicht und Wege gemeinsam frei. */ export const DOOR_TIME = 0.8;
 /** Dauer von der Kante bis zum Boden: 0,24 s Schritt, 0,61 s Fall aus 1,8 m. */ const JUMP = 0.85, SLOT = [1.0, 2.4, 3.8], D0 = 6.2, T0 = 4.5;
@@ -26,30 +30,32 @@ export class Schleuse {
   marks = 500; wave = 0; toSpawn = 0; spawnT = 0; pauseT = 4; time = 0; kills = 0; heads = 0; over = false; signed = 0;
   south = false; north = false; power = false; clock = 0; held = false; gates = [new Gate(GATE_A, 0), new Gate(GATE_B, 16)]; lanes: Lane[]; jumps: { u: Undead; l: Lane; t: number; ax: number; az: number; bx: number; bz: number }[] = [];
   /** Sekunden seit dem Kauf, -1 = nicht gekauft. */ doorT = { S: -1, N: -1 };
-  private last = { x: 0, z: 0 }; private salt = 1; /** Verguenstigungen des Spielers, Regeln in dienst.ts (GPT). */ dienst = dienstStart(); private todo: Ereignis[] = []; /** Alle Plaetze belegt: zweiter Druck bestaetigt den Tausch. */ private ask: { id: ShopId; t: number } | null = null;
+  /** Lernender Schwarm (GPT). lernen: normales Spiel. zufall und jagd nur fuer Vergleichsmessungen. */ modus: 'lernen' | 'zufall' | 'jagd' = 'lernen'; schwarm: Schwarm; einsatz: Einsatz | null = null; /** Zuletzt gedruckte Akte, bleibt bis zur naechsten Schicht haengen. */ akte: { plan: Plan; stand: 'bestellt' | 'unterwegs' | 'verworfen' } | null = null; private blick = new Beobachter(KNOTEN); private netz!: Wegnetz; private takt = -1; private gemeldet = new Set<number>(); private klickOffen = false; private wellePaket: Extract<Beobachtung, { art: 'welle' }> | null = null;
+  private schuld = 0; private tuerStand = ''; private salt = 1; /** Verguenstigungen des Spielers, Regeln in dienst.ts (GPT). */ dienst = dienstStart(); private todo: Ereignis[] = []; /** Alle Plaetze belegt: zweiter Druck bestaetigt den Tausch. */ private ask: { id: ShopId; t: number } | null = null;
   janitorWave = -1; sign: { l: Lane; t: number } | null = null;
   boss: { u: Undead; s: 'gang' | 'folgt' | 'zielt' | 'stoss' | 'offen'; t: number; cd: number; dx: number; dz: number; hit: boolean; max: number; belly: boolean } | null = null;
   secret = { card: false, in: false, stamped: false, badge: null as { x: number; z: number } | null, carry: false, done: 0 }; permits = 0; near: Shop | null = null; prompt: Prompt | null = null; private useHeld = false; forceSwap = -1;
   field: FlowField; horde: Horde; private base: Uint8Array; solids: Box[] = []; walls: Box[] = []; private shots: Box[] = []; private dirty = true;
   constructor(public player: Player, private rng: Rng) {
-    this.salt = (rng.s % 1000003) + 1; /* aus der Partie abgeleitet, vor der ersten Ziehung */
-    const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.salt = this.salt; this.horde.free = (x, z) => !this.walls.some((b) => b.max.y > 0.3 && b.min.y < 1.7 && x > b.min.x - 0.37 && x < b.max.x + 0.37 && z > b.min.z - 0.37 && z < b.max.z + 0.37); this.horde.fallback = mk(); this.lanes = LANES.map((d, i) => { const l = new Lane(d, SHUTTERS[i]!); l.field = mk(); return l; }); this.refresh();
+    this.salt = (rng.s % 1000003) + 1; this.schwarm = new Schwarm(this.salt); /* aus der Partie abgeleitet, vor der ersten Ziehung */
+    const mk = () => new FlowField(STATIC, BOUNDS[0], BOUNDS[1], BOUNDS[2], BOUNDS[3], 0.25); this.field = mk(); this.base = this.field.solid.slice(); this.horde = new Horde(this.field, rng); this.horde.blow = 34; this.horde.salt = this.salt; this.horde.free = (x, z) => !this.walls.some((b) => b.max.y > 0.3 && b.min.y < 1.7 && x > b.min.x - 0.37 && x < b.max.x + 0.37 && z > b.min.z - 0.37 && z < b.max.z + 0.37); this.horde.fallback = mk(); this.lanes = LANES.map((d, i) => { const l = new Lane(d, SHUTTERS[i]!); l.field = mk(); return l; }); this.netz = new Wegnetz(() => { const f = mk(); f.rebuild(this.base, [GATE_A, GATE_B, ...(this.south ? [] : [DOOR_S]), ...(this.north ? [] : [DOOR_N])]); return f; }, (k) => KNOTEN.find((q) => q.id === k)!.d); this.refresh();
   }
   private refresh() {
-    this.dirty = false; const d: Box[] = []; for (const g of this.gates) if (g.solid) d.push(g.box); if (!this.south) d.push(DOOR_S); if (!this.north) d.push(DOOR_N);
+    this.dirty = false; const T = `${this.south}${this.north}`; if (T !== this.tuerStand) { this.tuerStand = T; this.netz?.leeren(); } const d: Box[] = []; for (const g of this.gates) if (g.solid) d.push(g.box); if (!this.south) d.push(DOOR_S); if (!this.north) d.push(DOOR_N);
     this.solids = [...STATIC, ...d]; this.walls = this.solids; this.shots = [...this.solids, ...this.lanes.filter((l) => l.solid).map((l) => l.box)]; const df = [...d, ...this.gates.filter((g) => g.closing).map((g) => g.box)]; this.field.rebuild(this.base, df); this.horde.fallback!.rebuild(this.base, d.filter((b) => b !== GATE_A && b !== GATE_B));
     for (const l of this.lanes) { l.field.rebuild(this.base, df); const p = l.land; l.field.update(p.x, p.z); }
   }
   get shotWorld() { return this.shots; }
   get runnerHp() { const w = this.wave; return w < 12 ? 70 + 26 * w : 382 * 1.09 ** (w - 12); }
-  get speed() { return Math.min(4.1, 1.2 + this.wave * 0.19); }
+  /** Langsam bleibt langsam (GPT, vision-2). Mit Streuung hoechstens 2 m/s. */ get speed() { return Math.min(1.85, 1.25 + 0.08 * Math.max(0, this.wave - 1)); }
   private at(type: MapEvent['type'], p: { x: number; z: number }, n?: number): MapEvent { return { type, x: p.x, z: p.z, n }; }
 
   step(inp: Input, ev: SimEvent[]): MapEvent[] {
     const out: MapEvent[] = [], p = this.player, h = this.horde; if (this.over) return out; this.time += DT; const n0 = ev.length; let shot = false;
     p.onHieb = () => this.hieb(); const px = p.pos.x, pz = p.pos.z; p.step(inp, this.shots, h.list, ev, this.walls, this.shots); const ex = p.pos.x - px, ez = p.pos.z - pz, lauf = p.sprinting ? Math.hypot(ex, ez) : 0; let salve: Extract<Ereignis, { art: 'schuss' }> | null = null;
     const wert = (von: number) => { for (let i = von; i < ev.length; i++) { const e = ev[i]!; if (e.type === 'shot') { shot = true; salve = { art: 'schuss', magazin: this.mag(p.gun), letzterLaeufer: false, treffer: [] }; this.todo.push(salve); } if (e.type === 'swap') this.todo.push({ art: 'wechsel', gezogen: this.mag(p.gun) }); if (e.type !== 'hit') continue; const u = h.list.find((q) => q.id === e.target); if (!u) continue; if (salve && e.weapon) { (salve.treffer as { id: number; kopf: boolean; tot: boolean; boss: boolean }[]).push({ id: u.id, kopf: e.zone === 'head', tot: e.kill, boss: u.role === 'pruefkoerper' }); if (e.kill && this.toSpawn === 0 && h.living === 0) salve.letzterLaeufer = true; } if (u.paid < 40) { u.paid += 10; this.marks += 10; } if (e.kill) { this.kills++; this.marks += 60; if (e.zone === 'head') { this.marks += 30; this.heads++; } if (this.boss?.u === u) { this.dropBadge(u, out); this.boss = null; } } } }; wert(n0);
-    this.gateStep(out); this.doorStep(); this.interact(inp, shot, out); this.waves(out); this.laneStep(out); this.bossStep(out); if (this.dirty) this.refresh(); /* Sperren gelten im selben Schritt */ h.step(p); this.secretStep(out); { /* Nur der Weg zaehlt, der nach allen Zusammenstoessen vom eigenen Lauf uebrig ist */ const wx = p.pos.x - this.last.x, wz = p.pos.z - this.last.z, netto = lauf > 1e-6 ? Math.max(0, Math.min(lauf, (wx * ex + wz * ez) / lauf)) : 0; const n = ev.length; if (this.dienstStep(netto, out)) { p.strike(this.shots, h.list, ev); wert(n); } this.last = { x: p.pos.x, z: p.pos.z }; }
+    this.gateStep(out); this.doorStep(); this.interact(inp, shot, out); this.waves(out); this.laneStep(out); this.bossStep(out); if (this.dirty) this.refresh(); /* Sperren gelten im selben Schritt */ { /* Hieb und Stoss wirken vor den Schlaegen der Toten, wie ohne Verguenstigung. Zurueckgeworfener Weg wird als Schuld abgezogen, Schieben durch ein Tor zaehlt nie */ const meter = h.carried ? 0 : Math.max(0, lauf - this.schuld); this.schuld = Math.max(0, this.schuld - lauf); const n = ev.length; if (this.dienstStep(meter, out)) { p.strike(this.shots, h.list, ev); wert(n); } }
+    const hx = p.pos.x, hz = p.pos.z; h.step(p); this.schuld = lauf > 1e-6 ? this.schuld + Math.max(0, -((p.pos.x - hx) * ex + (p.pos.z - hz) * ez) / lauf) : 0; this.schwarmStep(ev, n0, out); this.secretStep(out);
     if (p.hp <= 0) { this.over = true; out.push({ type: 'ende' }); } return out;
   }
 
@@ -71,6 +77,17 @@ export class Schleuse {
   } }
   /** Uhr schliessen. Lohn nur fuer den eigenen Hebel. */
   private shut(l: Lane, pay: boolean, out: MapEvent[]) { l.state = 'schliesst'; l.t = 0; l.closedWave = true; l.slow = true; if (pay) { this.marks += SIGN_PAY; this.signed++; } out.push(this.at('gegengezeichnet', l.lever, pay ? SIGN_PAY : 0)); }
+
+  // --- Der Schwarm ---
+  private schwarmStep(ev: SimEvent[], n0: number, out: MapEvent[]) {
+    const p = this.player, h = this.horde; let klick = false; for (let i = n0; i < ev.length; i++) { const t = ev[i]!.type; if (t === 'reloadStart') this.klickOffen = true; if ((t === 'magOut' || t === 'shellIn') && this.klickOffen) { klick = true; this.klickOffen = false; } }
+    const w = this.wellePaket; this.wellePaket = null; if (!w && this.takt < 0) return; if (w && this.takt < 0) /* Partie beginnt nicht bei Schicht 1 (Proben): Luecke ohne Beobachtungen fuellen */ for (let nr = 1; nr < w.nr; nr++) this.schwarm.step(++this.takt, [{ art: 'welle', nr, budget: 0, optionen: [] }]); this.takt++; const pos = { x: p.pos.x, y: p.pos.y, z: p.pos.z, eye: p.eye }, m: EinsatzMeldung[] = [], e: Beobachtung[] = [];
+    for (const u of h.list) if (!u.alive && !this.gemeldet.has(zeuge(u))) { this.gemeldet.add(zeuge(u)); e.push({ art: 'tod', zeuge: zeuge(u) }); }
+    if (w) { e.push(w); this.einsatz?.abbruch('neue Schicht', []); this.einsatz = null; this.akte = null; } e.push(...this.blick.step({ ...pos, klick, geschoben: h.carried }, h.list, this.shots, this.field));
+    if (this.einsatz) e.push(...this.einsatz.step(h.list, { ...pos, spieler: 1 }, this.shots, this.schwarm.aktiv, m)); const r = this.schwarm.step(this.takt, e); for (const q of this.schwarm.relais) { const l = this.lanes[KNOTEN.find((k) => k.id === q.knoten)!.lampe - 1]!; out.push(this.at('meldung', l.lever, l.def.nr)); }
+    if (r) this.bestelle(r, w!.optionen, out); for (const q of m) { if (this.akte) this.akte.stand = q.type === 'einsatz' ? 'unterwegs' : q.type === 'verworfen' ? 'verworfen' : this.akte.stand; const l = this.akte ? KNOTEN.find((k) => k.id === this.akte!.plan.akte.knoten)!.lampe : 1; out.push({ ...q, n: l }); }
+  }
+  private bestelle(r: Entscheidung, o: readonly Option[], out: MapEvent[]) { let option = o.find((q) => q.ziel === r.plan.ziel)!; if (this.modus === 'zufall') { /* gleiche Kraefte, zufaellig zulaessiger Ort */ const c = o.filter((q) => q.taktik === option.taktik); option = c[Math.abs(Math.imul(this.salt, this.wave * 2654435761)) % c.length]!; } this.einsatz = new Einsatz(r.plan, option, this.netz); this.akte = { plan: r.plan, stand: 'bestellt' }; const l = this.lanes[KNOTEN.find((k) => k.id === r.plan.akte.knoten)!.lampe - 1]!; out.push(this.at('akte', l.lever, l.def.nr)); }
 
   // --- Tore ---
   private inGate(g: Gate, x: number, z: number, r: number) { return Math.abs(x - g.cx) < 0.125 + r && z > -8 - r && z < -4 + r; }
@@ -103,7 +120,7 @@ export class Schleuse {
     const l = this.lanes.find((q) => D(q.lever) < 1.5 && this.canSign(q));
     if (this.sign && (this.sign.l !== l || !use || shot || p.sinceHurt < DT * 1.5)) this.sign = null;
     if (l) { this.ask = null; if (press && !this.sign) this.sign = { l, t: 0 }; if (this.sign) { const k = Math.floor(this.sign.t / 0.15); this.sign.t += DT; if (Math.floor(this.sign.t / 0.15) > k) out.push(this.at('ratsche', l.lever)); if (this.sign.t >= SIGN_TIME) { this.sign = null; const pay = !l.forced; this.shut(l, pay, out); if (pay) this.todo.push({ art: 'gegenzeichnung', id: l.def.nr, bezirk: 'A', uhren: this.lanes.map((q) => ({ id: q.def.nr, bezirk: 'A', wartend: q.queue.length, erlaubt: this.canSign(q), meter: Math.hypot(q.lever.x - l.lever.x, q.lever.z - l.lever.z) })) }); return; } } this.prompt = { key: 'sign' + l.def.nr, de: 'Gegenzeichnen (halten)', en: 'Countersign (hold)', progress: this.sign ? this.sign.t / SIGN_TIME : 0 }; return; }
-    let best = 1.5; for (const s of SHOPS) { const door = s.id === 'doorS' ? DOOR_S : s.id === 'doorN' ? DOOR_N : null; if (door) { const f = this.face(door), d = D(f); if (d < best && this.available(s) && (-Math.sin(p.yaw) * (f.x - p.pos.x) - Math.cos(p.yaw) * (f.z - p.pos.z)) / (d || 1) > 0.819) { best = d; this.near = s; } continue; } const d = D(s); if (d >= best || !this.available(s)) continue; if (s.face !== undefined && Math.cos(p.yaw - s.face) < 0.906) continue; /* nichts anbieten, was hinter einem liegt */ if (d > 0.5 && (-Math.sin(p.yaw) * (s.x - p.pos.x) - Math.cos(p.yaw) * (s.z - p.pos.z)) / d < 0.2) continue; best = d; this.near = s; }
+    let best = 1.5; for (const s of SHOPS) { const door = s.id === 'doorS' ? DOOR_S : s.id === 'doorN' ? DOOR_N : null; if (door) { const f = this.face(door), d = D(f); if (d < best && this.available(s) && (-Math.sin(p.yaw) * (f.x - p.pos.x) - Math.cos(p.yaw) * (f.z - p.pos.z)) / (d || 1) > 0.819) { best = d; this.near = s; } continue; } const d = D(s); if (d >= best || !this.available(s)) continue; if (s.face !== undefined && Math.cos(p.yaw - s.face) < (s.id === 'permit' || s.id === 'upgrade' ? 0.906 : 0.766)) continue; /* nichts anbieten, was hinter einem liegt */ if (d > 0.5 && (-Math.sin(p.yaw) * (s.x - p.pos.x) - Math.cos(p.yaw) * (s.z - p.pos.z)) / d < 0.2) continue; best = d; this.near = s; }
     const s = this.near as Shop | null; if (this.ask && (this.ask.id !== s?.id || this.time - this.ask.t > 3)) this.ask = null; if (!s) return; const cost = this.price(s), own = this.owns(s), wid: WeaponId | null = GUN_SHOP[s.id] ?? null, nm = wid && WEAPONS[wid].name;
     { const perk = PERK_SHOP[s.id]; if (perk) { this.automat(s, perk, press, out); return; } }
     if (s.id === 'doorN' && !this.power) { this.prompt = { key: 'nostrom', de: 'Leitwarte: Riegel ohne Strom', en: 'Control room: bolt has no power', blocked: true }; return; }
@@ -123,8 +140,8 @@ export class Schleuse {
 
   // --- Wellen ---
   private waves(out: MapEvent[]) {
-    const h = this.horde; if (this.pauseT > 0) { this.pauseT -= DT; if (this.pauseT > 0) return; this.wave++; this.todo.push({ art: 'welle', nr: this.wave, magazine: this.mags() }); for (const l of this.lanes) { l.closedWave = false; l.landedWave = 0; } this.toSpawn = Math.min(60, Math.round(4 + this.wave * 2.2)); this.spawnT = 0.3; const b = this.wave % 8 === 0; out.push({ type: 'welle', n: this.wave, x: b ? 1 : undefined }); if (b) { this.toSpawn -= 5; this.spawnBoss(out); } }
-    if (this.toSpawn > 0) { this.spawnT -= DT; if (this.spawnT <= 0 && h.living < Math.min(24, 5 + this.wave * 1.6)) { const l = this.pickLane(); if (l) { const u = this.enter(l, this.speed, this.runnerHp); if (this.wave >= 3 && this.janitorWave < this.wave && this.rng.next() < 0.35) { this.janitorWave = this.wave; u.role = 'hausmeister'; } this.toSpawn--; this.spawnT = Math.max(0.45, 2.1 - this.wave * 0.12) * this.rng.range(0.7, 1.3); } else this.spawnT = 0.3; } }
+    const h = this.horde; if (this.pauseT > 0) { this.pauseT -= DT; if (this.pauseT > 0) return; this.wave++; this.todo.push({ art: 'welle', nr: this.wave, magazine: this.mags() }); this.wellePaket = { art: 'welle', nr: this.wave, budget: Math.min(60, Math.round(4 + this.wave * 2.2)), boss: this.wave % 8 === 0, optionen: this.modus === 'jagd' ? [] : optionen(this.south, this.power, this.north) }; for (const l of this.lanes) { l.closedWave = false; l.landedWave = 0; } this.toSpawn = Math.min(60, Math.round(4 + this.wave * 2.2)); this.spawnT = 0.3; const b = this.wave % 8 === 0; out.push({ type: 'welle', n: this.wave, x: b ? 1 : undefined }); if (b) { this.toSpawn -= 5; this.spawnBoss(out); } }
+    if (this.toSpawn > 0) { this.spawnT -= DT; if (this.spawnT <= 0 && h.living < Math.min(24, 5 + this.wave * 1.6)) { const l = this.pickLane(); if (l) { const u = this.enter(l, this.speed, this.runnerHp); u.speed = Math.min(2, u.speed); if (this.wave >= 3 && this.janitorWave < this.wave && this.rng.next() < 0.35) { this.janitorWave = this.wave; u.role = 'hausmeister'; } this.toSpawn--; this.spawnT = Math.max(0.45, 2.1 - this.wave * 0.12) * this.rng.range(0.7, 1.3); } else this.spawnT = 0.3; } }
     else if (h.living === 0) { this.pauseT = 8; this.sign = null; out.push({ type: 'pause', n: this.wave }); }
   }
   pickLane(): Lane | null { const c = this.lanes.filter((l) => (l.def.side === 'W' || this.south) && !l.boss && l.queue.length < 3); if (!c.length) return null; if (this.wave === 1 && this.toSpawn === Math.round(6.2)) return this.lanes[0]!; const m = Math.min(...c.map((l) => l.queue.length)), b = c.filter((l) => l.queue.length === m); return b[Math.floor(this.rng.next() * b.length)]!; }
