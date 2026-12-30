@@ -1,5 +1,5 @@
 /** Alle Waffen sind reine Daten. Neue Waffe = neuer Eintrag + Modell in render/gunModels.ts + Klang in audio/gunSounds.ts */
-export type WeaponId = 'amts58' | 'kurz9' | 'regel76' | 'kahl12' | 'fern8';
+export type WeaponId = 'amts58' | 'kurz9' | 'regel76' | 'kahl12' | 'fern8' | 'wende16' | 'pruef3';
 export type FireMode = 'semi' | 'auto' | 'pump' | 'bolt';
 export type Zone = 'head' | 'torso' | 'limb';
 
@@ -89,8 +89,33 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     recoil: { pattern: [[3.1, 0.3], [3.1, -0.25]], loopFrom: 0, jitter: 0.15, recover: 11.5, returnFrac: 0.95, adsMul: 0.8 },
     kick: { back: 0.13, up: 6, roll: 2.4, stiff: 170, damp: 15, shake: 0.8 },
   },
+  /* Werte: GPT, docs/arsenal.md. Kadenz und Magazine fuehrt sim/arsenal.ts */
+  wende16: {
+    id: 'wende16', name: 'Wende 16', maker: 'Veldrath Feinmechanik', line: { de: 'Wendepistole · zwei Magazine zu je 8 · getrennt laden', en: 'Twin magazine pistol · two of 8 · loaded separately' }, klasse: { de: 'Wendepistole', en: 'Twin magazine pistol' },
+    grund: { de: 'Zwei Magazine, ein Dreh. Wer beide leer schießt, lädt zweimal.', en: 'Two magazines, one twist. Empty both and you reload twice.' },
+    mode: 'semi', rpm: 510, pellets: 1,
+    damage: { near: 33, far: 22, nearM: 10, farM: 22 }, zone: { head: 1.7, torso: 1, limb: 0.85 },
+    mag: 8, reserve: 64, reload: { kind: 'mag', time: 1.55, emptyTime: 1.85, insert: 1.22 },
+    adsTime: 0.15, adsFov: 0.86, raise: 0.22, drop: 0.14, sprintOut: 0.12, moveMul: 1, adsMoveMul: 0.75,
+    spread: { hip: 1.5, move: 0.7, ads: 0.14, perShot: 0.5, max: 3.6, recover: 9 },
+    recoil: { pattern: [[1.24, 0.11], [1.29, -0.2], [1.33, 0.18]], loopFrom: 0, jitter: 0.16, recover: 15, returnFrac: 0.85, adsMul: 0.85 },
+    kick: { back: 0.05, up: 6.8, roll: 2.8, stiff: 320, damp: 21, shake: 0.32 },
+  },
+  pruef3: {
+    id: 'pruef3', name: 'Prüfzug 3', maker: 'Kesselgrat-Werke', line: { de: 'Salvengewehr · drei Schuss je Druck · 24 Patronen', en: 'Burst rifle · three rounds per pull · 24 rounds' }, klasse: { de: 'Salvengewehr', en: 'Burst rifle' },
+    grund: { de: 'Drei präzise Schüsse, dann erzwungene Pause. Die Pause gehört den anderen.', en: 'Three tight rounds, then a forced pause. The pause belongs to them.' },
+    mode: 'semi', rpm: 900, pellets: 1,
+    damage: { near: 38, far: 26, nearM: 13, farM: 35 }, zone: { head: 1.55, torso: 1, limb: 0.85 },
+    mag: 24, reserve: 120, reload: { kind: 'mag', time: 1.9, emptyTime: 2.4, insert: 1.42 },
+    adsTime: 0.21, adsFov: 0.7, raise: 0.38, drop: 0.3, sprintOut: 0.2, moveMul: 0.94, adsMoveMul: 0.52,
+    spread: { hip: 2, move: 0.8, ads: 0.09, perShot: 0.2, max: 5, recover: 8 },
+    recoil: { pattern: [[0.46, 0.0], [0.44, 0.08], [0.42, -0.1]], loopFrom: 0, jitter: 0.07, recover: 14, returnFrac: 0.8, adsMul: 0.88 },
+    kick: { back: 0.036, up: 2.1, roll: 0.9, stiff: 380, damp: 23, shake: 0.28 },
+  },
 };
-export const WEAPON_ORDER: WeaponId[] = ['regel76', 'kurz9', 'kahl12', 'fern8', 'amts58'];
+/** Waffen, deren Abzug und Magazine sim/arsenal.ts fuehrt. */
+export const SPECIAL: Partial<Record<WeaponId, 'wende16' | 'pruef3'>> = { wende16: 'wende16', pruef3: 'pruef3' };
+export const WEAPON_ORDER: WeaponId[] = ['regel76', 'kurz9', 'kahl12', 'fern8', 'amts58', 'wende16', 'pruef3'];
 
 export function damageAt(w: WeaponDef, dist: number): number {
   const d = w.damage;

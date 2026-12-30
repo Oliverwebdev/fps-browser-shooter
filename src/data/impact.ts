@@ -6,6 +6,8 @@ export const IMPACT: Record<WeaponId, ImpactProfile> = {
   kurz9: { near: 4, mid: 9, push: [0.17, 0.11, 0.06], stagger: [55, 40, 20], fall: [0, 0, 0], sever: [2, 1, 0] },
   regel76: { near: 8, mid: 28, push: [0.62, 0.43, 0.25], stagger: [140, 100, 70], fall: [6, 3, 1], sever: [16, 9, 4] },
   kahl12: { near: 3, mid: 6, push: [2.8, 1.6, 0.42], stagger: [540, 310, 90], fall: [100, 45, 3], sever: [80, 38, 5], shot: true },
+  wende16: { near: 5, mid: 11, push: [0.21, 0.13, 0.07], stagger: [70, 48, 25], fall: [0, 0, 0], sever: [2, 1, 0] },
+  pruef3: { near: 8, mid: 25, push: [0.51, 0.39, 0.2], stagger: [120, 90, 55], fall: [4, 2, 1], sever: [12, 7, 3] },
   fern8: { near: 10, mid: 40, push: [1.35, 1.2, 0.92], stagger: [270, 240, 180], fall: [48, 40, 25], sever: [72, 65, 46] },
 };
 export interface Pellet { zone: Zone; dmg: number; t: number; p?: { x: number; y: number; z: number } }

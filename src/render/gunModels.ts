@@ -41,12 +41,13 @@ class Part {
 }
 export interface GunModel {
   root: THREE.Group; body: THREE.Group; mag?: THREE.Group; bolt?: THREE.Group; pump?: THREE.Group; shell?: THREE.Group;
-  muzzle: THREE.Vector3; eject: THREE.Vector3; sightY: number; adsZ: number; left: THREE.Vector3; magHand: THREE.Vector3; boltTravel: number; scope: boolean; hip: THREE.Vector3;
+  muzzle: THREE.Vector3; eject: THREE.Vector3; sightY: number; adsZ: number; left: THREE.Vector3; magHand: THREE.Vector3; boltTravel: number; /** Wende 16: Drehkopf mit zwei Magazinen, je ein Messingstreifen als Fuellstand. */ twin?: { head: THREE.Group; mags: THREE.Group[]; fill: THREE.Object3D[] }; scope: boolean; hip: THREE.Vector3;
 }
 const slots = (p: Part, f0: number, n: number, d: number, y: number, x: number, h = 0.012) => { for (let i = 0; i < n; i++) for (const s of [-1, 1]) p.box('grip', f0 + i * d, y, s * x, d * 0.55, h, 0.002); };
 const gripPts = (f: number, y: number, h: number): [number, number][] => [[f, y], [f + 0.045, y], [f + 0.03, y - h * 0.45], [f + 0.022, y - h], [f - 0.026, y - h], [f - 0.02, y - h * 0.5]];
 const guard = (p: Part, f: number, y: number) => { p.prof('dark', [[f, y], [f + 0.062, y], [f + 0.062, y - 0.034], [f + 0.052, y - 0.042], [f, y - 0.042], [f, y - 0.036], [f + 0.05, y - 0.036], [f + 0.056, y - 0.03], [f + 0.056, y - 0.004], [f, y - 0.004]], 0.012, 0.001); p.prof('steel', [[f + 0.02, y], [f + 0.028, y], [f + 0.024, y - 0.024], [f + 0.018, y - 0.026]], 0.007, 0.001); };
 
+const E90 = Math.PI / 2;
 export function buildGun(id: WeaponId): GunModel {
   const b = new Part(), root = new THREE.Group(); let mag: Part | undefined, bolt: Part | undefined, pump: Part | undefined, shell: Part | undefined;
   let o: Omit<GunModel, 'root' | 'body' | 'mag' | 'bolt' | 'pump' | 'shell'>;
@@ -84,6 +85,19 @@ export function buildGun(id: WeaponId): GunModel {
     mag = new Part().prof('steel', [[0.05, 0.0], [0.125, 0.0], [0.13, -0.05], [0.055, -0.055]], 0.028, 0.003);
     bolt = new Part().tube('steel', -0.075, 0.05, 0.058, 0.0125).tube('steel', -0.045, -0.032, 0.05, 0.005, 0.005, 0.028).box('steel', -0.038, 0.045, 0.034, 0.011, 0.011, 0.04).tube('steel', -0.05, -0.026, 0.036, 0.011, 0.011, 0.056);
     o = { muzzle: V(0.8, 0.058), eject: V(0.06, 0.07, 0.03), sightY: 0.118, adsZ: -0.2, left: V(0.26, -0.004), magHand: V(0.09, -0.05), boltTravel: 0.085, scope: true, hip: new THREE.Vector3(0.125, -0.175, -0.24) };
+  } else if (id === 'pruef3') { // Magazin hinter dem Griff, langer gelochter Laufmantel, Prismenvisier auf Buegel
+    b.prof('dark', [[-0.31, 0.066], [0.17, 0.07], [0.2, 0.052], [0.2, 0.006], [0.08, -0.006], [-0.1, -0.008], [-0.24, -0.028], [-0.31, -0.05]], 0.046, 0.006).prof('grip', [[-0.31, 0.068], [-0.31, -0.054], [-0.328, -0.05], [-0.328, 0.062]], 0.048, 0.003).box('steel', -0.08, 0.071, 0, 0.36, 0.006, 0.02);
+    b.tube('steel', 0.18, 0.46, 0.042, 0.021).tube('dark', 0.44, 0.6, 0.042, 0.0095).tube('dark', 0.585, 0.65, 0.042, 0.0155); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) b.box('grip', 0.215 + i * 0.041, 0.042, s * 0.0205, 0.024, 0.012, 0.003).box('grip', 0.215 + i * 0.041, 0.0625, s * 0.006, 0.024, 0.002, 0.005); for (let i = 0; i < 3; i++) b.box('red', 0.6 + i * 0.015, 0.042, 0, 0.005, 0.0055, 0.033);
+    b.box('dark', 0.085, 0.086, 0, 0.05, 0.03, 0.016).prof('dark', [[0.055, 0.098], [0.115, 0.098], [0.108, 0.106], [0.062, 0.106]], 0.034, 0.002).ring('dark', 0.066, 0.127, 0.0215, 0.0022).ring('dark', 0.106, 0.127, 0.0215, 0.0022); for (const q of [-1, 1]) b.box('dark', 0.086, 0.113, q * 0.0195, 0.046, 0.014, 0.0035); b.box('dark', 0.105, 0.1155, 0, 0.002, 0.018, 0.0015).box('glow', 0.1035, 0.127, 0, 0.001, 0.0032, 0.0032);
+    b.prof('grip', gripPts(0.0, -0.004, 0.1), 0.032, 0.006); guard(b, 0.045, -0.006); b.prof('grip', [[0.225, 0.016], [0.262, 0.016], [0.268, -0.07], [0.238, -0.074]], 0.03, 0.007); for (let i = 0; i < 3; i++) b.box('red', -0.02 + i * 0.018, 0.026, -0.0238, 0.009, 0.009, 0.002);
+    mag = new Part().prof('steel', [[-0.19, 0.0], [-0.125, 0.0], [-0.112, -0.15], [-0.172, -0.158]], 0.026, 0.003).prof('dark', [[-0.174, -0.152], [-0.11, -0.144], [-0.109, -0.156], [-0.174, -0.165]], 0.031, 0.002);
+    bolt = new Part().box('steel', -0.14, 0.05, 0.0238, 0.075, 0.018, 0.003).tube('steel', 0.13, 0.143, 0.058, 0.006, 0.006, -0.03);
+    o = { muzzle: V(0.66, 0.042), eject: V(-0.14, 0.052, 0.03), sightY: 0.127, adsZ: -0.13, left: V(0.247, -0.03), magHand: V(-0.15, -0.12), boltTravel: 0.055, scope: false, hip: new THREE.Vector3(0.115, -0.165, -0.3) };
+  } else if (id === 'wende16') { // Drehkopf vor dem Abzug, zwei Magazine im rechten Winkel
+    b.prof('dark', [[-0.05, 0.034], [0.05, 0.034], [0.05, 0.004], [-0.03, 0.004], [-0.05, 0.016]], 0.028).prof('wood', gripPts(-0.032, 0.012, 0.098), 0.033, 0.006); guard(b, 0.002, 0.007); b.tube('steel', 0.13, 0.215, 0.04, 0.0085).tube('dark', 0.2, 0.216, 0.04, 0.0115).box('dark', 0.09, 0.0625, 0, 0.11, 0.008, 0.013).box('steel', 0.055, 0.04, 0, 0.012, 0.042, 0.036).box('steel', 0.133, 0.04, 0, 0.01, 0.042, 0.036);
+    b.box('dark', 0.137, 0.07, 0, 0.007, 0.011, 0.0035).box('glow', 0.1332, 0.0732, 0, 0.0008, 0.0035, 0.0035);
+    bolt = new Part().prof('steel', [[-0.06, 0.031], [0.046, 0.031], [0.046, 0.056], [0.04, 0.061], [-0.052, 0.061], [-0.06, 0.054]], 0.027, 0.0025).box('dark', -0.045, 0.0665, 0.0075, 0.008, 0.012, 0.006).box('dark', -0.045, 0.0665, -0.0075, 0.008, 0.012, 0.006); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) bolt.box('dark', -0.05 + i * 0.007, 0.046, s * 0.0137, 0.003, 0.018, 0.001);
+    o = { muzzle: V(0.225, 0.04), eject: V(0.02, 0.06, 0.02), sightY: 0.0732, adsZ: -0.33, left: V(0.018, 0.0, -0.012), magHand: V(0.095, -0.07), boltTravel: 0.032, scope: false, hip: new THREE.Vector3(0.1, -0.13, -0.36) };
   } else {
     b.prof('dark', [[-0.03, 0.03], [0.125, 0.03], [0.125, 0.012], [0.06, 0.006], [-0.03, 0.006]], 0.026).prof('wood', gripPts(-0.032, 0.012, 0.098), 0.033, 0.006); guard(b, 0.008, 0.008); b.tube('steel', 0.11, 0.152, 0.043, 0.0065);
     bolt = new Part().prof('steel', [[-0.045, 0.031], [0.14, 0.031], [0.14, 0.054], [0.134, 0.06], [-0.04, 0.06], [-0.045, 0.054]], 0.027, 0.0025).box('dark', 0.13, 0.0655, 0, 0.007, 0.01, 0.0035).box('glow', 0.1262, 0.0685, 0, 0.0008, 0.0035, 0.0035).box('dark', -0.032, 0.0655, 0.0075, 0.008, 0.011, 0.006).box('dark', -0.032, 0.0655, -0.0075, 0.008, 0.011, 0.006); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) bolt.box('dark', -0.035 + i * 0.007, 0.046, s * 0.0137, 0.003, 0.018, 0.001);
@@ -91,7 +105,9 @@ export function buildGun(id: WeaponId): GunModel {
     o = { muzzle: V(0.16, 0.043), eject: V(0.05, 0.06, 0.02), sightY: 0.0685, adsZ: -0.33, left: V(0.018, 0.0, -0.012), magHand: V(-0.02, -0.09), boltTravel: 0.035, scope: false, hip: new THREE.Vector3(0.1, -0.13, -0.36) };
   }
   const body = b.build(); root.add(body); const add = (p?: Part) => { if (!p) return undefined; const g = p.build(); root.add(g); return g; };
-  const r: GunModel = { root, body, ...o, mag: add(mag), bolt: add(bolt), pump: add(pump), shell: add(shell) }; if (r.shell) r.shell.visible = false; return r;
+  const r: GunModel = { root, body, ...o, mag: add(mag), bolt: add(bolt), pump: add(pump), shell: add(shell) }; if (r.shell) r.shell.visible = false;
+  if (id === 'wende16') { const head = new THREE.Group(), core = new Part().tube('dark', 0.062, 0.127, 0, 0.0205, 0.0205, 0, 24); for (let i = 0; i < 3; i++) core.ring('steel', 0.072 + i * 0.022, 0, 0.0205, 0.0014); head.add(core.build()); const mags: THREE.Group[] = [], fill: THREE.Object3D[] = []; for (const k of [0, 1]) { const m = new Part().prof('steel', [[0.078, -0.012], [0.112, -0.012], [0.112, -0.118], [0.078, -0.118]], 0.021, 0.002).prof('dark', [[0.074, -0.115], [0.116, -0.115], [0.116, -0.125], [0.074, -0.125]], 0.026, 0.002).box('grip', 0.0765, -0.068, 0, 0.002, 0.086, 0.01).build(), f = new Part().box('brass', 0.0752, 0.043, 0, 0.002, 0.084, 0.0075).build(); f.position.y = -0.11; m.add(f); m.rotation.z = k ? -E90 : 0; mags.push(m); fill.push(f); head.add(m); } head.position.y = 0.04; root.add(head); r.twin = { head, mags, fill }; }
+  return r;
 }
 /** Behandschuhte Hand: Handruecken, je zwei Fingerglieder mit Knoechel, Daumen, Stulpe. Aermel zeigt zum Koerper. */
 export function buildHand(left: boolean, vertical: boolean): THREE.Group {

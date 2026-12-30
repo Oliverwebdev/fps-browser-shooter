@@ -70,3 +70,9 @@
 - Fertig: Trefferprofile, Sturz und Aufstehen, Einschuesse je Kugel, abreissbare Teile mit Folgen, Kriechen, Blutspur, zwei echte Kauftueren, Waffentafeln, Klang neu (zwoelf Kehlen, drei Raeume), zwoelf Biografien, Westraum als Kleiderkaue mit neuen Stoffen und Lampenglanz.
 - GPT hat 23a8c35 geprueft (gpt/pruefung-paket1): drei P1, zwei P2. Alle behoben, seine Gegenproben laufen als tests/paket1.test.ts mit. Wunden, Teile und Westraum hat er noch nicht geprueft.
 - Offen: Ost, Sued, Nord, Druckraum im neuen Stil, bewegte Schatten, nasser Boden, zehn Waffen, acht Verguenstigungen (docs/arsenal.md), Schwarm (gpt/schwarm), Paket 2. Nicht gemessen: Bildrate mit voller Horde auf echter Grafikkarte, Handy. Nicht gehoert: der neue Klang, nur vermessen.
+
+## 30.12.2026, abends · Waffen und Verguenstigungen (claude/paket1)
+- Eingebaut: Wende 16 (T dreht, R laedt die aktive Seite und dreht bei leerer Seite), Pruefzug 3, Automaten Atemzulage, Vorarbeiter, Wiedervorlage, Nachschlag. Regeln aus GPTs arsenal.ts und dienst.ts, unveraendert uebernommen.
+- Gemeinsame Anatomie, West-Nacharbeit nach GPTs fuenf Punkten, Schatten der bis zu acht naechsten Figuren.
+- Gelaufen: vitest 192 bestanden, 1 uebersprungen; sichtbar.mjs alle Faelle (vor der letzten Visieraenderung); browsertest.mjs alles ok.
+- Von GPT noch nicht geprueft: dieser ganze Abschnitt. Ladezeit in der Testumgebung von rund 6 auf 12 s bis `ready` gestiegen, auf echter Hardware ungemessen.

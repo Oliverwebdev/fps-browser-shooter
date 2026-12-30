@@ -28,7 +28,7 @@ function shoot(id:WeaponId,d:number,seed=5,hp=450) {
 }
 describe('Paket 1 – unabhängige Gegenproben',()=>{
   const pushes:Record<WeaponId,number[]>={amts58:[.24,.15,.08],kurz9:[.17,.11,.06],
-    regel76:[.62,.62,.43],kahl12:[2.8,1.6,.42],fern8:[1.35,1.35,1.2]}
+    regel76:[.62,.62,.43],kahl12:[2.8,1.6,.42],fern8:[1.35,1.35,1.2],wende16:[.21,.13,.07],pruef3:[.51,.51,.39]}
   for(const id of Object.keys(pushes) as WeaponId[]) it(id+' – echte Schüsse auf 2, 6 und 15 m',()=>{
     for(const [j,d] of [2,6,15].entries()) for(let seed=1;seed<=12;seed++){
       const {u,hits}=shoot(id,d,seed)
@@ -158,8 +158,11 @@ describe('Paket 1 – unabhängige Gegenproben',()=>{
         p.step(i,[floor],[u],ev)
         if((n+1)*DT<WEAPONS[id].sprintOut-1e-6)expect(p.shots).toBe(0)
       }
-      expect(p.shots,id).toBe(1)
-      expect(ev.filter(e=>e.type==='hit'),id).toHaveLength(1)
+      const schuss=id==='pruef3'?3:1 // eine Salve je Druck
+      expect(p.shots,id).toBe(schuss)
+      const treffer=ev.filter(e=>e.type==='hit').length // Rückstoß und Querlauf dürfen den dritten Schuss kosten
+      expect(treffer,id).toBeGreaterThanOrEqual(schuss===3?2:1)
+      expect(treffer,id).toBeLessThanOrEqual(schuss)
     }
   })
   it('ab exakt 15 m ein Viertel Fernstoß',()=>{

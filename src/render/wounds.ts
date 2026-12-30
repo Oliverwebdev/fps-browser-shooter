@@ -5,7 +5,7 @@ export const MAXH = 14;
 /** Einschlag im ruhenden Koerper. p: Punkt nahe der Knochenachse, d: Schussrichtung, r: Einschuss, x: Austritt, born: Zeitpunkt. */
 export interface Hole { bone: number; p: [number, number, number]; d: [number, number, number]; r: number; x: number; born: number }
 /** Radien in Metern. Fuers Auge etwa anderthalbfach vergroessert, die Verhaeltnisse stimmen. */
-const SIZE: Record<WeaponId, { r: number; x: number }> = { amts58: { r: 0.0082, x: 0 }, kurz9: { r: 0.0074, x: 0 }, regel76: { r: 0.0072, x: 0.023 }, kahl12: { r: 0.0098, x: 0 }, fern8: { r: 0.0098, x: 0.044 } };
+const SIZE: Record<WeaponId, { r: number; x: number }> = { amts58: { r: 0.0082, x: 0 }, kurz9: { r: 0.0074, x: 0 }, regel76: { r: 0.0072, x: 0.023 }, kahl12: { r: 0.0098, x: 0 }, fern8: { r: 0.0098, x: 0.044 }, wende16: { r: 0.008, x: 0 }, pruef3: { r: 0.007, x: 0.02 } };
 /** Knochen, Gelenk oben, Gelenk unten, Dicke. */
 const SEG = [[1, J.neck, J.pel, 0.145], [2, J.head, J.neck, 0.095], [3, J.shL, J.elL, 0.052], [4, J.shR, J.elR, 0.052], [5, J.elL, J.haL, 0.042], [6, J.elR, J.haR, 0.042], [7, J.hipL, J.knL, 0.078], [8, J.hipR, J.knR, 0.078], [9, J.knL, J.anL, 0.05], [10, J.knR, J.anR, 0.05]] as const;
 type P3 = { x: number; y: number; z: number };

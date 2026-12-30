@@ -36,23 +36,25 @@ describe('Bewegung', () => {
   });
   it('Sprung kommt ueber 1 m, aber nicht ueber 1,3 m', () => { const p = mk('amts58'); let m = 0; run(p, 1, (i) => { i.jump = true; m = Math.max(m, p.pos.y); }); expect(m).toBeGreaterThan(0.95); expect(m).toBeLessThan(1.3); });
 });
+/** Pruefzug 3 gibt je Druck drei Schuss ab, danach 20 Schritte Sperre: 28 Schritte je Salve. */
+const N = (id: string) => (id === 'pruef3' ? 3 : 1), RPM = (id: WeaponId) => (id === 'pruef3' ? 3600 / (28 / 3) : WEAPONS[id].rpm);
 describe('Waffen', () => {
   for (const id of WEAPON_ORDER) {
     const w = WEAPONS[id];
     it(`${w.name}: Kadenz, Magazin, Nachladen`, () => {
       const p = mk(id); run(p, 1, () => {});
-      const ev = run(p, 60 / w.rpm * (w.mag + 1) + 1, (i, t) => { i.fire = w.mode === 'auto' ? true : Math.round(t / DT) % 2 === 0; }).filter((e) => e.type === 'shot');
+      const ev = run(p, 60 / RPM(id) * (w.mag + 1) + 1, (i, t) => { i.fire = w.mode === 'auto' ? true : Math.round(t / DT) % 2 === 0; }).filter((e) => e.type === 'shot');
       expect(ev.length).toBeGreaterThanOrEqual(w.mag);
       const q = mk(id); run(q, 1, () => {}); let n = 0; const s = run(q, 3, (i) => { i.fire = w.mode === 'auto' ? true : n++ % 2 === 0; }).filter((e) => e.type === 'shot').length;
-      const soll = Math.min(w.mag, Math.floor(3 / (60 / w.rpm)) + 1); expect(Math.abs(s - soll)).toBeLessThanOrEqual(1);
+      const soll = Math.min(w.mag, Math.floor(3 / (60 / RPM(id))) + 1); expect(Math.abs(s - soll)).toBeLessThanOrEqual(N(id));
       const z = mk(id); z.gun.mag = 1; run(z, 6, (i, t) => { i.reload = t > 0.9 && t < 0.95; }); expect(z.gun.mag).toBe(w.mag); expect(z.gun.reserve).toBe(w.reserve - w.mag + 1);
     });
     it(`${w.name}: erster gezielter Schuss trifft auf 25 m die Mitte`, () => { const p = mk(id); run(p, 1.5, (i) => { i.ads = true; }); expect(p.ads).toBe(1); if (w.pellets === 1) expect(Math.tan(p.spreadNow() * Math.PI / 180) * 25).toBeLessThanOrEqual(0.02); });
   }
-  for (const id of WEAPON_ORDER) it(`${WEAPONS[id].name}: Einzelschuss samt Kamera, nach 450 ms hoechstens 0,1 Grad Gesamtversatz`, () => { const p = mk(id); run(p, 1.5, (i) => { i.ads = true; }); run(p, DT, (i) => { i.ads = true; i.fire = true; }); let y = 0, q = 0; for (let k = 0; k < 27; k++) { run(p, DT * 0.5, (i) => { i.ads = true; }); const m = p.takePermanent(); y += m.yaw / DEG; q += m.pitch / DEG; } expect(p.shots).toBe(1); expect(Math.hypot(p.recP + q, p.recY + y)).toBeLessThan(0.1); });
+  for (const id of WEAPON_ORDER) it(`${WEAPONS[id].name}: Einzelschuss samt Kamera, nach 450 ms hoechstens 0,1 Grad Gesamtversatz`, () => { const p = mk(id); run(p, 1.5, (i) => { i.ads = true; }); run(p, DT, (i) => { i.ads = true; i.fire = true; }); let y = 0, q = 0; for (let k = 0; k < 27 + (N(id) - 1) * 4; k++) { run(p, DT * 0.5, (i) => { i.ads = true; }); const m = p.takePermanent(); y += m.yaw / DEG; q += m.pitch / DEG; } expect(p.shots).toBe(N(id)); expect(Math.hypot(p.recP + q, p.recY + y)).toBeLessThan(0.1); });
   for (const id of WEAPON_ORDER) it(`${WEAPONS[id].name}: nach 450 ms Pause hoechstens 0,1 Grad Restversatz`, () => { const w = WEAPONS[id], p = mk(id); run(p, 1, () => {}); let n = 0; const T = Math.min(1.2, w.mag * 60 / w.rpm); run(p, T, (i) => { i.ads = true; i.fire = w.mode === 'auto' ? true : n++ % 2 === 0; }); for (let k = 0; k < 200 && p.sinceShot < 0.45; k++) run(p, DT * 0.5, (i) => { i.ads = true; }); expect(Math.hypot(p.recP, p.recY)).toBeLessThan(0.1); });
   for (const id of WEAPON_ORDER) if (WEAPONS[id].pellets === 1) it(`${WEAPONS[id].name}: 30 echte erste Schuesse auf 25 m innerhalb von 2 cm`, () => { const wall = [...floor, box(0, 0, -25.5, 60, 9, 1)]; let m = 0; for (let k = 0; k < 30; k++) { const p = new Player([id], new Rng(k + 1)); run(p, 1.5, (i) => { i.ads = true; }, wall); const e = run(p, 0.05, (i) => { i.ads = true; i.fire = true; }, wall).find((q) => q.type === 'impact'); expect(e).toBeTruthy(); if (e?.type === 'impact') m = Math.max(m, Math.hypot(e.p.x, e.p.y - p.eyePos().y)); } expect(m).toBeLessThanOrEqual(0.02); });
-  for (const id of WEAPON_ORDER) it(`${WEAPONS[id].name}: kurzer Klick aus dem Sprint loest genau einen Schuss aus`, () => { const p = mk(id); run(p, 1.2, (i) => { i.mz = 1; i.sprint = true; }); const ev = run(p, 0.6, (i, t) => { i.mz = 1; i.sprint = true; i.fire = t < 0.03; }); expect(ev.filter((e) => e.type === 'shot').length).toBe(1); });
+  for (const id of WEAPON_ORDER) it(`${WEAPONS[id].name}: kurzer Klick aus dem Sprint loest genau einen Druck aus`, () => { const p = mk(id); run(p, 1.2, (i) => { i.mz = 1; i.sprint = true; }); const ev = run(p, 0.6, (i, t) => { i.mz = 1; i.sprint = true; i.fire = t < 0.03; }); expect(ev.filter((e) => e.type === 'shot').length).toBe(N(id)); });
   it('kurzer Klick beim Ziehen loest spaeter keinen Schuss aus, gehaltener Abzug schon', () => { for (const [held, n] of [[0.03, 0], [9, 1]] as const) { const p = mk('fern8'); const ev = run(p, 1.2, (i, t) => { i.fire = t > 0.02 && t < 0.02 + held; }); expect(ev.filter((e) => e.type === 'shot').length).toBe(n); } });
   it('Diagonal ist nicht schneller', () => { const p = mk('amts58'); run(p, 1, (i) => { i.mx = 1; i.mz = 1; }); expect(Math.hypot(p.vel.x, p.vel.z)).toBeLessThan(4.545); });
   it('Klick bis 0,14 s vor Bereitschaft geht nicht verloren', () => { const p = mk('amts58'); const ev = run(p, 0.5, (i, t) => { i.fire = t > 0.14 && t < 0.16; }); expect(ev.some((e) => e.type === 'shot')).toBe(true); });

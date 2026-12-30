@@ -1,3 +1,5 @@
+import type { WeaponId } from '../weapons';
+import type { Platz } from '../../sim/dienst';
 import { type Box, box, v3 } from '../../sim/core';
 import type { Lamp } from '../../render/world';
 /** Schleuse 1 v2 "Die Stechuhr" nach docs/karten/schleuse1-v2.md (GPT). Dort ist y Nord und z oben, hier gilt: x = Ost, -z = Nord, y = oben. */
@@ -26,12 +28,20 @@ export const SHUTTERS: Box[] = LANES.map((l) => plan(l.dir < 0 ? -0.12 : 20, l.m
 export const START = { ...at(4.8, 1.2), yaw: 1.07, pitch: 0.21 };
 /** Bodenfeld nur ueber die begehbaren Raeume. */
 export const BOUNDS = [-1, -14.5, 21, 2.5] as const;
-export type ShopId = 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'permit' | 'upgrade' | 'card' | 'desk';
+export type ShopId = 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'wende' | 'pruef' | 'atem' | 'vor' | 'wieder' | 'nach' | 'permit' | 'upgrade' | 'card' | 'desk';
 export interface Shop { id: ShopId; x: number; z: number; price: number; label: { de: string; en: string }; face?: number }
+/** Waffenplaetze und Automaten. */
+export const GUN_SHOP: Partial<Record<ShopId, WeaponId>> = { mp: 'kurz9', shotgun: 'kahl12', wende: 'wende16', pruef: 'pruef3' };
+export const PERK_SHOP: Partial<Record<ShopId, Platz>> = { atem: 'atemzulage', vor: 'vorarbeiter', wieder: 'wiedervorlage', nach: 'nachschlag' };
+export const PERK_NAME: Record<Platz, { de: string; en: string }> = { atemzulage: { de: 'Atemzulage', en: 'Breath bonus' }, vorarbeiter: { de: 'Vorarbeiter', en: 'Foreman' }, wiedervorlage: { de: 'Wiedervorlage', en: 'Resubmission' }, nachschlag: { de: 'Nachschlag', en: 'Second helping' }, anschluss: { de: 'Anschluss', en: 'Connection' }, badaufsicht: { de: 'Badaufsicht', en: 'Pool watch' }, schluesselgewalt: { de: 'Schlüsselgewalt', en: 'Key authority' }, wetterdienst: { de: 'Wetterdienst', en: 'Weather service' } };
 export const SHOPS: Shop[] = [
   { id: 'ammo', ...at(0.5, 6), price: 250, label: { de: 'Reserve auffüllen · P 58', en: 'Refill reserve · P 58' } }, { id: 'mp', ...at(2.5, 11.6), price: 900, label: { de: 'M 62 K nehmen', en: 'Take M 62 K' } },
   { id: 'doorS', ...at(5.5, 1), price: 750, label: { de: 'Pumpengang öffnen', en: 'Open pump passage' } }, { id: 'doorN', ...at(5.5, 11), price: 500, label: { de: 'Leitwarte öffnen', en: 'Open control room' } },
   { id: 'power', ...at(19.5, 11.4), price: 0, label: { de: 'Strom einschalten', en: 'Turn on power' } }, { id: 'shotgun', ...at(17, 0.4), price: 1200, label: { de: 'R 12 nehmen', en: 'Take R 12' } },
+  { id: 'wende', ...at(5.55, 3.1), price: 1350, label: { de: 'Wende 16 nehmen', en: 'Take Wende 16' } }, { id: 'pruef', ...at(14.45, 9), price: 1450, label: { de: 'Prüfzug 3 nehmen', en: 'Take Prüfzug 3' } },
+  /* Dienstverguenstigungen. Auswahl und die ersten drei Orte: GPT. Nachschlag in der Druckschleuse: Vorschlag Claude */
+  { id: 'atem', ...at(10, -1.05), price: 1700, label: { de: 'Atemzulage: 12 m sprinten, dann stößt der Hieb drei weg', en: 'Breath bonus: sprint 12 m, then the butt strike shoves three' } }, { id: 'vor', ...at(10, 13.0), price: 1400, label: { de: 'Vorarbeiter: Gegenzeichnen schließt auch die nächste Uhr', en: 'Foreman: countersigning also shuts the next clock' } },
+  { id: 'wieder', ...at(14.45, 3), price: 1900, label: { de: 'Wiedervorlage: drei Kopfschüsse, der nächste Wechsel lädt eine Patrone', en: 'Resubmission: three headshot kills, next swap loads one round' } }, { id: 'nach', ...at(12.75, 7.65), price: 1100, label: { de: 'Nachschlag: letzte Patrone tötet den Letzten, Magazin füllt sich gratis', en: 'Second helping: last round kills the last one, magazine refills free' } },
   { id: 'permit', ...at(10, 7.7), price: 1500, face: 0, label: { de: 'Sondergenehmigung: Nachladen im Laufschritt', en: 'Special permit: reload while sprinting' } }, { id: 'upgrade', ...at(10, 4.3), price: 3000, face: Math.PI, label: { de: 'Aktive Waffe nachrüsten', en: 'Upgrade current weapon' } },
   { id: 'card', ...at(0.6, 11.5), price: 0, label: { de: 'Stempelkarte ziehen', en: 'Take time card' } }, { id: 'desk', ...at(19.5, 6), price: 0, label: { de: 'Karte und Prüfplakette abgeben', en: 'Hand in card and test badge' } },
 ];

@@ -37,3 +37,6 @@
 - Erst West als Muster, dann die uebrigen Raeume (GPT).
 
 - Gewicht: Spieler prallt an Untoten ab, sie geben je nach Statur mit rund 0,3 bis 0,5 m/s nach (Oliver). Von GPT noch nicht geprueft.
+- Nachschlag steht in der Druckschleuse (12,75/7,65). Ort: Vorschlag Claude, GPT muss bestaetigen.
+- Vierte Verguenstigung ersetzt nach zweitem Druck die aelteste. Reihenfolge: Vorschlag Claude, GPT muss bestaetigen.
+- Schatten sind staerker gezeichnet als physikalisch gerechnet, damit sie unter mehreren Lampen lesbar bleiben (Claude).

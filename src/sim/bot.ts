@@ -2,7 +2,7 @@ import { type Box, DT, Rng } from './core';
 import { type Input, type SimEvent, emptyInput } from './player';
 import { FlowField, type Undead } from './horde';
 import { type MapEvent, Schleuse, aimAt, visible } from './schleuse';
-import { BOUNDS, LANES, SHOPS, STATIC, type ShopId } from '../data/maps/schleuse1';
+import { BOUNDS, GUN_SHOP, PERK_SHOP, LANES, SHOPS, STATIC, type ShopId } from '../data/maps/schleuse1';
 /** Was der Probespieler mit der Stechuhr anfaengt: gegenzeichnen oder nicht. */
 export interface BotPlan { sign: boolean }
 /** Probespieler fuer Simulationen. Zielt mit Streuung und Reaktionszeit, sieht nur, was sichtbar ist, und plant Wege, die nicht durch die Horde fuehren. */
@@ -18,7 +18,7 @@ export class SchleuseBot {
   step(ev: SimEvent[]): MapEvent[] {
     const s = this.s, p = s.player, i = this.i; this.k++; for (const u of s.horde.list) if (u.alive && ((this.k + u.id) % 6 === 0 ? visible(s.shotWorld, p, u) : false)) this.seen.set(u, this.k); const live = s.horde.list.filter((u) => u.alive && !(u.led && u.pos.y > 1.7 && !visible(s.shotWorld, p, u)) && (Math.hypot(u.pos.x - p.pos.x, u.pos.z - p.pos.z) < 7 || this.k - (this.seen.get(u) ?? -999) < 120)); this.fields(); i.fire = i.use = i.melee = i.sprint = i.reload = false; i.swap = -1; i.mx = i.mz = 0; if (s.forceSwap >= 0) { i.swap = s.forceSwap; s.forceSwap = -1; }
     const D = (u: Undead) => Math.hypot(u.pos.x - p.pos.x, u.pos.z - p.pos.z), near = live.reduce((m, u) => Math.min(m, D(u)), 99);
-    const low = p.gun.mag + p.gun.reserve < p.def.mag * 1.2, refillAt = p.gun.id === 'amts58' ? 'ammo' : p.gun.id === 'kurz9' ? 'mp' : 'shotgun', refill = SHOPS.find((q) => q.id === refillAt)!, shop = low && s.available(refill) && s.marks >= s.price(refill) ? refill : this.buy.map((id) => SHOPS.find((q) => q.id === id)!).find((q) => s.available(q) && s.marks >= q.price + (q.price > 700 ? 250 : 0));
+    const low = p.gun.mag + p.gun.reserve < p.def.mag * 1.2, refillAt = p.gun.id === 'amts58' ? 'ammo' : (Object.keys(GUN_SHOP) as ShopId[]).find((q) => GUN_SHOP[q] === p.gun.id)!, refill = SHOPS.find((q) => q.id === refillAt)!, shop = low && s.available(refill) && s.marks >= s.price(refill) ? refill : this.buy.map((id) => SHOPS.find((q) => q.id === id)!).find((q) => s.available(q) && !(GUN_SHOP[q.id] && s.owns(q) && !low) && !(PERK_SHOP[q.id] && s.dienst.plaetze.includes(PERK_SHOP[q.id]!)) && s.marks >= q.price + (q.price > 700 ? 250 : 0));
     let f: FlowField | null = null; if (shop && this.clear(this.shopF.get(shop.id)!, live) > 1.3) f = this.shopF.get(shop.id)!;
     if (--this.think <= 0) { this.think = 14; let best = -1e9; this.pts.forEach((q, n) => { const c = this.clear(q.f, live); if (c < -8) return; const end = live.reduce((m, u) => Math.min(m, Math.hypot(u.pos.x - q.x, u.pos.z - q.z)), 9), sc = Math.min(c, 2.6) * 3 + end * 0.7 + (n === this.goal ? 1.2 : 0); if (sc > best) { best = sc; this.goal = n; } }); }
     // Gegenzeichnen: wenn gerade niemand nah ist und der Weg frei bleibt

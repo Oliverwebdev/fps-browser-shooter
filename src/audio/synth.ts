@@ -17,6 +17,8 @@ export const SHOTS: Record<WeaponId, Shot> = {
   /* harter doppelter Schlag, viel Mitte */ regel76: { snap: 1.15, blast: 1.5, blastMs: 0.8, bands: [[1250, 900, 1.9, 0.034], [430, 380, 1.7, 0.05], [3600, 2600, 1.1, 0.016]], sub: 0.95, subF: 112, subT: 0.055, drive: 2.5, len: 0.42, bolt: 0.26, boltAt: 0.052, boltF: 1700, tail: 0.75, tailT: 0.42, tailF: 1500 },
   /* breiter Druckstoss, kaum Knall, langer Bauch */ kahl12: { snap: 0.12, blast: 2.1, blastMs: 2.4, bands: [[310, 300, 2.7, 0.1], [130, 120, 2.0, 0.14], [1050, 900, 1.1, 0.05]], sub: 1.7, subF: 62, subT: 0.15, drive: 2.6, len: 0.72, bolt: 0, boltAt: 0, boltF: 900, tail: 1.05, tailT: 0.75, tailF: 620 },
   /* Peitsche, 20 ms Luft, dann der Donner */ fern8: { snap: 2.3, blast: 1.7, blastMs: 1.3, bands: [[2700, 1900, 1.5, 0.022], [240, 220, 2.1, 0.13], [760, 520, 1.3, 0.07]], sub: 1.35, subF: 78, subT: 0.12, drive: 2.9, len: 0.85, bolt: 0, boltAt: 0, boltF: 900, tail: 1.3, tailT: 1.05, tailF: 1100 },
+  /* heller als die P 58, der Drehkopf klingt nach */ wende16: { snap: 0.7, blast: 0.95, blastMs: 0.5, bands: [[2600, 1700, 1.4, 0.016], [980, 700, 1.0, 0.026], [6100, 3600, 0.6, 0.008]], sub: 0.42, subF: 190, subT: 0.026, drive: 1.8, len: 0.32, bolt: 0.5, boltAt: 0.03, boltF: 3100, tail: 0.45, tailT: 0.24, tailF: 2500 },
+  /* kurz und hart, damit drei Schlaege getrennt bleiben */ pruef3: { snap: 1.35, blast: 1.25, blastMs: 0.6, bands: [[1750, 1100, 1.7, 0.02], [560, 420, 1.4, 0.028], [4300, 2800, 0.9, 0.011]], sub: 0.8, subF: 138, subT: 0.034, drive: 2.3, len: 0.34, bolt: 0.2, boltAt: 0.04, boltF: 2050, tail: 0.6, tailT: 0.36, tailF: 1750 },
 };
 function shot(s: Shot, seed: number, sniper: boolean) {
   const r = new Rng(seed), v = () => 0.94 + r.next() * 0.12, B = s.bands.map(([f, bw, g, d]) => ({ q: new Res(f * v(), bw), g: g * v(), d: d * v() })), late = sniper ? 0.02 : 0, bm = s.blastMs / 1000; let ph = 0, hp = 0, prev = 0; const m1 = new Res(s.boltF * v(), 70), m2 = new Res(s.boltF * 1.83 * v(), 110), m3 = new Res(s.boltF * 3.1 * v(), 190);
@@ -60,7 +62,7 @@ export function utter(k: number, u: Utter, seed: number) {
 }
 
 export function synthAll(send: Sink) {
-  for (const id of ['regel76', 'kurz9', 'kahl12', 'fern8', 'amts58'] as WeaponId[]) { send('shot_' + id, [1, 2, 3, 4].map((s) => shot(SHOTS[id], s * 31, id === 'fern8'))); send('tail_' + id, tail(SHOTS[id], id.length * 7), SR, true); }
+  for (const id of ['regel76', 'kurz9', 'kahl12', 'fern8', 'amts58', 'wende16', 'pruef3'] as WeaponId[]) { send('shot_' + id, [1, 2, 3, 4].map((s) => shot(SHOTS[id], s * 31, id === 'fern8'))); send('tail_' + id, tail(SHOTS[id], id.length * 7), SR, true); }
   const m = (n: string, l: number, f: (t: number, r: Rng) => number, v = 1) => { send(n, Array.from({ length: v }, (_, i) => make(l, f, i * 17 + n.length * 7))); }, nz = (r: Rng, t: number, d: number) => (t < 0 ? 0 : (r.next() * 2 - 1) * Math.exp(-t / d));
   /** Blech, Stahl, Guss: unharmonische Eigentoene statt eines Pieptons. */
   const metal = (t: number, f: number, d: number, k = 1) => { if (t < 0) return 0; let y = 0; const M = [1, 1.58, 2.24, 2.92, 4.17, 5.43]; for (let i = 0; i < 6; i++) y += Math.sin(TAU * f * M[i]! * t + i) * Math.exp((-t * (1 + i * 0.7 * k)) / d) * [0.3, 0.26, 0.2, 0.16, 0.12, 0.08][i]!; return y * Math.min(1, t * 6000); }, thud = (t: number, f: number, d: number) => (t < 0 ? 0 : Math.sin(TAU * f * (t + 0.012 * (1 - Math.exp(-t / 0.012)))) * Math.exp(-t / d) * Math.min(1, t * 1500));
