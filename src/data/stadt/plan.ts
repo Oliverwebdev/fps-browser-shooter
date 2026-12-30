@@ -10,8 +10,8 @@ type Achse = 'x'|'n'
 export const stadt = {
   name:'Fahlsteg', raster:0.5, welt:[-96,0,224,320], abschnitt:[-96,0,224,128], etappen:[['ABCD',[0,0,128,80]],['ABCDE',[0,0,128,128]],['ABCDEFG',[-96,0,224,128]]],
   ebenen:[{id:-1,h:-4},{id:0,h:0},{id:1,h:4}], wand:0.5, decke:0.5,
-  start:[[64,21,0],[62,21,0],[66,21,0],[64,19,0]], blick:[64,294,46],
-  mauer:{sockel:[-12,294,140,302],hoehe:56,fenster:[34,18],erstes:[-2,294,12],abstand:[4,2]},
+  start:[[64,21,0],[62,21,0],[66,21,0],[64,19,0]], blick:[64,294,100],
+  mauer:{sockel:[-12,294,140,302],hoehe:112,fenster:[34,18],erstes:[-2,294,32],abstand:[4,4],fenstermass:[3.4,2.1]},
   bezirke:[
     ['A','Talpost',[40,0,88,48],'Postgelb','Briefträger, Reisende'],
     ['B','Kohlenstiege',[0,0,40,80],'Kupferrot','Heizer, Wicklerinnen'],
@@ -156,7 +156,7 @@ export const stadt = {
     ['Schaukasten',[48,34,50,38],0,2],['Kinoreihen',[75,33,80,36],0,1],
     ['Postbus',[44,21,53,24],0,3],['Wagen ohne Räder',[75,21,82,24],0,2],
     ['Telefonzellen',[59,32,61,34],0,2.5],['Paketstapel',[66,10,68,14],0,1.5],
-    ['Brunnen',[63,39,65,41],0,1],['Fahrplan',[53,23,54,24],0,2.5],
+    ['Brunnen',[57,39,59,41],0,1],['Fahrplan',[53,23,54,24],0,2.5],
     ['Kohlentender',[25,4,34,7],0,3],['Loren',[3,34,7,37],0,1.5],
     ['Wellen',[28,20,31,25],0,2],['Koksberg',[7,21,11,25],0,3],
     ['Schlackebottich',[31,37,36,39],0,2],['Schmiedeblock',[27,35,31,37],0,1],
