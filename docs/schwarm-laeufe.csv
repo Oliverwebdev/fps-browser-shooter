@@ -1,0 +1,1201 @@
+art,seed,links,modus,wechsel,plan,warn,start,stop,grund,flanke,jaeger,posten,quer,schuss,schaden,tot
+vorbesetzung,1,1,lernen,0,WS/vorbesetzung/L,956,1016,1737,beendet,0,0,1,0,48,101.25,0
+vorbesetzung,1,1,zufall,0,WS/vorbesetzung/R,956,1016,1111,beendet,1,0,1,0,24,134,1
+vorbesetzung,1,1,jagd,0,,956,1016,-1,,1,0,0,0,16,134,1
+vorbesetzung,1,1,lernen,1,WS/vorbesetzung/L,956,1016,1737,beendet,0,0,1,1,47,102,0
+vorbesetzung,1,1,zufall,1,WS/vorbesetzung/R,956,1016,1111,beendet,1,0,1,1,24,134,1
+vorbesetzung,1,1,jagd,1,,956,1016,-1,,1,0,0,1,24,167.75,1
+vorbesetzung,2,0,lernen,0,WS/vorbesetzung/R,833,-1,866,Warnung gestoert,0,0,0,0,35,102,0
+vorbesetzung,2,0,zufall,0,WS/vorbesetzung/L,833,-1,866,Warnung gestoert,0,0,0,0,35,102,0
+vorbesetzung,2,0,jagd,0,,833,-1,-1,,0,0,0,0,35,102,0
+vorbesetzung,2,0,lernen,1,WS/vorbesetzung/R,833,-1,866,Warnung gestoert,0,0,0,1,12,100,1
+vorbesetzung,2,0,zufall,1,WS/vorbesetzung/L,833,-1,866,Warnung gestoert,0,0,0,1,12,100,1
+vorbesetzung,2,0,jagd,1,,833,-1,-1,,0,0,0,1,12,100,1
+vorbesetzung,3,1,lernen,0,WS/vorbesetzung/L,902,962,1510,beendet,0,0,1,0,37,136,0
+vorbesetzung,3,1,zufall,0,WN/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,3,1,jagd,0,,902,962,-1,,1,0,0,0,12,100,1
+vorbesetzung,3,1,lernen,1,WS/vorbesetzung/L,902,962,1510,beendet,0,0,1,1,37,136,0
+vorbesetzung,3,1,zufall,1,WN/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,3,1,jagd,1,,902,962,-1,,1,0,0,0,12,100,1
+vorbesetzung,4,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,4,0,zufall,0,WN/vorbesetzung/L,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,4,0,jagd,0,,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,4,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,4,0,zufall,1,WN/vorbesetzung/L,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,4,0,jagd,1,,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,5,1,lernen,0,WS/vorbesetzung/L,1034,1094,1641,beendet,0,0,2,0,40,34,0
+vorbesetzung,5,1,zufall,0,WS/vorbesetzung/R,1040,1100,1614,beendet,0,0,2,0,40,68,0
+vorbesetzung,5,1,jagd,0,,1034,1094,-1,,1,0,0,0,36,135.25,0
+vorbesetzung,5,1,lernen,1,WS/vorbesetzung/L,1034,1094,1641,beendet,0,0,2,1,36,135.25,0
+vorbesetzung,5,1,zufall,1,WS/vorbesetzung/R,1040,1100,1498,beendet,0,0,2,1,38,68,0
+vorbesetzung,5,1,jagd,1,,1034,1094,-1,,1,0,0,1,36,102,0
+vorbesetzung,6,0,lernen,0,WS/vorbesetzung/R,797,857,915,beendet,1,0,0,0,24,100,1
+vorbesetzung,6,0,zufall,0,WS/vorbesetzung/L,797,857,1554,beendet,0,0,2,0,42,0,0
+vorbesetzung,6,0,jagd,0,,797,857,-1,,1,0,0,0,24,100,1
+vorbesetzung,6,0,lernen,1,WS/vorbesetzung/R,797,857,915,beendet,1,0,0,1,26,134,1
+vorbesetzung,6,0,zufall,1,WS/vorbesetzung/L,797,857,1554,beendet,0,0,2,1,48,34,0
+vorbesetzung,6,0,jagd,1,,797,857,-1,,1,0,0,1,24,100,1
+vorbesetzung,7,0,lernen,0,WS/vorbesetzung/R,763,823,1172,beendet,0,0,2,0,36,167.25,1
+vorbesetzung,7,0,zufall,0,WN/vorbesetzung/R,763,823,1149,beendet,0,0,2,0,24,109,1
+vorbesetzung,7,0,jagd,0,,763,823,-1,,1,0,0,0,12,100,1
+vorbesetzung,7,0,lernen,1,WS/vorbesetzung/R,763,823,1191,beendet,0,0,1,1,24,100,1
+vorbesetzung,7,0,zufall,1,WN/vorbesetzung/R,763,823,1338,beendet,0,0,1,1,36,0,0
+vorbesetzung,7,0,jagd,1,,763,823,-1,,1,0,0,1,37,34,0
+vorbesetzung,8,1,lernen,0,WS/vorbesetzung/L,780,840,1214,beendet,0,0,2,0,24,100,1
+vorbesetzung,8,1,zufall,0,WN/vorbesetzung/L,780,840,1210,beendet,0,0,2,0,24,100,1
+vorbesetzung,8,1,jagd,0,,780,840,-1,,1,0,0,0,29,67.25,0
+vorbesetzung,8,1,lernen,1,WS/vorbesetzung/L,780,-1,831,Warnung gestoert,0,0,0,1,24,168,1
+vorbesetzung,8,1,zufall,1,WN/vorbesetzung/L,780,-1,831,Warnung gestoert,0,0,0,1,24,168,1
+vorbesetzung,8,1,jagd,1,,780,-1,-1,,0,0,0,1,24,168,1
+vorbesetzung,9,1,lernen,0,WS/vorbesetzung/L,904,-1,920,Warnung gestoert,0,0,0,0,21,100,1
+vorbesetzung,9,1,zufall,0,WS/vorbesetzung/R,1064,-1,1111,Warnung gestoert,0,0,0,0,21,100,1
+vorbesetzung,9,1,jagd,0,,904,-1,-1,,0,0,0,0,21,100,1
+vorbesetzung,9,1,lernen,1,WS/vorbesetzung/L,904,-1,920,Warnung gestoert,0,0,0,1,43,68,0
+vorbesetzung,9,1,zufall,1,WS/vorbesetzung/R,1064,-1,1111,Warnung gestoert,0,0,0,1,43,68,0
+vorbesetzung,9,1,jagd,1,,904,-1,-1,,0,0,0,1,43,68,0
+vorbesetzung,10,1,lernen,0,WS/vorbesetzung/L,790,850,1262,beendet,0,0,2,0,16,151.75,1
+vorbesetzung,10,1,zufall,0,WS/vorbesetzung/L,790,850,1262,beendet,0,0,2,0,16,151.75,1
+vorbesetzung,10,1,jagd,0,,790,850,-1,,0,0,0,0,12,100,1
+vorbesetzung,10,1,lernen,1,WS/vorbesetzung/L,790,850,883,beendet,1,0,0,1,12,100,1
+vorbesetzung,10,1,zufall,1,WS/vorbesetzung/L,790,850,883,beendet,1,0,0,1,12,100,1
+vorbesetzung,10,1,jagd,1,,790,850,-1,,1,0,0,1,12,100,1
+vorbesetzung,11,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,17,100,1
+vorbesetzung,11,0,zufall,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,17,100,1
+vorbesetzung,11,0,jagd,0,,-1,-1,-1,,0,0,0,0,17,100,1
+vorbesetzung,11,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,17,100,1
+vorbesetzung,11,0,zufall,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,17,100,1
+vorbesetzung,11,0,jagd,1,,-1,-1,-1,,0,0,0,0,17,100,1
+vorbesetzung,12,0,lernen,0,WS/vorbesetzung/R,845,905,991,beendet,1,0,0,0,34,68,0
+vorbesetzung,12,0,zufall,0,WN/vorbesetzung/L,845,905,1393,beendet,0,0,2,0,24,168,1
+vorbesetzung,12,0,jagd,0,,845,905,-1,,0,0,0,0,17,134,1
+vorbesetzung,12,0,lernen,1,WS/vorbesetzung/R,845,905,-1,,0,0,0,1,10,100,1
+vorbesetzung,12,0,zufall,1,WN/vorbesetzung/L,845,905,929,beendet,1,0,0,1,10,100,1
+vorbesetzung,12,0,jagd,1,,845,905,-1,,1,0,0,1,10,100,1
+vorbesetzung,13,0,lernen,0,WS/vorbesetzung/R,885,945,1561,beendet,0,0,1,0,36,102,0
+vorbesetzung,13,0,zufall,0,WN/vorbesetzung/R,885,945,1396,beendet,0,0,0,0,24,134,1
+vorbesetzung,13,0,jagd,0,,885,945,-1,,0,0,0,0,36,102,0
+vorbesetzung,13,0,lernen,1,WS/vorbesetzung/R,885,945,-1,,0,0,0,1,10,100,1
+vorbesetzung,13,0,zufall,1,WN/vorbesetzung/R,885,945,967,beendet,1,0,0,1,9,100,1
+vorbesetzung,13,0,jagd,1,,885,945,-1,,1,0,0,1,9,100,1
+vorbesetzung,14,0,lernen,0,WS/vorbesetzung/R,900,960,989,beendet,1,0,0,0,12,100,1
+vorbesetzung,14,0,zufall,0,WS/vorbesetzung/L,907,967,1335,beendet,0,0,1,0,24,134,1
+vorbesetzung,14,0,jagd,0,,900,960,-1,,1,0,0,0,12,100,1
+vorbesetzung,14,0,lernen,1,WS/vorbesetzung/R,900,960,989,beendet,1,0,0,1,12,100,1
+vorbesetzung,14,0,zufall,1,WS/vorbesetzung/L,907,967,-1,,0,0,1,1,17,134,1
+vorbesetzung,14,0,jagd,1,,900,960,-1,,1,0,0,1,12,100,1
+vorbesetzung,15,1,lernen,0,WS/vorbesetzung/L,808,868,-1,,0,0,2,0,22,100,1
+vorbesetzung,15,1,zufall,0,WS/vorbesetzung/R,831,891,-1,,0,0,1,0,18,100,1
+vorbesetzung,15,1,jagd,0,,808,868,-1,,0,0,0,0,18,100,1
+vorbesetzung,15,1,lernen,1,WS/vorbesetzung/L,808,868,-1,,0,0,2,1,22,100,1
+vorbesetzung,15,1,zufall,1,WS/vorbesetzung/R,831,891,1231,beendet,0,0,1,1,24,145,1
+vorbesetzung,15,1,jagd,1,,808,868,-1,,0,0,0,0,24,145.75,1
+vorbesetzung,16,0,lernen,0,WS/vorbesetzung/R,794,-1,835,Warnung gestoert,0,0,0,0,20,100,1
+vorbesetzung,16,0,zufall,0,WN/vorbesetzung/L,794,-1,835,Warnung gestoert,0,0,0,0,20,100,1
+vorbesetzung,16,0,jagd,0,,794,-1,-1,,0,0,0,0,20,100,1
+vorbesetzung,16,0,lernen,1,WS/vorbesetzung/R,794,-1,835,Warnung gestoert,0,0,0,0,20,100,1
+vorbesetzung,16,0,zufall,1,WN/vorbesetzung/L,794,-1,835,Warnung gestoert,0,0,0,0,20,100,1
+vorbesetzung,16,0,jagd,1,,794,-1,-1,,0,0,0,0,20,100,1
+vorbesetzung,17,1,lernen,0,WS/vorbesetzung/L,773,833,1223,beendet,0,0,2,0,24,100,1
+vorbesetzung,17,1,zufall,0,WN/vorbesetzung/R,773,833,879,beendet,1,0,0,0,37,68,0
+vorbesetzung,17,1,jagd,0,,773,833,-1,,1,0,0,0,22,100,1
+vorbesetzung,17,1,lernen,1,WS/vorbesetzung/L,773,833,1367,beendet,0,0,2,1,41,34,0
+vorbesetzung,17,1,zufall,1,WN/vorbesetzung/R,773,833,879,beendet,1,0,0,1,37,68,0
+vorbesetzung,17,1,jagd,1,,773,833,-1,,1,0,0,0,22,100,1
+vorbesetzung,18,1,lernen,0,WS/vorbesetzung/L,918,978,1148,beendet,0,0,0,0,20,134,1
+vorbesetzung,18,1,zufall,0,WS/vorbesetzung/L,918,978,1148,beendet,0,0,0,0,20,134,1
+vorbesetzung,18,1,jagd,0,,918,978,-1,,0,0,0,0,25,179.75,1
+vorbesetzung,18,1,lernen,1,WS/vorbesetzung/L,918,978,1566,beendet,0,0,2,1,41,68,0
+vorbesetzung,18,1,zufall,1,WS/vorbesetzung/L,918,978,1566,beendet,0,0,2,1,41,68,0
+vorbesetzung,18,1,jagd,1,,918,978,-1,,1,0,0,1,36,68,0
+vorbesetzung,19,0,lernen,0,WS/vorbesetzung/R,784,844,1410,beendet,0,0,2,0,36,136,0
+vorbesetzung,19,0,zufall,0,WS/vorbesetzung/R,784,844,1410,beendet,0,0,2,0,36,136,0
+vorbesetzung,19,0,jagd,0,,784,844,-1,,1,0,0,0,39,34,0
+vorbesetzung,19,0,lernen,1,WS/vorbesetzung/R,784,844,1410,beendet,0,0,2,0,36,100,1
+vorbesetzung,19,0,zufall,1,WS/vorbesetzung/R,784,844,1410,beendet,0,0,2,0,36,100,1
+vorbesetzung,19,0,jagd,1,,784,844,-1,,1,0,0,0,39,34,0
+vorbesetzung,20,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,23,100,1
+vorbesetzung,20,0,zufall,0,WN/vorbesetzung/L,-1,-1,-1,,0,0,0,0,23,100,1
+vorbesetzung,20,0,jagd,0,,-1,-1,-1,,0,0,0,0,23,100,1
+vorbesetzung,20,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,23,100,1
+vorbesetzung,20,0,zufall,1,WN/vorbesetzung/L,-1,-1,-1,,0,0,0,0,23,100,1
+vorbesetzung,20,0,jagd,1,,-1,-1,-1,,0,0,0,0,23,100,1
+vorbesetzung,21,0,lernen,0,WS/vorbesetzung/R,792,852,1453,beendet,0,0,2,0,33,100,1
+vorbesetzung,21,0,zufall,0,WN/vorbesetzung/R,783,843,1392,beendet,0,0,2,0,31,100,1
+vorbesetzung,21,0,jagd,0,,792,852,-1,,1,0,0,0,39,135.25,0
+vorbesetzung,21,0,lernen,1,WS/vorbesetzung/R,792,852,1422,beendet,0,0,2,0,36,0,0
+vorbesetzung,21,0,zufall,1,WN/vorbesetzung/R,783,843,1248,beendet,0,0,2,1,35,68,0
+vorbesetzung,21,0,jagd,1,,792,852,-1,,1,0,0,1,39,68,0
+vorbesetzung,22,0,lernen,0,WS/vorbesetzung/R,855,915,1155,beendet,1,0,1,0,14,124.75,1
+vorbesetzung,22,0,zufall,0,WS/vorbesetzung/L,855,915,1636,beendet,0,0,0,0,36,169.25,0
+vorbesetzung,22,0,jagd,0,,855,915,-1,,1,0,0,0,15,124.75,1
+vorbesetzung,22,0,lernen,1,WS/vorbesetzung/R,855,915,-1,,0,0,0,1,12,100,1
+vorbesetzung,22,0,zufall,1,WS/vorbesetzung/L,855,915,-1,,0,0,1,1,12,100,1
+vorbesetzung,22,0,jagd,1,,855,915,-1,,1,0,0,1,10,100,1
+vorbesetzung,23,1,lernen,0,WS/vorbesetzung/L,1091,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,23,1,zufall,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,23,1,jagd,0,,1091,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,23,1,lernen,1,WS/vorbesetzung/L,1091,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,23,1,zufall,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,23,1,jagd,1,,1091,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,24,0,lernen,0,WS/vorbesetzung/R,860,920,1022,beendet,1,0,0,0,41,101.25,0
+vorbesetzung,24,0,zufall,0,WN/vorbesetzung/L,860,920,1314,beendet,0,0,2,0,46,170,0
+vorbesetzung,24,0,jagd,0,,860,920,-1,,1,0,0,0,42,134.5,0
+vorbesetzung,24,0,lernen,1,WS/vorbesetzung/R,860,920,1022,beendet,1,0,0,0,41,101.25,0
+vorbesetzung,24,0,zufall,1,WN/vorbesetzung/L,860,920,1314,beendet,0,0,2,0,42,169.25,0
+vorbesetzung,24,0,jagd,1,,860,920,-1,,1,0,0,0,42,134.5,0
+vorbesetzung,25,1,lernen,0,WS/vorbesetzung/L,795,855,1324,beendet,0,0,1,0,34,68,0
+vorbesetzung,25,1,zufall,0,WN/vorbesetzung/R,818,-1,878,Warnung gestoert,0,0,0,0,36,135.25,0
+vorbesetzung,25,1,jagd,0,,795,855,-1,,0,0,0,0,36,135.25,0
+vorbesetzung,25,1,lernen,1,WS/vorbesetzung/L,795,855,1324,beendet,0,0,1,1,38,102,0
+vorbesetzung,25,1,zufall,1,WN/vorbesetzung/R,818,-1,878,Warnung gestoert,0,0,0,0,23,100,1
+vorbesetzung,25,1,jagd,1,,795,855,-1,,0,0,0,0,23,100,1
+vorbesetzung,26,1,lernen,0,WS/vorbesetzung/L,799,859,1236,beendet,0,0,2,0,24,134,1
+vorbesetzung,26,1,zufall,0,WS/vorbesetzung/L,799,859,1236,beendet,0,0,2,0,24,134,1
+vorbesetzung,26,1,jagd,0,,799,859,-1,,0,0,0,0,39,102,0
+vorbesetzung,26,1,lernen,1,WS/vorbesetzung/L,799,859,1328,beendet,0,0,2,1,48,68,0
+vorbesetzung,26,1,zufall,1,WS/vorbesetzung/L,799,859,1328,beendet,0,0,2,1,48,68,0
+vorbesetzung,26,1,jagd,1,,799,859,-1,,0,0,0,0,43,102,0
+vorbesetzung,27,0,lernen,0,WS/vorbesetzung/R,1347,1407,1487,beendet,1,0,0,0,39,136,0
+vorbesetzung,27,0,zufall,0,WS/vorbesetzung/R,1347,1407,1487,beendet,1,0,0,0,39,136,0
+vorbesetzung,27,0,jagd,0,,1347,1407,-1,,1,0,0,0,34,168,1
+vorbesetzung,27,0,lernen,1,WS/vorbesetzung/R,1347,1407,1487,beendet,1,0,0,1,29,168,1
+vorbesetzung,27,0,zufall,1,WS/vorbesetzung/R,1347,1407,1487,beendet,1,0,0,1,29,168,1
+vorbesetzung,27,0,jagd,1,,1347,1407,-1,,1,0,0,1,34,168,1
+vorbesetzung,28,0,lernen,0,WS/vorbesetzung/R,1133,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,28,0,zufall,0,WN/vorbesetzung/L,1090,1150,-1,,0,0,0,0,15,100,1
+vorbesetzung,28,0,jagd,0,,1133,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,28,0,lernen,1,WS/vorbesetzung/R,1133,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,28,0,zufall,1,WN/vorbesetzung/L,1090,1150,-1,,0,0,0,0,15,100,1
+vorbesetzung,28,0,jagd,1,,1133,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,29,0,lernen,0,WS/vorbesetzung/R,806,866,1021,beendet,1,0,0,0,41,136,0
+vorbesetzung,29,0,zufall,0,WN/vorbesetzung/R,806,866,1021,beendet,1,0,0,0,26,125.5,1
+vorbesetzung,29,0,jagd,0,,806,866,-1,,1,0,0,0,24,100,1
+vorbesetzung,29,0,lernen,1,WS/vorbesetzung/R,806,866,1075,beendet,1,0,0,1,20,100,1
+vorbesetzung,29,0,zufall,1,WN/vorbesetzung/R,806,866,1146,beendet,0,0,1,1,36,68,0
+vorbesetzung,29,0,jagd,1,,806,866,-1,,1,0,0,1,27,100,1
+vorbesetzung,30,0,lernen,0,WS/vorbesetzung/R,876,936,1124,beendet,0,0,0,0,19,100,1
+vorbesetzung,30,0,zufall,0,WS/vorbesetzung/L,877,937,-1,,0,0,2,0,20,100,1
+vorbesetzung,30,0,jagd,0,,876,936,-1,,0,0,0,0,19,100,1
+vorbesetzung,30,0,lernen,1,WS/vorbesetzung/R,876,936,1124,beendet,0,0,0,0,19,100,1
+vorbesetzung,30,0,zufall,1,WS/vorbesetzung/L,877,937,-1,,0,0,2,1,20,100,1
+vorbesetzung,30,0,jagd,1,,876,936,-1,,0,0,0,0,19,100,1
+vorbesetzung,31,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,31,0,zufall,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,31,0,jagd,0,,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,31,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,31,0,zufall,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,31,0,jagd,1,,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,32,0,lernen,0,WS/vorbesetzung/R,931,991,1047,beendet,1,0,0,0,9,100.75,1
+vorbesetzung,32,0,zufall,0,WN/vorbesetzung/L,931,991,-1,,0,0,2,0,12,101.5,1
+vorbesetzung,32,0,jagd,0,,931,991,-1,,1,0,0,0,12,101.5,1
+vorbesetzung,32,0,lernen,1,WS/vorbesetzung/R,931,991,1155,beendet,1,0,0,1,17,168,1
+vorbesetzung,32,0,zufall,1,WN/vorbesetzung/L,931,991,1400,beendet,0,0,2,1,26,173.25,1
+vorbesetzung,32,0,jagd,1,,931,991,-1,,1,0,0,1,17,168,1
+vorbesetzung,33,1,lernen,0,WS/vorbesetzung/L,968,1028,1317,beendet,0,0,2,0,32,136,0
+vorbesetzung,33,1,zufall,0,WN/vorbesetzung/R,994,1054,1636,beendet,0,0,2,0,38,102,0
+vorbesetzung,33,1,jagd,0,,968,1028,-1,,1,0,0,0,39,102,0
+vorbesetzung,33,1,lernen,1,WS/vorbesetzung/L,968,1028,1532,beendet,0,0,2,1,36,101.25,0
+vorbesetzung,33,1,zufall,1,WN/vorbesetzung/R,994,1054,1247,beendet,1,0,1,1,36,101.25,0
+vorbesetzung,33,1,jagd,1,,968,1028,-1,,1,0,0,1,36,101.25,0
+vorbesetzung,34,0,lernen,0,WS/vorbesetzung/R,912,972,1050,beendet,1,0,0,0,20,134,1
+vorbesetzung,34,0,zufall,0,WS/vorbesetzung/L,912,972,1693,beendet,0,0,0,0,38,102,0
+vorbesetzung,34,0,jagd,0,,912,972,-1,,1,0,0,0,20,134,1
+vorbesetzung,34,0,lernen,1,WS/vorbesetzung/R,912,972,-1,,0,0,0,0,12,100,1
+vorbesetzung,34,0,zufall,1,WS/vorbesetzung/L,912,972,-1,,0,0,0,0,12,100,1
+vorbesetzung,34,0,jagd,1,,912,972,-1,,1,0,0,0,12,100,1
+vorbesetzung,35,0,lernen,0,WS/vorbesetzung/R,756,816,1378,beendet,0,0,2,0,24,100,1
+vorbesetzung,35,0,zufall,0,WN/vorbesetzung/R,756,816,1325,beendet,0,0,2,0,24,100,1
+vorbesetzung,35,0,jagd,0,,756,816,-1,,1,0,0,0,22,100,1
+vorbesetzung,35,0,lernen,1,WS/vorbesetzung/R,756,816,1184,beendet,1,0,2,1,24,100,1
+vorbesetzung,35,0,zufall,1,WN/vorbesetzung/R,756,816,1325,beendet,0,0,2,1,34,106,1
+vorbesetzung,35,0,jagd,1,,756,816,-1,,1,0,0,1,22,100,1
+vorbesetzung,36,1,lernen,0,WS/vorbesetzung/L,758,818,-1,,0,0,2,0,14,134,1
+vorbesetzung,36,1,zufall,0,WN/vorbesetzung/L,777,837,-1,,0,0,2,0,15,134,1
+vorbesetzung,36,1,jagd,0,,758,818,-1,,1,0,0,0,26,102,0
+vorbesetzung,36,1,lernen,1,WS/vorbesetzung/L,758,818,1354,beendet,0,0,2,1,12,134,1
+vorbesetzung,36,1,zufall,1,WN/vorbesetzung/L,777,837,-1,,0,0,2,1,12,134,1
+vorbesetzung,36,1,jagd,1,,758,818,-1,,1,0,0,0,26,102,0
+vorbesetzung,37,0,lernen,0,WS/vorbesetzung/R,794,854,1180,beendet,1,0,2,0,36,134,1
+vorbesetzung,37,0,zufall,0,WS/vorbesetzung/R,794,854,1180,beendet,1,0,2,0,36,134,1
+vorbesetzung,37,0,jagd,0,,794,854,-1,,1,0,0,0,27,100,1
+vorbesetzung,37,0,lernen,1,WS/vorbesetzung/R,794,854,1180,beendet,1,0,2,0,36,134,1
+vorbesetzung,37,0,zufall,1,WS/vorbesetzung/R,794,854,1180,beendet,1,0,2,0,36,134,1
+vorbesetzung,37,0,jagd,1,,794,854,-1,,1,0,0,0,27,100,1
+vorbesetzung,38,0,lernen,0,WS/vorbesetzung/R,952,1012,-1,,0,0,1,0,24,134,1
+vorbesetzung,38,0,zufall,0,WS/vorbesetzung/L,952,1012,1165,beendet,0,0,2,0,24,134,1
+vorbesetzung,38,0,jagd,0,,952,1012,-1,,1,0,0,0,21,134,1
+vorbesetzung,38,0,lernen,1,WS/vorbesetzung/R,952,1012,-1,,0,0,1,1,24,134,1
+vorbesetzung,38,0,zufall,1,WS/vorbesetzung/L,952,1012,1456,beendet,0,0,2,1,36,170,0
+vorbesetzung,38,0,jagd,1,,952,1012,-1,,1,0,0,1,24,134,1
+vorbesetzung,39,1,lernen,0,WS/vorbesetzung/L,758,-1,813,Warnung gestoert,0,0,0,0,38,34,0
+vorbesetzung,39,1,zufall,0,WN/vorbesetzung/R,758,-1,813,Warnung gestoert,0,0,0,0,38,34,0
+vorbesetzung,39,1,jagd,0,,758,-1,-1,,0,0,0,0,38,34,0
+vorbesetzung,39,1,lernen,1,WS/vorbesetzung/L,758,-1,813,Warnung gestoert,0,0,0,1,41,34,0
+vorbesetzung,39,1,zufall,1,WN/vorbesetzung/R,758,-1,813,Warnung gestoert,0,0,0,1,41,34,0
+vorbesetzung,39,1,jagd,1,,758,-1,-1,,0,0,0,1,41,34,0
+vorbesetzung,40,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,40,0,zufall,0,WN/vorbesetzung/L,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,40,0,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,40,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,40,0,zufall,1,WN/vorbesetzung/L,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,40,0,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,41,1,lernen,0,WS/vorbesetzung/L,1013,1073,1468,beendet,0,0,2,0,35,34,0
+vorbesetzung,41,1,zufall,0,WS/vorbesetzung/R,973,1033,1468,beendet,1,0,2,0,25,134,1
+vorbesetzung,41,1,jagd,0,,1013,1073,-1,,1,0,0,0,23,134,1
+vorbesetzung,41,1,lernen,1,WS/vorbesetzung/L,1013,1073,1468,beendet,0,0,2,0,35,34,0
+vorbesetzung,41,1,zufall,1,WS/vorbesetzung/R,973,1033,1468,beendet,1,0,2,1,25,134,1
+vorbesetzung,41,1,jagd,1,,1013,1073,-1,,1,0,0,0,23,134,1
+vorbesetzung,42,1,lernen,0,WS/vorbesetzung/L,776,836,1222,beendet,0,0,2,0,22,100,1
+vorbesetzung,42,1,zufall,0,WS/vorbesetzung/L,776,836,1222,beendet,0,0,2,0,22,100,1
+vorbesetzung,42,1,jagd,0,,776,836,-1,,1,0,0,0,12,100,1
+vorbesetzung,42,1,lernen,1,WS/vorbesetzung/L,776,836,1389,beendet,0,0,2,1,24,100,1
+vorbesetzung,42,1,zufall,1,WS/vorbesetzung/L,776,836,1389,beendet,0,0,2,1,24,100,1
+vorbesetzung,42,1,jagd,1,,776,836,-1,,1,0,0,0,12,100,1
+vorbesetzung,43,0,lernen,0,WS/vorbesetzung/R,805,-1,820,Warnung gestoert,0,0,0,0,24,145,1
+vorbesetzung,43,0,zufall,0,WN/vorbesetzung/R,805,-1,820,Warnung gestoert,0,0,0,0,24,145,1
+vorbesetzung,43,0,jagd,0,,805,-1,-1,,0,0,0,0,24,145,1
+vorbesetzung,43,0,lernen,1,WS/vorbesetzung/R,805,-1,820,Warnung gestoert,0,0,0,0,14,100,1
+vorbesetzung,43,0,zufall,1,WN/vorbesetzung/R,805,-1,820,Warnung gestoert,0,0,0,0,14,100,1
+vorbesetzung,43,0,jagd,1,,805,-1,-1,,0,0,0,0,14,100,1
+vorbesetzung,44,0,lernen,0,WS/vorbesetzung/R,1173,-1,1207,Warnung gestoert,0,0,0,0,38,68,0
+vorbesetzung,44,0,zufall,0,WN/vorbesetzung/L,1258,1318,1881,beendet,0,0,2,0,45,34,0
+vorbesetzung,44,0,jagd,0,,1173,-1,-1,,0,0,0,0,38,68,0
+vorbesetzung,44,0,lernen,1,WS/vorbesetzung/R,1173,-1,1207,Warnung gestoert,0,0,0,1,38,68,0
+vorbesetzung,44,0,zufall,1,WN/vorbesetzung/L,1258,1318,1812,beendet,0,0,2,1,41,34,0
+vorbesetzung,44,0,jagd,1,,1173,-1,-1,,0,0,0,1,38,68,0
+vorbesetzung,45,0,lernen,0,WS/vorbesetzung/R,857,917,1540,beendet,0,0,1,0,24,100,1
+vorbesetzung,45,0,zufall,0,WS/vorbesetzung/R,857,917,1540,beendet,0,0,1,0,24,100,1
+vorbesetzung,45,0,jagd,0,,857,917,-1,,1,0,0,0,12,100,1
+vorbesetzung,45,0,lernen,1,WS/vorbesetzung/R,857,917,-1,,0,0,0,1,10,100,1
+vorbesetzung,45,0,zufall,1,WS/vorbesetzung/R,857,917,-1,,0,0,0,1,10,100,1
+vorbesetzung,45,0,jagd,1,,857,917,-1,,1,0,0,1,11,100,1
+vorbesetzung,46,1,lernen,0,WS/vorbesetzung/L,1168,-1,1185,Warnung gestoert,0,0,0,0,39,34,0
+vorbesetzung,46,1,zufall,0,WS/vorbesetzung/L,1168,-1,1185,Warnung gestoert,0,0,0,0,39,34,0
+vorbesetzung,46,1,jagd,0,,1168,-1,-1,,0,0,0,0,39,34,0
+vorbesetzung,46,1,lernen,1,WS/vorbesetzung/L,1168,-1,1185,Warnung gestoert,0,0,0,0,39,34,0
+vorbesetzung,46,1,zufall,1,WS/vorbesetzung/L,1168,-1,1185,Warnung gestoert,0,0,0,0,39,34,0
+vorbesetzung,46,1,jagd,1,,1168,-1,-1,,0,0,0,0,39,34,0
+vorbesetzung,47,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,47,0,zufall,0,WN/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,47,0,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,47,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,47,0,zufall,1,WN/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,47,0,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,48,1,lernen,0,WS/vorbesetzung/L,685,-1,714,Warnung gestoert,0,0,0,0,19,134,1
+vorbesetzung,48,1,zufall,0,WN/vorbesetzung/L,685,-1,714,Warnung gestoert,0,0,0,0,19,134,1
+vorbesetzung,48,1,jagd,0,,685,-1,-1,,0,0,0,0,19,134,1
+vorbesetzung,48,1,lernen,1,WS/vorbesetzung/L,685,-1,714,Warnung gestoert,0,0,0,0,19,134,1
+vorbesetzung,48,1,zufall,1,WN/vorbesetzung/L,685,-1,714,Warnung gestoert,0,0,0,0,19,134,1
+vorbesetzung,48,1,jagd,1,,685,-1,-1,,0,0,0,0,19,134,1
+vorbesetzung,49,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,49,0,zufall,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,49,0,jagd,0,,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,49,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,49,0,zufall,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,49,0,jagd,1,,-1,-1,-1,,0,0,0,0,13,100,1
+vorbesetzung,50,0,lernen,0,WS/vorbesetzung/R,763,-1,796,Warnung gestoert,0,0,0,0,44,67.25,0
+vorbesetzung,50,0,zufall,0,WS/vorbesetzung/L,763,-1,796,Warnung gestoert,0,0,0,0,44,67.25,0
+vorbesetzung,50,0,jagd,0,,763,-1,-1,,0,0,0,0,44,67.25,0
+vorbesetzung,50,0,lernen,1,WS/vorbesetzung/R,763,-1,796,Warnung gestoert,0,0,0,1,32,123.25,1
+vorbesetzung,50,0,zufall,1,WS/vorbesetzung/L,763,-1,796,Warnung gestoert,0,0,0,1,32,123.25,1
+vorbesetzung,50,0,jagd,1,,763,-1,-1,,0,0,0,1,32,123.25,1
+vorbesetzung,51,1,lernen,0,WS/vorbesetzung/L,995,1055,-1,,0,0,2,0,24,100,1
+vorbesetzung,51,1,zufall,0,WN/vorbesetzung/R,1032,-1,1076,Warnung gestoert,0,0,0,0,19,100,1
+vorbesetzung,51,1,jagd,0,,995,1055,-1,,1,0,0,0,19,100,1
+vorbesetzung,51,1,lernen,1,WS/vorbesetzung/L,995,1055,1612,beendet,0,0,2,1,44,68,0
+vorbesetzung,51,1,zufall,1,WN/vorbesetzung/R,1032,-1,1076,Warnung gestoert,0,0,0,1,19,100,1
+vorbesetzung,51,1,jagd,1,,995,1055,-1,,1,0,0,1,19,100,1
+vorbesetzung,52,0,lernen,0,WS/vorbesetzung/R,1019,1079,1168,beendet,1,0,0,0,39,68,0
+vorbesetzung,52,0,zufall,0,WN/vorbesetzung/L,1019,1079,1309,beendet,0,0,2,0,24,134,1
+vorbesetzung,52,0,jagd,0,,1019,1079,-1,,0,0,0,0,41,34,0
+vorbesetzung,52,0,lernen,1,WS/vorbesetzung/R,1019,1079,1519,beendet,0,0,1,1,41,135.25,0
+vorbesetzung,52,0,zufall,1,WN/vorbesetzung/L,1019,1079,1151,beendet,1,0,0,1,24,134,1
+vorbesetzung,52,0,jagd,1,,1019,1079,-1,,1,0,0,1,24,124.75,1
+vorbesetzung,53,0,lernen,0,WS/vorbesetzung/R,965,-1,1023,Warnung gestoert,0,0,0,0,12,100,1
+vorbesetzung,53,0,zufall,0,WS/vorbesetzung/R,965,-1,1023,Warnung gestoert,0,0,0,0,12,100,1
+vorbesetzung,53,0,jagd,0,,965,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,53,0,lernen,1,WS/vorbesetzung/R,965,-1,1023,Warnung gestoert,0,0,0,0,12,100,1
+vorbesetzung,53,0,zufall,1,WS/vorbesetzung/R,965,-1,1023,Warnung gestoert,0,0,0,0,12,100,1
+vorbesetzung,53,0,jagd,1,,965,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,54,0,lernen,0,WS/vorbesetzung/R,996,1056,-1,,0,0,1,0,24,100,1
+vorbesetzung,54,0,zufall,0,WS/vorbesetzung/L,996,1056,1577,beendet,0,0,2,0,32,68,0
+vorbesetzung,54,0,jagd,0,,996,1056,-1,,1,0,0,0,24,100,1
+vorbesetzung,54,0,lernen,1,WS/vorbesetzung/R,996,1056,1323,beendet,1,0,0,1,36,68,0
+vorbesetzung,54,0,zufall,1,WS/vorbesetzung/L,996,1056,1366,beendet,0,0,2,1,24,100,1
+vorbesetzung,54,0,jagd,1,,996,1056,-1,,1,0,0,1,36,68,0
+vorbesetzung,55,0,lernen,0,WS/vorbesetzung/R,930,990,1071,beendet,1,0,0,0,23,134,1
+vorbesetzung,55,0,zufall,0,WN/vorbesetzung/R,930,990,1071,beendet,1,0,0,0,24,134,1
+vorbesetzung,55,0,jagd,0,,930,990,-1,,0,0,0,0,18,134,1
+vorbesetzung,55,0,lernen,1,WS/vorbesetzung/R,930,990,-1,,0,0,0,1,12,132.25,1
+vorbesetzung,55,0,zufall,1,WN/vorbesetzung/R,930,990,1005,beendet,1,0,0,1,12,132.25,1
+vorbesetzung,55,0,jagd,1,,930,990,-1,,1,0,0,1,11,132.25,1
+vorbesetzung,56,0,lernen,0,WS/vorbesetzung/R,874,934,1142,beendet,0,0,0,0,36,34,0
+vorbesetzung,56,0,zufall,0,WN/vorbesetzung/L,874,934,1317,beendet,0,0,2,0,24,100,1
+vorbesetzung,56,0,jagd,0,,874,934,-1,,0,0,0,0,33,68,0
+vorbesetzung,56,0,lernen,1,WS/vorbesetzung/R,874,934,1366,beendet,0,0,2,1,29,168,1
+vorbesetzung,56,0,zufall,1,WN/vorbesetzung/L,874,934,1073,beendet,1,0,2,0,20,100,1
+vorbesetzung,56,0,jagd,1,,874,934,-1,,1,0,0,0,27,115.75,1
+vorbesetzung,57,1,lernen,0,WS/vorbesetzung/L,792,852,1217,beendet,0,0,2,0,24,100,1
+vorbesetzung,57,1,zufall,0,WN/vorbesetzung/R,792,852,887,beendet,1,0,0,0,12,100,1
+vorbesetzung,57,1,jagd,0,,792,852,-1,,1,0,0,0,12,100,1
+vorbesetzung,57,1,lernen,1,WS/vorbesetzung/L,792,852,1414,beendet,0,0,2,1,24,100,1
+vorbesetzung,57,1,zufall,1,WN/vorbesetzung/R,792,852,887,beendet,1,0,0,0,12,100,1
+vorbesetzung,57,1,jagd,1,,792,852,-1,,1,0,0,0,12,100,1
+vorbesetzung,58,0,lernen,0,WS/vorbesetzung/R,786,846,1328,beendet,0,0,2,0,30,100,1
+vorbesetzung,58,0,zufall,0,WS/vorbesetzung/L,786,846,1567,beendet,0,0,2,0,32,68,0
+vorbesetzung,58,0,jagd,0,,786,846,-1,,0,0,0,0,29,100,1
+vorbesetzung,58,0,lernen,1,WS/vorbesetzung/R,786,846,1367,beendet,0,0,2,0,36,68,0
+vorbesetzung,58,0,zufall,1,WS/vorbesetzung/L,786,846,1567,beendet,0,0,2,1,38,34,0
+vorbesetzung,58,0,jagd,1,,786,846,-1,,0,0,0,0,29,100,1
+vorbesetzung,59,0,lernen,0,WS/vorbesetzung/R,786,846,1501,beendet,0,0,2,0,48,34,0
+vorbesetzung,59,0,zufall,0,WS/vorbesetzung/R,786,846,1501,beendet,0,0,2,0,48,34,0
+vorbesetzung,59,0,jagd,0,,786,846,-1,,1,0,0,0,50,34,0
+vorbesetzung,59,0,lernen,1,WS/vorbesetzung/R,786,846,1330,beendet,0,0,2,0,47,34,0
+vorbesetzung,59,0,zufall,1,WS/vorbesetzung/R,786,846,1330,beendet,0,0,2,0,47,34,0
+vorbesetzung,59,0,jagd,1,,786,846,-1,,1,0,0,0,48,34,0
+vorbesetzung,60,0,lernen,0,WS/vorbesetzung/R,786,-1,819,Warnung gestoert,0,0,0,0,24,134,1
+vorbesetzung,60,0,zufall,0,WN/vorbesetzung/L,786,-1,819,Warnung gestoert,0,0,0,0,24,134,1
+vorbesetzung,60,0,jagd,0,,786,-1,-1,,0,0,0,0,24,134,1
+vorbesetzung,60,0,lernen,1,WS/vorbesetzung/R,786,-1,819,Warnung gestoert,0,0,0,1,16,100,1
+vorbesetzung,60,0,zufall,1,WN/vorbesetzung/L,786,-1,819,Warnung gestoert,0,0,0,1,16,100,1
+vorbesetzung,60,0,jagd,1,,786,-1,-1,,0,0,0,1,16,100,1
+vorbesetzung,61,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,61,0,zufall,0,WN/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,61,0,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,61,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,61,0,zufall,1,WN/vorbesetzung/R,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,61,0,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,62,1,lernen,0,WS/vorbesetzung/L,788,848,1235,beendet,0,0,2,0,24,100,1
+vorbesetzung,62,1,zufall,0,WS/vorbesetzung/L,788,848,1235,beendet,0,0,2,0,24,100,1
+vorbesetzung,62,1,jagd,0,,788,848,-1,,1,0,0,0,13,100,1
+vorbesetzung,62,1,lernen,1,WS/vorbesetzung/L,788,848,1404,beendet,0,0,2,1,24,100,1
+vorbesetzung,62,1,zufall,1,WS/vorbesetzung/L,788,848,1404,beendet,0,0,2,1,24,100,1
+vorbesetzung,62,1,jagd,1,,788,848,-1,,1,0,0,0,13,100,1
+vorbesetzung,63,1,lernen,0,WS/vorbesetzung/L,838,-1,868,Warnung gestoert,0,0,0,0,33,68,0
+vorbesetzung,63,1,zufall,0,WS/vorbesetzung/R,838,-1,868,Warnung gestoert,0,0,0,0,33,68,0
+vorbesetzung,63,1,jagd,0,,838,-1,-1,,0,0,0,0,33,68,0
+vorbesetzung,63,1,lernen,1,WS/vorbesetzung/L,838,-1,868,Warnung gestoert,0,0,0,1,14,100,1
+vorbesetzung,63,1,zufall,1,WS/vorbesetzung/R,838,-1,868,Warnung gestoert,0,0,0,1,14,100,1
+vorbesetzung,63,1,jagd,1,,838,-1,-1,,0,0,0,1,14,100,1
+vorbesetzung,64,1,lernen,0,WS/vorbesetzung/L,884,-1,919,Warnung gestoert,0,0,0,0,12,100,1
+vorbesetzung,64,1,zufall,0,WN/vorbesetzung/L,884,-1,919,Warnung gestoert,0,0,0,0,12,100,1
+vorbesetzung,64,1,jagd,0,,884,-1,-1,,0,0,0,0,12,100,1
+vorbesetzung,64,1,lernen,1,WS/vorbesetzung/L,884,-1,919,Warnung gestoert,0,0,0,1,12,100,1
+vorbesetzung,64,1,zufall,1,WN/vorbesetzung/L,884,-1,919,Warnung gestoert,0,0,0,1,12,100,1
+vorbesetzung,64,1,jagd,1,,884,-1,-1,,0,0,0,1,12,100,1
+vorbesetzung,65,0,lernen,0,WS/vorbesetzung/R,801,-1,846,Warnung gestoert,0,0,0,0,37,136,0
+vorbesetzung,65,0,zufall,0,WN/vorbesetzung/R,801,-1,846,Warnung gestoert,0,0,0,0,37,136,0
+vorbesetzung,65,0,jagd,0,,801,-1,-1,,0,0,0,0,37,136,0
+vorbesetzung,65,0,lernen,1,WS/vorbesetzung/R,801,-1,846,Warnung gestoert,0,0,0,1,16,100,1
+vorbesetzung,65,0,zufall,1,WN/vorbesetzung/R,801,-1,846,Warnung gestoert,0,0,0,1,16,100,1
+vorbesetzung,65,0,jagd,1,,801,-1,-1,,0,0,0,1,16,100,1
+vorbesetzung,66,0,lernen,0,WS/vorbesetzung/R,894,954,1089,beendet,1,0,1,0,24,100,1
+vorbesetzung,66,0,zufall,0,WS/vorbesetzung/L,894,954,1472,beendet,0,0,2,0,38,0,0
+vorbesetzung,66,0,jagd,0,,894,954,-1,,1,0,0,0,36,100,1
+vorbesetzung,66,0,lernen,1,WS/vorbesetzung/R,894,954,1089,beendet,1,0,1,0,24,100,1
+vorbesetzung,66,0,zufall,1,WS/vorbesetzung/L,894,954,1472,beendet,0,0,2,0,38,0,0
+vorbesetzung,66,0,jagd,1,,894,954,-1,,1,0,0,0,36,100,1
+vorbesetzung,67,1,lernen,0,WS/vorbesetzung/L,831,891,1185,beendet,0,0,2,0,21,100,1
+vorbesetzung,67,1,zufall,0,WS/vorbesetzung/R,831,891,1362,beendet,0,0,1,0,38,68,0
+vorbesetzung,67,1,jagd,0,,831,891,-1,,1,0,0,0,19,100,1
+vorbesetzung,67,1,lernen,1,WS/vorbesetzung/L,831,891,1347,beendet,0,0,2,1,28,100,1
+vorbesetzung,67,1,zufall,1,WS/vorbesetzung/R,831,891,1362,beendet,0,0,1,0,37,34,0
+vorbesetzung,67,1,jagd,1,,831,891,-1,,1,0,0,1,19,100,1
+vorbesetzung,68,1,lernen,0,WS/vorbesetzung/L,725,-1,762,Warnung gestoert,0,0,0,0,28,100,1
+vorbesetzung,68,1,zufall,0,WN/vorbesetzung/L,725,-1,762,Warnung gestoert,0,0,0,0,28,100,1
+vorbesetzung,68,1,jagd,0,,725,-1,-1,,0,0,0,0,28,100,1
+vorbesetzung,68,1,lernen,1,WS/vorbesetzung/L,725,-1,762,Warnung gestoert,0,0,0,1,28,100,1
+vorbesetzung,68,1,zufall,1,WN/vorbesetzung/L,725,-1,762,Warnung gestoert,0,0,0,1,28,100,1
+vorbesetzung,68,1,jagd,1,,725,-1,-1,,0,0,0,1,28,100,1
+vorbesetzung,69,0,lernen,0,WS/vorbesetzung/R,991,1051,1564,beendet,0,0,2,0,36,134,1
+vorbesetzung,69,0,zufall,0,WN/vorbesetzung/R,991,1051,1509,beendet,0,0,2,0,39,68,0
+vorbesetzung,69,0,jagd,0,,991,1051,-1,,1,0,0,0,41,102,0
+vorbesetzung,69,0,lernen,1,WS/vorbesetzung/R,991,1051,1474,beendet,0,0,1,1,43,68,0
+vorbesetzung,69,0,zufall,1,WN/vorbesetzung/R,991,1051,1499,beendet,0,0,2,1,46,34,0
+vorbesetzung,69,0,jagd,1,,991,1051,-1,,1,0,0,0,31,134,1
+vorbesetzung,70,1,lernen,0,WS/vorbesetzung/L,1041,1101,1609,beendet,0,0,2,0,28,168,1
+vorbesetzung,70,1,zufall,0,WS/vorbesetzung/L,1041,1101,1609,beendet,0,0,2,0,28,168,1
+vorbesetzung,70,1,jagd,0,,1041,1101,-1,,1,0,0,0,21,134,1
+vorbesetzung,70,1,lernen,1,WS/vorbesetzung/L,1041,1101,1676,beendet,0,0,2,1,35,68,0
+vorbesetzung,70,1,zufall,1,WS/vorbesetzung/L,1041,1101,1676,beendet,0,0,2,1,35,68,0
+vorbesetzung,70,1,jagd,1,,1041,1101,-1,,1,0,0,0,21,134,1
+vorbesetzung,71,0,lernen,0,WS/vorbesetzung/R,847,907,1224,beendet,0,0,1,0,26,134,1
+vorbesetzung,71,0,zufall,0,WS/vorbesetzung/R,847,907,1224,beendet,0,0,1,0,26,134,1
+vorbesetzung,71,0,jagd,0,,847,907,-1,,1,0,0,0,30,168,1
+vorbesetzung,71,0,lernen,1,WS/vorbesetzung/R,847,907,1372,beendet,0,0,1,1,35,101.25,0
+vorbesetzung,71,0,zufall,1,WS/vorbesetzung/R,847,907,1372,beendet,0,0,1,1,35,101.25,0
+vorbesetzung,71,0,jagd,1,,847,907,-1,,1,0,0,0,23,100,1
+vorbesetzung,72,1,lernen,0,WS/vorbesetzung/L,788,848,1313,beendet,0,0,1,0,31,68,0
+vorbesetzung,72,1,zufall,0,WN/vorbesetzung/L,801,861,1413,beendet,0,0,1,0,36,68,0
+vorbesetzung,72,1,jagd,0,,788,848,-1,,0,0,0,0,24,100,1
+vorbesetzung,72,1,lernen,1,WS/vorbesetzung/L,788,848,1313,beendet,0,0,1,0,31,68,0
+vorbesetzung,72,1,zufall,1,WN/vorbesetzung/L,801,861,1413,beendet,0,0,1,0,36,68,0
+vorbesetzung,72,1,jagd,1,,788,848,-1,,0,0,0,0,24,100,1
+vorbesetzung,73,1,lernen,0,WS/vorbesetzung/L,1182,-1,1219,Warnung gestoert,0,0,0,0,40,68,0
+vorbesetzung,73,1,zufall,0,WN/vorbesetzung/R,1182,-1,1219,Warnung gestoert,0,0,0,0,40,68,0
+vorbesetzung,73,1,jagd,0,,1182,-1,-1,,0,0,0,0,40,68,0
+vorbesetzung,73,1,lernen,1,WS/vorbesetzung/L,1182,-1,1219,Warnung gestoert,0,0,0,1,28,118.75,1
+vorbesetzung,73,1,zufall,1,WN/vorbesetzung/R,1182,-1,1219,Warnung gestoert,0,0,0,1,28,118.75,1
+vorbesetzung,73,1,jagd,1,,1182,-1,-1,,0,0,0,1,28,118.75,1
+vorbesetzung,74,1,lernen,0,WS/vorbesetzung/L,776,836,1398,beendet,0,0,2,0,27,134,1
+vorbesetzung,74,1,zufall,0,WS/vorbesetzung/L,776,836,1398,beendet,0,0,2,0,27,134,1
+vorbesetzung,74,1,jagd,0,,776,836,-1,,1,0,0,0,24,134,1
+vorbesetzung,74,1,lernen,1,WS/vorbesetzung/L,776,836,1266,beendet,0,0,2,1,24,134,1
+vorbesetzung,74,1,zufall,1,WS/vorbesetzung/L,776,836,1266,beendet,0,0,2,1,24,134,1
+vorbesetzung,74,1,jagd,1,,776,836,-1,,1,0,0,0,12,134,1
+vorbesetzung,75,1,lernen,0,WS/vorbesetzung/L,798,858,1392,beendet,0,0,2,0,38,68,0
+vorbesetzung,75,1,zufall,0,WS/vorbesetzung/R,814,874,898,beendet,1,0,0,0,36,68,0
+vorbesetzung,75,1,jagd,0,,798,858,-1,,1,0,0,0,25,134,1
+vorbesetzung,75,1,lernen,1,WS/vorbesetzung/L,798,858,1392,beendet,0,0,2,1,36,134,1
+vorbesetzung,75,1,zufall,1,WS/vorbesetzung/R,814,874,898,beendet,1,0,0,0,36,34,0
+vorbesetzung,75,1,jagd,1,,798,858,-1,,1,0,0,0,25,134,1
+vorbesetzung,76,0,lernen,0,WS/vorbesetzung/R,1163,-1,1222,Warnung gestoert,0,0,0,0,39,136,0
+vorbesetzung,76,0,zufall,0,WN/vorbesetzung/L,761,821,1381,beendet,0,0,2,0,36,100,1
+vorbesetzung,76,0,jagd,0,,1163,-1,-1,,0,0,0,0,39,136,0
+vorbesetzung,76,0,lernen,1,WS/vorbesetzung/R,1163,-1,1222,Warnung gestoert,0,0,0,0,28,134,1
+vorbesetzung,76,0,zufall,1,WN/vorbesetzung/L,761,821,1381,beendet,0,0,2,1,48,68,0
+vorbesetzung,76,0,jagd,1,,1163,-1,-1,,0,0,0,0,28,134,1
+vorbesetzung,77,0,lernen,0,WS/vorbesetzung/R,859,919,1128,beendet,1,0,0,0,12,134,1
+vorbesetzung,77,0,zufall,0,WN/vorbesetzung/R,859,919,1629,beendet,0,0,1,0,24,134,1
+vorbesetzung,77,0,jagd,0,,859,919,-1,,0,0,0,0,26,168,1
+vorbesetzung,77,0,lernen,1,WS/vorbesetzung/R,859,919,-1,,0,0,0,1,9,100,1
+vorbesetzung,77,0,zufall,1,WN/vorbesetzung/R,859,919,960,beendet,1,0,0,1,9,100,1
+vorbesetzung,77,0,jagd,1,,859,919,-1,,1,0,0,1,9,100,1
+vorbesetzung,78,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,78,0,zufall,0,WS/vorbesetzung/L,-1,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,78,0,jagd,0,,-1,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,78,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,78,0,zufall,1,WS/vorbesetzung/L,-1,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,78,0,jagd,1,,-1,-1,-1,,0,0,0,0,15,100,1
+vorbesetzung,79,0,lernen,0,WS/vorbesetzung/R,776,836,1513,beendet,0,0,2,0,43,68,0
+vorbesetzung,79,0,zufall,0,WS/vorbesetzung/R,776,836,1513,beendet,0,0,2,0,43,68,0
+vorbesetzung,79,0,jagd,0,,776,836,-1,,1,0,0,0,36,68,0
+vorbesetzung,79,0,lernen,1,WS/vorbesetzung/R,776,836,1513,beendet,0,0,2,1,43,68,0
+vorbesetzung,79,0,zufall,1,WS/vorbesetzung/R,776,836,1513,beendet,0,0,2,1,43,68,0
+vorbesetzung,79,0,jagd,1,,776,836,-1,,1,0,0,0,36,68,0
+vorbesetzung,80,1,lernen,0,WS/vorbesetzung/L,973,-1,1033,Warnung gestoert,0,0,0,0,36,169.25,0
+vorbesetzung,80,1,zufall,0,WN/vorbesetzung/L,973,-1,1033,Warnung gestoert,0,0,0,0,36,169.25,0
+vorbesetzung,80,1,jagd,0,,973,-1,-1,,0,0,0,0,36,169.25,0
+vorbesetzung,80,1,lernen,1,WS/vorbesetzung/L,973,-1,1025,Warnung gestoert,0,0,0,1,38,68,0
+vorbesetzung,80,1,zufall,1,WN/vorbesetzung/L,973,-1,1025,Warnung gestoert,0,0,0,1,38,68,0
+vorbesetzung,80,1,jagd,1,,973,-1,-1,,0,0,0,1,38,68,0
+vorbesetzung,81,0,lernen,0,WS/vorbesetzung/R,1118,1178,1489,beendet,0,0,2,0,48,68,0
+vorbesetzung,81,0,zufall,0,WS/vorbesetzung/R,1118,1178,1489,beendet,0,0,2,0,48,68,0
+vorbesetzung,81,0,jagd,0,,1118,1178,-1,,1,0,0,0,37,134,1
+vorbesetzung,81,0,lernen,1,WS/vorbesetzung/R,1118,1178,-1,,0,0,2,1,27,100,1
+vorbesetzung,81,0,zufall,1,WS/vorbesetzung/R,1118,1178,-1,,0,0,2,1,27,100,1
+vorbesetzung,81,0,jagd,1,,1118,1178,-1,,1,0,0,1,28,100,1
+vorbesetzung,82,0,lernen,0,WS/vorbesetzung/R,969,1029,1536,beendet,0,0,1,0,36,102,0
+vorbesetzung,82,0,zufall,0,WS/vorbesetzung/L,969,1029,1473,beendet,0,0,2,0,33,134,1
+vorbesetzung,82,0,jagd,0,,969,1029,-1,,0,0,0,0,34,68,0
+vorbesetzung,82,0,lernen,1,WS/vorbesetzung/R,969,1029,1536,beendet,0,0,1,0,29,102,0
+vorbesetzung,82,0,zufall,1,WS/vorbesetzung/L,969,1029,1473,beendet,0,0,2,0,33,134,1
+vorbesetzung,82,0,jagd,1,,969,1029,-1,,0,0,0,0,34,68,0
+vorbesetzung,83,1,lernen,0,WS/vorbesetzung/L,853,913,1157,beendet,0,0,2,0,39,68,0
+vorbesetzung,83,1,zufall,0,WN/vorbesetzung/R,913,973,1373,beendet,0,0,2,0,36,135.25,0
+vorbesetzung,83,1,jagd,0,,853,913,-1,,1,0,0,0,38,68,0
+vorbesetzung,83,1,lernen,1,WS/vorbesetzung/L,853,913,1437,beendet,0,0,2,1,28,134,1
+vorbesetzung,83,1,zufall,1,WN/vorbesetzung/R,913,973,1373,beendet,0,0,2,1,24,100,1
+vorbesetzung,83,1,jagd,1,,853,913,-1,,1,0,0,0,18,100,1
+vorbesetzung,84,1,lernen,0,WS/vorbesetzung/L,744,-1,779,Warnung gestoert,0,0,0,0,37,68,0
+vorbesetzung,84,1,zufall,0,WN/vorbesetzung/L,744,-1,779,Warnung gestoert,0,0,0,0,37,68,0
+vorbesetzung,84,1,jagd,0,,744,-1,-1,,0,0,0,0,37,68,0
+vorbesetzung,84,1,lernen,1,WS/vorbesetzung/L,744,-1,779,Warnung gestoert,0,0,0,1,37,68,0
+vorbesetzung,84,1,zufall,1,WN/vorbesetzung/L,744,-1,779,Warnung gestoert,0,0,0,1,37,68,0
+vorbesetzung,84,1,jagd,1,,744,-1,-1,,0,0,0,1,37,68,0
+vorbesetzung,85,1,lernen,0,WS/vorbesetzung/L,791,851,1171,beendet,0,0,2,0,22,100,1
+vorbesetzung,85,1,zufall,0,WS/vorbesetzung/R,791,851,888,beendet,1,0,0,0,34,68,0
+vorbesetzung,85,1,jagd,0,,791,851,-1,,1,0,0,0,13,100,1
+vorbesetzung,85,1,lernen,1,WS/vorbesetzung/L,791,851,1364,beendet,0,0,2,1,25,100,1
+vorbesetzung,85,1,zufall,1,WS/vorbesetzung/R,791,851,888,beendet,1,0,0,1,34,68,0
+vorbesetzung,85,1,jagd,1,,791,851,-1,,1,0,0,0,13,100,1
+vorbesetzung,86,0,lernen,0,WS/vorbesetzung/R,758,818,1160,beendet,0,0,1,0,27,102,0
+vorbesetzung,86,0,zufall,0,WS/vorbesetzung/L,758,818,1004,beendet,1,0,0,0,14,100,1
+vorbesetzung,86,0,jagd,0,,758,818,-1,,1,0,0,0,15,100,1
+vorbesetzung,86,0,lernen,1,WS/vorbesetzung/R,758,818,1051,beendet,0,0,1,1,24,134,1
+vorbesetzung,86,0,zufall,1,WS/vorbesetzung/L,758,818,1311,beendet,0,0,1,1,24,134,1
+vorbesetzung,86,0,jagd,1,,758,818,-1,,0,0,0,1,25,134,1
+vorbesetzung,87,0,lernen,0,WS/vorbesetzung/R,859,919,1145,beendet,1,0,0,0,15,125.5,1
+vorbesetzung,87,0,zufall,0,WN/vorbesetzung/R,859,919,1562,beendet,0,0,2,0,36,169.25,0
+vorbesetzung,87,0,jagd,0,,859,919,-1,,1,0,0,0,13,125.5,1
+vorbesetzung,87,0,lernen,1,WS/vorbesetzung/R,859,919,-1,,0,0,0,1,12,100,1
+vorbesetzung,87,0,zufall,1,WN/vorbesetzung/R,859,919,960,beendet,1,0,0,1,10,100,1
+vorbesetzung,87,0,jagd,1,,859,919,-1,,1,0,0,1,10,100,1
+vorbesetzung,88,1,lernen,0,WS/vorbesetzung/L,701,761,1227,beendet,0,0,1,0,43,34,0
+vorbesetzung,88,1,zufall,0,WN/vorbesetzung/L,701,761,1285,beendet,0,0,1,0,38,34,0
+vorbesetzung,88,1,jagd,0,,701,761,-1,,1,0,0,0,24,100,1
+vorbesetzung,88,1,lernen,1,WS/vorbesetzung/L,701,761,1227,beendet,0,0,1,0,43,34,0
+vorbesetzung,88,1,zufall,1,WN/vorbesetzung/L,701,761,1285,beendet,0,0,1,1,39,68,0
+vorbesetzung,88,1,jagd,1,,701,761,-1,,0,0,0,0,37,34,0
+vorbesetzung,89,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,9,100,1
+vorbesetzung,89,0,zufall,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,9,100,1
+vorbesetzung,89,0,jagd,0,,-1,-1,-1,,0,0,0,0,9,100,1
+vorbesetzung,89,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,9,100,1
+vorbesetzung,89,0,zufall,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,9,100,1
+vorbesetzung,89,0,jagd,1,,-1,-1,-1,,0,0,0,0,9,100,1
+vorbesetzung,90,1,lernen,0,WS/vorbesetzung/L,797,857,1201,beendet,0,0,2,0,21,134,1
+vorbesetzung,90,1,zufall,0,WS/vorbesetzung/L,797,857,1201,beendet,0,0,2,0,21,134,1
+vorbesetzung,90,1,jagd,0,,797,857,-1,,1,0,0,0,35,168.5,0
+vorbesetzung,90,1,lernen,1,WS/vorbesetzung/L,797,857,1258,beendet,0,0,2,1,24,134,1
+vorbesetzung,90,1,zufall,1,WS/vorbesetzung/L,797,857,1258,beendet,0,0,2,1,24,134,1
+vorbesetzung,90,1,jagd,1,,797,857,-1,,1,0,0,1,33,102,0
+vorbesetzung,91,1,lernen,0,WS/vorbesetzung/L,771,831,1265,beendet,1,0,0,0,33,100,1
+vorbesetzung,91,1,zufall,0,WN/vorbesetzung/R,771,831,910,beendet,1,0,0,0,38,134.5,0
+vorbesetzung,91,1,jagd,0,,771,831,-1,,1,0,0,0,42,68,0
+vorbesetzung,91,1,lernen,1,WS/vorbesetzung/L,771,831,1265,beendet,1,0,0,1,33,100,1
+vorbesetzung,91,1,zufall,1,WN/vorbesetzung/R,771,831,910,beendet,1,0,0,0,24,100,1
+vorbesetzung,91,1,jagd,1,,771,831,-1,,1,0,0,0,24,100,1
+vorbesetzung,92,1,lernen,0,WS/vorbesetzung/L,782,842,-1,,0,0,2,0,12,100.75,1
+vorbesetzung,92,1,zufall,0,WN/vorbesetzung/L,855,-1,915,Warnung gestoert,0,0,0,0,24,134,1
+vorbesetzung,92,1,jagd,0,,782,842,-1,,0,0,0,0,24,134,1
+vorbesetzung,92,1,lernen,1,WS/vorbesetzung/L,782,842,1237,beendet,0,0,2,1,12,134,1
+vorbesetzung,92,1,zufall,1,WN/vorbesetzung/L,855,-1,915,Warnung gestoert,0,0,0,1,13,134,1
+vorbesetzung,92,1,jagd,1,,782,842,-1,,1,0,0,1,13,134,1
+vorbesetzung,93,0,lernen,0,WS/vorbesetzung/R,766,826,1425,beendet,0,0,2,0,38,102,0
+vorbesetzung,93,0,zufall,0,WS/vorbesetzung/R,766,826,1425,beendet,0,0,2,0,38,102,0
+vorbesetzung,93,0,jagd,0,,766,826,-1,,1,0,0,0,24,100,1
+vorbesetzung,93,0,lernen,1,WS/vorbesetzung/R,766,826,1182,beendet,0,0,2,0,29,100,1
+vorbesetzung,93,0,zufall,1,WS/vorbesetzung/R,766,826,1182,beendet,0,0,2,0,29,100,1
+vorbesetzung,93,0,jagd,1,,766,826,-1,,1,0,0,1,36,68,0
+vorbesetzung,94,1,lernen,0,WS/vorbesetzung/L,824,884,1309,beendet,0,0,2,0,24,134,1
+vorbesetzung,94,1,zufall,0,WS/vorbesetzung/L,824,884,1309,beendet,0,0,2,0,24,134,1
+vorbesetzung,94,1,jagd,0,,824,884,-1,,1,0,0,0,36,102,0
+vorbesetzung,94,1,lernen,1,WS/vorbesetzung/L,824,884,1519,beendet,0,0,2,1,25,182,1
+vorbesetzung,94,1,zufall,1,WS/vorbesetzung/L,824,884,1519,beendet,0,0,2,1,25,182,1
+vorbesetzung,94,1,jagd,1,,824,884,-1,,1,0,0,0,35,102,0
+vorbesetzung,95,0,lernen,0,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,14,100,1
+vorbesetzung,95,0,zufall,0,WN/vorbesetzung/R,-1,-1,-1,,0,0,0,0,14,100,1
+vorbesetzung,95,0,jagd,0,,-1,-1,-1,,0,0,0,0,14,100,1
+vorbesetzung,95,0,lernen,1,WS/vorbesetzung/R,-1,-1,-1,,0,0,0,0,14,100,1
+vorbesetzung,95,0,zufall,1,WN/vorbesetzung/R,-1,-1,-1,,0,0,0,0,14,100,1
+vorbesetzung,95,0,jagd,1,,-1,-1,-1,,0,0,0,0,14,100,1
+vorbesetzung,96,1,lernen,0,WS/vorbesetzung/L,791,851,1451,beendet,0,0,2,0,25,134,1
+vorbesetzung,96,1,zufall,0,WN/vorbesetzung/L,791,851,1514,beendet,0,0,2,0,34,134,1
+vorbesetzung,96,1,jagd,0,,791,851,-1,,1,0,0,0,35,170,0
+vorbesetzung,96,1,lernen,1,WS/vorbesetzung/L,791,851,1451,beendet,0,0,2,0,25,134,1
+vorbesetzung,96,1,zufall,1,WN/vorbesetzung/L,791,851,1514,beendet,0,0,2,0,34,134,1
+vorbesetzung,96,1,jagd,1,,791,851,-1,,1,0,0,0,26,168,1
+vorbesetzung,97,1,lernen,0,WS/vorbesetzung/L,1244,1304,1796,beendet,0,0,0,0,38,135.25,0
+vorbesetzung,97,1,zufall,0,WS/vorbesetzung/R,1337,1397,1851,beendet,0,0,2,0,40,102,0
+vorbesetzung,97,1,jagd,0,,1244,1304,-1,,1,0,0,0,34,136,0
+vorbesetzung,97,1,lernen,1,WS/vorbesetzung/L,1244,1304,1812,beendet,0,0,0,1,40,102,0
+vorbesetzung,97,1,zufall,1,WS/vorbesetzung/R,1337,1397,1660,beendet,0,0,2,1,39,102,0
+vorbesetzung,97,1,jagd,1,,1244,1304,-1,,1,0,0,0,34,136,0
+vorbesetzung,98,0,lernen,0,WS/vorbesetzung/R,1036,-1,1061,Warnung gestoert,0,0,0,0,24,168,1
+vorbesetzung,98,0,zufall,0,WS/vorbesetzung/L,964,1024,1499,beendet,0,0,2,0,15,168,1
+vorbesetzung,98,0,jagd,0,,1036,-1,-1,,0,0,0,0,24,168,1
+vorbesetzung,98,0,lernen,1,WS/vorbesetzung/R,1036,-1,1061,Warnung gestoert,0,0,0,1,24,201.25,1
+vorbesetzung,98,0,zufall,1,WS/vorbesetzung/L,964,1024,1499,beendet,0,0,2,1,36,169.25,0
+vorbesetzung,98,0,jagd,1,,1036,-1,-1,,0,0,0,1,24,201.25,1
+vorbesetzung,99,1,lernen,0,WS/vorbesetzung/L,869,929,1151,beendet,0,0,2,0,22,100,1
+vorbesetzung,99,1,zufall,0,WN/vorbesetzung/R,869,929,1276,beendet,0,0,1,0,25,100,1
+vorbesetzung,99,1,jagd,0,,869,929,-1,,1,0,0,0,37,102,0
+vorbesetzung,99,1,lernen,1,WS/vorbesetzung/L,869,929,1430,beendet,0,0,2,1,39,68,0
+vorbesetzung,99,1,zufall,1,WN/vorbesetzung/R,869,929,1415,beendet,0,0,2,0,36,0,0
+vorbesetzung,99,1,jagd,1,,869,929,-1,,1,0,0,1,18,100,1
+vorbesetzung,100,0,lernen,0,WS/vorbesetzung/R,762,822,1227,beendet,0,0,2,0,27,134,1
+vorbesetzung,100,0,zufall,0,WN/vorbesetzung/L,762,822,1061,beendet,0,0,2,0,19,100,1
+vorbesetzung,100,0,jagd,0,,762,822,-1,,1,0,0,0,14,100,1
+vorbesetzung,100,0,lernen,1,WS/vorbesetzung/R,762,822,1023,beendet,0,0,1,1,27,100,1
+vorbesetzung,100,0,zufall,1,WN/vorbesetzung/L,762,822,1265,beendet,0,0,2,1,36,68,0
+vorbesetzung,100,0,jagd,1,,762,822,-1,,1,0,0,1,24,100,1
+gegenlauf,1,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,16,134,1
+gegenlauf,1,1,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,16,134,1
+gegenlauf,1,1,jagd,0,,-1,-1,-1,,0,0,0,0,16,134,1
+gegenlauf,1,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,16,134,1
+gegenlauf,1,1,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,16,134,1
+gegenlauf,1,1,jagd,1,,-1,-1,-1,,0,0,0,0,16,134,1
+gegenlauf,2,0,lernen,0,WS/gegenlauf/R,1056,-1,1091,Warnung gestoert,0,0,0,0,35,102,0
+gegenlauf,2,0,zufall,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,35,102,0
+gegenlauf,2,0,jagd,0,,1056,-1,-1,,0,0,0,0,35,102,0
+gegenlauf,2,0,lernen,1,WS/gegenlauf/R,1056,-1,1091,Warnung gestoert,0,0,0,0,35,102,0
+gegenlauf,2,0,zufall,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,35,102,0
+gegenlauf,2,0,jagd,1,,1056,-1,-1,,0,0,0,0,35,102,0
+gegenlauf,3,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,3,1,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,3,1,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,3,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,3,1,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,3,1,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,4,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,4,0,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,4,0,jagd,0,,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,4,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,4,0,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,4,0,jagd,1,,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,5,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,135.25,0
+gegenlauf,5,1,zufall,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,36,135.25,0
+gegenlauf,5,1,jagd,0,,-1,-1,-1,,0,0,0,0,36,135.25,0
+gegenlauf,5,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,135.25,0
+gegenlauf,5,1,zufall,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,36,135.25,0
+gegenlauf,5,1,jagd,1,,-1,-1,-1,,0,0,0,0,36,135.25,0
+gegenlauf,6,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,6,0,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,6,0,jagd,0,,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,6,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,6,0,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,6,0,jagd,1,,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,7,0,lernen,0,WS/gegenlauf/R,829,-1,853,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,7,0,zufall,0,WN/gegenlauf/R,829,-1,853,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,7,0,jagd,0,,829,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,7,0,lernen,1,WS/gegenlauf/R,829,-1,853,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,7,0,zufall,1,WN/gegenlauf/R,829,-1,853,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,7,0,jagd,1,,829,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,8,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,29,67.25,0
+gegenlauf,8,1,zufall,0,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,29,67.25,0
+gegenlauf,8,1,jagd,0,,-1,-1,-1,,0,0,0,0,29,67.25,0
+gegenlauf,8,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,29,67.25,0
+gegenlauf,8,1,zufall,1,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,29,67.25,0
+gegenlauf,8,1,jagd,1,,-1,-1,-1,,0,0,0,0,29,67.25,0
+gegenlauf,9,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,21,100,1
+gegenlauf,9,1,zufall,0,WS/gegenlauf/R,1212,1272,-1,,0,0,0,0,21,100,1
+gegenlauf,9,1,jagd,0,,-1,-1,-1,,0,0,0,0,21,100,1
+gegenlauf,9,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,21,100,1
+gegenlauf,9,1,zufall,1,WS/gegenlauf/R,1212,1272,-1,,0,0,0,0,19,100,1
+gegenlauf,9,1,jagd,1,,-1,-1,-1,,0,0,0,0,21,100,1
+gegenlauf,10,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,10,1,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,10,1,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,10,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,10,1,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,10,1,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,11,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,17,100,1
+gegenlauf,11,0,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,17,100,1
+gegenlauf,11,0,jagd,0,,-1,-1,-1,,0,0,0,0,17,100,1
+gegenlauf,11,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,17,100,1
+gegenlauf,11,0,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,17,100,1
+gegenlauf,11,0,jagd,1,,-1,-1,-1,,0,0,0,0,17,100,1
+gegenlauf,12,0,lernen,0,WS/gegenlauf/R,856,916,1637,beendet,0,0,1,0,36,68,0
+gegenlauf,12,0,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,17,134,1
+gegenlauf,12,0,jagd,0,,856,916,-1,,0,1,0,0,17,134,1
+gegenlauf,12,0,lernen,1,WS/gegenlauf/R,856,-1,916,Warnung gestoert,0,0,0,1,10,100,1
+gegenlauf,12,0,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,17,134,1
+gegenlauf,12,0,jagd,1,,856,-1,-1,,0,0,0,1,10,100,1
+gegenlauf,13,0,lernen,0,WS/gegenlauf/R,887,947,1285,beendet,0,1,0,0,40,136,0
+gegenlauf,13,0,zufall,0,WN/gegenlauf/R,887,947,1668,beendet,0,0,2,0,36,102,0
+gegenlauf,13,0,jagd,0,,887,947,-1,,0,0,0,0,36,102,0
+gegenlauf,13,0,lernen,1,WS/gegenlauf/R,887,947,-1,,0,1,0,1,10,100,1
+gegenlauf,13,0,zufall,1,WN/gegenlauf/R,887,947,960,beendet,1,0,0,1,9,100,1
+gegenlauf,13,0,jagd,1,,887,947,-1,,1,1,0,1,9,100,1
+gegenlauf,14,0,lernen,0,WS/gegenlauf/R,994,-1,1050,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,14,0,zufall,0,WS/gegenlauf/L,987,1047,-1,,0,0,0,0,12,100,1
+gegenlauf,14,0,jagd,0,,994,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,14,0,lernen,1,WS/gegenlauf/R,994,1054,1438,beendet,1,0,1,1,28,168,1
+gegenlauf,14,0,zufall,1,WS/gegenlauf/L,987,1047,-1,,0,1,0,1,16,100,1
+gegenlauf,14,0,jagd,1,,994,1054,-1,,1,0,0,1,12,100,1
+gegenlauf,15,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,18,100,1
+gegenlauf,15,1,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,18,100,1
+gegenlauf,15,1,jagd,0,,-1,-1,-1,,0,0,0,0,18,100,1
+gegenlauf,15,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,18,100,1
+gegenlauf,15,1,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,18,100,1
+gegenlauf,15,1,jagd,1,,-1,-1,-1,,0,0,0,0,18,100,1
+gegenlauf,16,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,20,100,1
+gegenlauf,16,0,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,20,100,1
+gegenlauf,16,0,jagd,0,,-1,-1,-1,,0,0,0,0,20,100,1
+gegenlauf,16,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,20,100,1
+gegenlauf,16,0,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,20,100,1
+gegenlauf,16,0,jagd,1,,-1,-1,-1,,0,0,0,0,20,100,1
+gegenlauf,17,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,22,100,1
+gegenlauf,17,1,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,22,100,1
+gegenlauf,17,1,jagd,0,,-1,-1,-1,,0,0,0,0,22,100,1
+gegenlauf,17,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,22,100,1
+gegenlauf,17,1,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,22,100,1
+gegenlauf,17,1,jagd,1,,-1,-1,-1,,0,0,0,0,22,100,1
+gegenlauf,18,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,25,179.75,1
+gegenlauf,18,1,zufall,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,25,179.75,1
+gegenlauf,18,1,jagd,0,,-1,-1,-1,,0,0,0,0,25,179.75,1
+gegenlauf,18,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,25,179.75,1
+gegenlauf,18,1,zufall,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,25,179.75,1
+gegenlauf,18,1,jagd,1,,-1,-1,-1,,0,0,0,0,25,179.75,1
+gegenlauf,19,0,lernen,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,39,34,0
+gegenlauf,19,0,zufall,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,39,34,0
+gegenlauf,19,0,jagd,0,,-1,-1,-1,,0,0,0,0,39,34,0
+gegenlauf,19,0,lernen,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,39,34,0
+gegenlauf,19,0,zufall,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,39,34,0
+gegenlauf,19,0,jagd,1,,-1,-1,-1,,0,0,0,0,39,34,0
+gegenlauf,20,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,23,100,1
+gegenlauf,20,0,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,23,100,1
+gegenlauf,20,0,jagd,0,,-1,-1,-1,,0,0,0,0,23,100,1
+gegenlauf,20,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,23,100,1
+gegenlauf,20,0,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,23,100,1
+gegenlauf,20,0,jagd,1,,-1,-1,-1,,0,0,0,0,23,100,1
+gegenlauf,21,0,lernen,0,WS/gegenlauf/R,884,944,1505,beendet,1,1,0,0,36,102,0
+gegenlauf,21,0,zufall,0,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,39,135.25,0
+gegenlauf,21,0,jagd,0,,884,944,-1,,1,1,0,0,39,135.25,0
+gegenlauf,21,0,lernen,1,WS/gegenlauf/R,884,944,1149,beendet,1,1,0,1,24,100,1
+gegenlauf,21,0,zufall,1,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,39,135.25,0
+gegenlauf,21,0,jagd,1,,884,944,-1,,1,1,0,1,39,68,0
+gegenlauf,22,0,lernen,0,WS/gegenlauf/R,868,928,1246,beendet,0,0,0,0,17,124.75,1
+gegenlauf,22,0,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,15,124.75,1
+gegenlauf,22,0,jagd,0,,868,928,-1,,1,0,0,0,15,124.75,1
+gegenlauf,22,0,lernen,1,WS/gegenlauf/R,868,928,-1,,0,0,0,1,12,100,1
+gegenlauf,22,0,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,15,124.75,1
+gegenlauf,22,0,jagd,1,,868,928,-1,,1,0,0,1,10,100,1
+gegenlauf,23,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,23,1,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,23,1,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,23,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,23,1,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,23,1,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,24,0,lernen,0,WS/gegenlauf/R,1271,-1,1291,Warnung gestoert,0,0,0,0,42,134.5,0
+gegenlauf,24,0,zufall,0,WN/gegenlauf/L,1271,-1,1291,Warnung gestoert,0,0,0,0,42,134.5,0
+gegenlauf,24,0,jagd,0,,1271,-1,-1,,0,0,0,0,42,134.5,0
+gegenlauf,24,0,lernen,1,WS/gegenlauf/R,1271,-1,1291,Warnung gestoert,0,0,0,0,42,134.5,0
+gegenlauf,24,0,zufall,1,WN/gegenlauf/L,1271,-1,1291,Warnung gestoert,0,0,0,0,42,134.5,0
+gegenlauf,24,0,jagd,1,,1271,-1,-1,,0,0,0,0,42,134.5,0
+gegenlauf,25,1,lernen,0,WS/gegenlauf/L,1166,-1,1200,Warnung gestoert,0,0,0,0,36,135.25,0
+gegenlauf,25,1,zufall,0,WN/gegenlauf/R,1467,-1,1516,Warnung gestoert,0,0,0,0,36,135.25,0
+gegenlauf,25,1,jagd,0,,1166,-1,-1,,0,0,0,0,36,135.25,0
+gegenlauf,25,1,lernen,1,WS/gegenlauf/L,1166,-1,1200,Warnung gestoert,0,0,0,0,36,135.25,0
+gegenlauf,25,1,zufall,1,WN/gegenlauf/R,1467,-1,1516,Warnung gestoert,0,0,0,0,36,135.25,0
+gegenlauf,25,1,jagd,1,,1166,-1,-1,,0,0,0,0,36,135.25,0
+gegenlauf,26,1,lernen,0,WS/gegenlauf/L,1149,-1,1191,Warnung gestoert,0,0,0,0,39,102,0
+gegenlauf,26,1,zufall,0,WS/gegenlauf/L,1149,-1,1191,Warnung gestoert,0,0,0,0,39,102,0
+gegenlauf,26,1,jagd,0,,1149,-1,-1,,0,0,0,0,39,102,0
+gegenlauf,26,1,lernen,1,WS/gegenlauf/L,1149,-1,1191,Warnung gestoert,0,0,0,0,43,102,0
+gegenlauf,26,1,zufall,1,WS/gegenlauf/L,1149,-1,1191,Warnung gestoert,0,0,0,0,43,102,0
+gegenlauf,26,1,jagd,1,,1149,-1,-1,,0,0,0,0,43,102,0
+gegenlauf,27,0,lernen,0,WS/gegenlauf/R,1355,-1,1388,Warnung gestoert,0,0,0,0,34,168,1
+gegenlauf,27,0,zufall,0,WS/gegenlauf/R,1355,-1,1388,Warnung gestoert,0,0,0,0,34,168,1
+gegenlauf,27,0,jagd,0,,1355,-1,-1,,0,0,0,0,34,168,1
+gegenlauf,27,0,lernen,1,WS/gegenlauf/R,1355,-1,1388,Warnung gestoert,0,0,0,1,34,168,1
+gegenlauf,27,0,zufall,1,WS/gegenlauf/R,1355,-1,1388,Warnung gestoert,0,0,0,1,34,168,1
+gegenlauf,27,0,jagd,1,,1355,-1,-1,,0,0,0,1,34,168,1
+gegenlauf,28,0,lernen,0,WS/gegenlauf/R,1101,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,28,0,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,28,0,jagd,0,,1101,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,28,0,lernen,1,WS/gegenlauf/R,1101,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,28,0,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,28,0,jagd,1,,1101,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,29,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,29,0,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,29,0,jagd,0,,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,29,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,29,0,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,29,0,jagd,1,,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,30,0,lernen,0,WS/gegenlauf/R,877,937,-1,,0,0,0,0,20,100,1
+gegenlauf,30,0,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,30,0,jagd,0,,877,937,-1,,1,0,0,0,19,100,1
+gegenlauf,30,0,lernen,1,WS/gegenlauf/R,877,937,-1,,0,0,0,0,20,100,1
+gegenlauf,30,0,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,30,0,jagd,1,,877,937,-1,,1,0,0,0,19,100,1
+gegenlauf,31,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,31,0,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,31,0,jagd,0,,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,31,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,31,0,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,31,0,jagd,1,,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,32,0,lernen,0,WS/gegenlauf/R,931,991,1712,beendet,0,1,1,0,36,68,0
+gegenlauf,32,0,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,101.5,1
+gegenlauf,32,0,jagd,0,,931,991,-1,,1,0,0,0,12,101.5,1
+gegenlauf,32,0,lernen,1,WS/gegenlauf/R,931,991,1558,beendet,0,1,0,1,24,202,1
+gegenlauf,32,0,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,101.5,1
+gegenlauf,32,0,jagd,1,,931,991,-1,,1,0,0,1,17,168,1
+gegenlauf,33,1,lernen,0,WS/gegenlauf/L,1229,-1,1258,Warnung gestoert,0,0,0,0,39,102,0
+gegenlauf,33,1,zufall,0,WN/gegenlauf/R,1485,1545,1767,beendet,0,0,0,0,38,102,0
+gegenlauf,33,1,jagd,0,,1229,-1,-1,,0,0,0,0,39,102,0
+gegenlauf,33,1,lernen,1,WS/gegenlauf/L,1229,-1,1258,Warnung gestoert,0,0,0,1,36,102,0
+gegenlauf,33,1,zufall,1,WN/gegenlauf/R,1485,1545,1740,beendet,0,1,0,1,37,102,0
+gegenlauf,33,1,jagd,1,,1229,-1,-1,,0,0,0,1,36,102,0
+gegenlauf,34,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,20,134,1
+gegenlauf,34,0,zufall,0,WS/gegenlauf/L,1156,1216,-1,,0,1,0,0,21,134,1
+gegenlauf,34,0,jagd,0,,-1,-1,-1,,0,0,0,0,20,134,1
+gegenlauf,34,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,20,134,1
+gegenlauf,34,0,zufall,1,WS/gegenlauf/L,1156,1216,-1,,0,1,0,0,21,134,1
+gegenlauf,34,0,jagd,1,,-1,-1,-1,,0,0,0,0,20,134,1
+gegenlauf,35,0,lernen,0,WS/gegenlauf/R,901,961,1603,beendet,0,1,0,0,36,68,0
+gegenlauf,35,0,zufall,0,WN/gegenlauf/R,994,-1,1026,Warnung gestoert,0,0,0,0,22,100,1
+gegenlauf,35,0,jagd,0,,901,961,-1,,1,1,0,0,22,100,1
+gegenlauf,35,0,lernen,1,WS/gegenlauf/R,901,961,1603,beendet,0,1,0,0,36,68,0
+gegenlauf,35,0,zufall,1,WN/gegenlauf/R,994,-1,1026,Warnung gestoert,0,0,0,0,22,100,1
+gegenlauf,35,0,jagd,1,,901,961,-1,,1,1,0,0,22,100,1
+gegenlauf,36,1,lernen,0,WS/gegenlauf/L,896,956,1398,beendet,1,1,0,0,19,134,1
+gegenlauf,36,1,zufall,0,WN/gegenlauf/L,845,905,1004,beendet,1,0,0,0,16,134,1
+gegenlauf,36,1,jagd,0,,896,956,-1,,1,0,0,0,26,102,0
+gegenlauf,36,1,lernen,1,WS/gegenlauf/L,896,956,1677,beendet,0,0,2,1,29,134,1
+gegenlauf,36,1,zufall,1,WN/gegenlauf/L,845,905,1004,beendet,1,0,0,0,18,134,1
+gegenlauf,36,1,jagd,1,,896,956,-1,,1,0,0,0,26,102,0
+gegenlauf,37,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,27,100,1
+gegenlauf,37,0,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,27,100,1
+gegenlauf,37,0,jagd,0,,-1,-1,-1,,0,0,0,0,27,100,1
+gegenlauf,37,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,27,100,1
+gegenlauf,37,0,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,27,100,1
+gegenlauf,37,0,jagd,1,,-1,-1,-1,,0,0,0,0,27,100,1
+gegenlauf,38,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,38,0,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,38,0,jagd,0,,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,38,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,38,0,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,38,0,jagd,1,,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,39,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,38,34,0
+gegenlauf,39,1,zufall,0,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,38,34,0
+gegenlauf,39,1,jagd,0,,-1,-1,-1,,0,0,0,0,38,34,0
+gegenlauf,39,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,38,34,0
+gegenlauf,39,1,zufall,1,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,38,34,0
+gegenlauf,39,1,jagd,1,,-1,-1,-1,,0,0,0,0,38,34,0
+gegenlauf,40,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,40,0,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,40,0,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,40,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,40,0,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,40,0,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,41,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,23,134,1
+gegenlauf,41,1,zufall,0,WS/gegenlauf/R,981,1041,1723,beendet,0,0,2,0,36,34,0
+gegenlauf,41,1,jagd,0,,-1,-1,-1,,0,0,0,0,23,134,1
+gegenlauf,41,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,23,134,1
+gegenlauf,41,1,zufall,1,WS/gegenlauf/R,981,1041,1723,beendet,0,0,2,0,37,68,0
+gegenlauf,41,1,jagd,1,,-1,-1,-1,,0,0,0,0,23,134,1
+gegenlauf,42,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,42,1,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,42,1,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,42,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,42,1,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,42,1,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,43,0,lernen,0,WS/gegenlauf/R,1101,1161,1454,beendet,0,1,0,0,24,168,1
+gegenlauf,43,0,zufall,0,WN/gegenlauf/R,1101,1161,-1,,0,1,1,0,24,150.25,1
+gegenlauf,43,0,jagd,0,,1101,1161,-1,,1,0,0,0,24,145,1
+gegenlauf,43,0,lernen,1,WS/gegenlauf/R,1101,1161,1882,beendet,0,0,1,1,40,102,0
+gegenlauf,43,0,zufall,1,WN/gegenlauf/R,1101,1161,-1,,0,1,1,1,24,168,1
+gegenlauf,43,0,jagd,1,,1101,1161,-1,,1,0,0,1,33,202,1
+gegenlauf,44,0,lernen,0,WS/gegenlauf/R,1258,1318,1670,beendet,0,0,0,0,41,68,0
+gegenlauf,44,0,zufall,0,WN/gegenlauf/L,1312,1372,1776,beendet,0,0,0,0,36,68,0
+gegenlauf,44,0,jagd,0,,1258,1318,-1,,0,0,0,0,38,68,0
+gegenlauf,44,0,lernen,1,WS/gegenlauf/R,1258,1318,1996,beendet,0,0,0,1,43,34,0
+gegenlauf,44,0,zufall,1,WN/gegenlauf/L,1312,1372,2015,beendet,0,0,2,1,46,34,0
+gegenlauf,44,0,jagd,1,,1258,1318,-1,,0,0,0,0,38,68,0
+gegenlauf,45,0,lernen,0,WS/gegenlauf/R,902,962,1683,beendet,0,0,1,0,32,0,0
+gegenlauf,45,0,zufall,0,WS/gegenlauf/R,902,962,1683,beendet,0,0,1,0,32,0,0
+gegenlauf,45,0,jagd,0,,902,962,-1,,1,0,0,0,12,100,1
+gegenlauf,45,0,lernen,1,WS/gegenlauf/R,902,962,1195,beendet,1,0,0,1,16,100,1
+gegenlauf,45,0,zufall,1,WS/gegenlauf/R,902,962,1195,beendet,1,0,0,1,16,100,1
+gegenlauf,45,0,jagd,1,,902,962,-1,,1,0,0,1,13,100,1
+gegenlauf,46,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,39,34,0
+gegenlauf,46,1,zufall,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,39,34,0
+gegenlauf,46,1,jagd,0,,-1,-1,-1,,0,0,0,0,39,34,0
+gegenlauf,46,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,39,34,0
+gegenlauf,46,1,zufall,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,39,34,0
+gegenlauf,46,1,jagd,1,,-1,-1,-1,,0,0,0,0,39,34,0
+gegenlauf,47,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,47,0,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,47,0,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,47,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,47,0,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,47,0,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,48,1,lernen,0,WS/gegenlauf/L,1241,-1,-1,,0,0,0,0,19,134,1
+gegenlauf,48,1,zufall,0,WN/gegenlauf/L,820,880,983,beendet,1,0,0,0,32,102,0
+gegenlauf,48,1,jagd,0,,1241,-1,-1,,0,0,0,0,19,134,1
+gegenlauf,48,1,lernen,1,WS/gegenlauf/L,1241,-1,-1,,0,0,0,0,19,134,1
+gegenlauf,48,1,zufall,1,WN/gegenlauf/L,820,880,983,beendet,1,0,0,0,35,68,0
+gegenlauf,48,1,jagd,1,,1241,-1,-1,,0,0,0,0,19,134,1
+gegenlauf,49,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,49,0,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,49,0,jagd,0,,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,49,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,49,0,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,49,0,jagd,1,,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,50,0,lernen,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,44,67.25,0
+gegenlauf,50,0,zufall,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,44,67.25,0
+gegenlauf,50,0,jagd,0,,-1,-1,-1,,0,0,0,0,44,67.25,0
+gegenlauf,50,0,lernen,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,44,67.25,0
+gegenlauf,50,0,zufall,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,44,67.25,0
+gegenlauf,50,0,jagd,1,,-1,-1,-1,,0,0,0,0,44,67.25,0
+gegenlauf,51,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,51,1,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,51,1,jagd,0,,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,51,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,51,1,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,51,1,jagd,1,,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,52,0,lernen,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,41,34,0
+gegenlauf,52,0,zufall,0,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,41,34,0
+gegenlauf,52,0,jagd,0,,-1,-1,-1,,0,0,0,0,41,34,0
+gegenlauf,52,0,lernen,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,41,34,0
+gegenlauf,52,0,zufall,1,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,41,34,0
+gegenlauf,52,0,jagd,1,,-1,-1,-1,,0,0,0,0,41,34,0
+gegenlauf,53,0,lernen,0,WS/gegenlauf/R,965,-1,1023,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,53,0,zufall,0,WS/gegenlauf/R,965,-1,1023,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,53,0,jagd,0,,965,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,53,0,lernen,1,WS/gegenlauf/R,965,-1,1023,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,53,0,zufall,1,WS/gegenlauf/R,965,-1,1023,Warnung gestoert,0,0,0,0,12,100,1
+gegenlauf,53,0,jagd,1,,965,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,54,0,lernen,0,WS/gegenlauf/R,996,1056,-1,,0,1,0,0,28,100,1
+gegenlauf,54,0,zufall,0,WS/gegenlauf/L,1014,1074,1610,beendet,0,0,0,0,45,68,0
+gegenlauf,54,0,jagd,0,,996,1056,-1,,1,1,0,0,24,100,1
+gegenlauf,54,0,lernen,1,WS/gegenlauf/R,996,1056,1526,beendet,0,0,1,1,48,68,0
+gegenlauf,54,0,zufall,1,WS/gegenlauf/L,1014,1074,1328,beendet,1,0,0,1,24,100,1
+gegenlauf,54,0,jagd,1,,996,1056,-1,,1,0,0,1,36,68,0
+gegenlauf,55,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,18,134,1
+gegenlauf,55,0,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,18,134,1
+gegenlauf,55,0,jagd,0,,-1,-1,-1,,0,0,0,0,18,134,1
+gegenlauf,55,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,18,134,1
+gegenlauf,55,0,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,18,134,1
+gegenlauf,55,0,jagd,1,,-1,-1,-1,,0,0,0,0,18,134,1
+gegenlauf,56,0,lernen,0,WS/gegenlauf/R,883,943,1240,beendet,0,1,0,0,39,102,0
+gegenlauf,56,0,zufall,0,WN/gegenlauf/L,883,943,1209,beendet,0,1,0,0,38,68,0
+gegenlauf,56,0,jagd,0,,883,943,-1,,0,1,0,0,33,68,0
+gegenlauf,56,0,lernen,1,WS/gegenlauf/R,883,943,1341,beendet,0,1,2,1,41,68,0
+gegenlauf,56,0,zufall,1,WN/gegenlauf/L,883,943,1278,beendet,0,1,0,1,41,102,0
+gegenlauf,56,0,jagd,1,,883,943,-1,,1,1,0,0,27,115.75,1
+gegenlauf,57,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,57,1,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,57,1,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,57,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,57,1,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,57,1,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,58,0,lernen,0,WS/gegenlauf/R,859,919,1640,beendet,0,0,1,0,37,34,0
+gegenlauf,58,0,zufall,0,WS/gegenlauf/L,925,985,1294,beendet,0,1,0,0,28,100,1
+gegenlauf,58,0,jagd,0,,859,919,-1,,1,0,0,0,29,100,1
+gegenlauf,58,0,lernen,1,WS/gegenlauf/R,859,919,1492,beendet,0,0,0,1,38,34,0
+gegenlauf,58,0,zufall,1,WS/gegenlauf/L,925,985,1294,beendet,0,1,0,0,28,100,1
+gegenlauf,58,0,jagd,1,,859,919,-1,,1,0,0,0,29,100,1
+gegenlauf,59,0,lernen,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,50,34,0
+gegenlauf,59,0,zufall,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,50,34,0
+gegenlauf,59,0,jagd,0,,-1,-1,-1,,0,0,0,0,50,34,0
+gegenlauf,59,0,lernen,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,50,34,0
+gegenlauf,59,0,zufall,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,50,34,0
+gegenlauf,59,0,jagd,1,,-1,-1,-1,,0,0,0,0,50,34,0
+gegenlauf,60,0,lernen,0,WS/gegenlauf/R,1162,-1,1191,Warnung gestoert,0,0,0,0,24,134,1
+gegenlauf,60,0,zufall,0,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,24,134,1
+gegenlauf,60,0,jagd,0,,1162,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,60,0,lernen,1,WS/gegenlauf/R,1162,-1,1191,Warnung gestoert,0,0,0,1,36,102,0
+gegenlauf,60,0,zufall,1,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,24,134,1
+gegenlauf,60,0,jagd,1,,1162,-1,-1,,0,0,0,1,36,102,0
+gegenlauf,61,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,61,0,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,61,0,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,61,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,61,0,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,61,0,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,62,1,lernen,0,WS/gegenlauf/L,1121,1181,-1,,0,1,0,0,13,100,1
+gegenlauf,62,1,zufall,0,WS/gegenlauf/L,1121,1181,-1,,0,1,0,0,13,100,1
+gegenlauf,62,1,jagd,0,,1121,1181,-1,,0,1,0,0,13,100,1
+gegenlauf,62,1,lernen,1,WS/gegenlauf/L,1121,1181,-1,,0,1,0,0,13,100,1
+gegenlauf,62,1,zufall,1,WS/gegenlauf/L,1121,1181,-1,,0,1,0,0,13,100,1
+gegenlauf,62,1,jagd,1,,1121,1181,-1,,0,1,0,0,13,100,1
+gegenlauf,63,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,33,68,0
+gegenlauf,63,1,zufall,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,33,68,0
+gegenlauf,63,1,jagd,0,,-1,-1,-1,,0,0,0,0,33,68,0
+gegenlauf,63,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,33,68,0
+gegenlauf,63,1,zufall,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,33,68,0
+gegenlauf,63,1,jagd,1,,-1,-1,-1,,0,0,0,0,33,68,0
+gegenlauf,64,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,64,1,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,64,1,jagd,0,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,64,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,64,1,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,64,1,jagd,1,,-1,-1,-1,,0,0,0,0,12,100,1
+gegenlauf,65,0,lernen,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,37,136,0
+gegenlauf,65,0,zufall,0,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,37,136,0
+gegenlauf,65,0,jagd,0,,-1,-1,-1,,0,0,0,0,37,136,0
+gegenlauf,65,0,lernen,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,37,136,0
+gegenlauf,65,0,zufall,1,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,37,136,0
+gegenlauf,65,0,jagd,1,,-1,-1,-1,,0,0,0,0,37,136,0
+gegenlauf,66,0,lernen,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,36,100,1
+gegenlauf,66,0,zufall,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,100,1
+gegenlauf,66,0,jagd,0,,-1,-1,-1,,0,0,0,0,36,100,1
+gegenlauf,66,0,lernen,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,36,100,1
+gegenlauf,66,0,zufall,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,100,1
+gegenlauf,66,0,jagd,1,,-1,-1,-1,,0,0,0,0,36,100,1
+gegenlauf,67,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,67,1,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,67,1,jagd,0,,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,67,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,67,1,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,67,1,jagd,1,,-1,-1,-1,,0,0,0,0,19,100,1
+gegenlauf,68,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,28,100,1
+gegenlauf,68,1,zufall,0,WN/gegenlauf/L,1217,-1,1242,Warnung gestoert,0,0,0,0,28,100,1
+gegenlauf,68,1,jagd,0,,-1,-1,-1,,0,0,0,0,28,100,1
+gegenlauf,68,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,28,100,1
+gegenlauf,68,1,zufall,1,WN/gegenlauf/L,1217,-1,1242,Warnung gestoert,0,0,0,1,28,100,1
+gegenlauf,68,1,jagd,1,,-1,-1,-1,,0,0,0,0,28,100,1
+gegenlauf,69,0,lernen,0,WS/gegenlauf/R,1008,1068,1511,beendet,0,1,0,0,40,68,0
+gegenlauf,69,0,zufall,0,WN/gegenlauf/R,1008,1068,1590,beendet,0,1,0,0,36,134,1
+gegenlauf,69,0,jagd,0,,1008,1068,-1,,1,0,0,0,41,102,0
+gegenlauf,69,0,lernen,1,WS/gegenlauf/R,1008,1068,-1,,0,0,0,1,27,134,1
+gegenlauf,69,0,zufall,1,WN/gegenlauf/R,1008,1068,1789,beendet,0,0,0,1,48,34,0
+gegenlauf,69,0,jagd,1,,1008,1068,-1,,1,0,0,0,31,134,1
+gegenlauf,70,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,70,1,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,70,1,jagd,0,,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,70,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,70,1,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,70,1,jagd,1,,-1,-1,-1,,0,0,0,0,21,134,1
+gegenlauf,71,0,lernen,0,WS/gegenlauf/R,1394,1454,1798,beendet,0,1,0,0,36,168,1
+gegenlauf,71,0,zufall,0,WS/gegenlauf/R,1394,1454,1798,beendet,0,1,0,0,36,168,1
+gegenlauf,71,0,jagd,0,,1394,1454,-1,,1,1,0,0,30,168,1
+gegenlauf,71,0,lernen,1,WS/gegenlauf/R,1394,1454,1798,beendet,0,1,0,1,35,168,1
+gegenlauf,71,0,zufall,1,WS/gegenlauf/R,1394,1454,1798,beendet,0,1,0,1,35,168,1
+gegenlauf,71,0,jagd,1,,1394,1454,-1,,1,1,0,1,30,168,1
+gegenlauf,72,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,72,1,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,72,1,jagd,0,,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,72,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,72,1,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,72,1,jagd,1,,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,73,1,lernen,0,WS/gegenlauf/L,1293,-1,1323,Warnung gestoert,0,0,0,0,40,68,0
+gegenlauf,73,1,zufall,0,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,40,68,0
+gegenlauf,73,1,jagd,0,,1293,-1,-1,,0,0,0,0,40,68,0
+gegenlauf,73,1,lernen,1,WS/gegenlauf/L,1293,-1,1323,Warnung gestoert,0,0,0,1,38,135.25,0
+gegenlauf,73,1,zufall,1,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,40,68,0
+gegenlauf,73,1,jagd,1,,1293,-1,-1,,0,0,0,1,38,135.25,0
+gegenlauf,74,1,lernen,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,74,1,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,74,1,jagd,0,,-1,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,74,1,lernen,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,74,1,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,74,1,jagd,1,,-1,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,75,1,lernen,0,WS/gegenlauf/L,1113,1173,1615,beendet,0,1,0,0,41,136,0
+gegenlauf,75,1,zufall,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,25,134,1
+gegenlauf,75,1,jagd,0,,1113,1173,-1,,1,0,0,0,25,134,1
+gegenlauf,75,1,lernen,1,WS/gegenlauf/L,1113,1173,1853,beendet,0,1,1,1,41,68,0
+gegenlauf,75,1,zufall,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,25,134,1
+gegenlauf,75,1,jagd,1,,1113,1173,-1,,1,0,0,0,25,134,1
+gegenlauf,76,0,lernen,0,WS/gegenlauf/R,827,-1,882,Warnung gestoert,0,0,0,0,39,136,0
+gegenlauf,76,0,zufall,0,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,39,136,0
+gegenlauf,76,0,jagd,0,,827,-1,-1,,0,0,0,0,39,136,0
+gegenlauf,76,0,lernen,1,WS/gegenlauf/R,827,-1,882,Warnung gestoert,0,0,0,1,22,100,1
+gegenlauf,76,0,zufall,1,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,39,136,0
+gegenlauf,76,0,jagd,1,,827,-1,-1,,0,0,0,1,22,100,1
+gegenlauf,77,0,lernen,0,WS/gegenlauf/R,868,928,1185,beendet,1,0,0,0,14,134,1
+gegenlauf,77,0,zufall,0,WN/gegenlauf/R,868,928,1641,beendet,0,0,2,0,37,135.25,0
+gegenlauf,77,0,jagd,0,,868,928,-1,,0,1,0,0,26,168,1
+gegenlauf,77,0,lernen,1,WS/gegenlauf/R,868,-1,925,Warnung gestoert,0,0,0,1,9,100,1
+gegenlauf,77,0,zufall,1,WN/gegenlauf/R,868,-1,925,Warnung gestoert,0,0,0,1,9,100,1
+gegenlauf,77,0,jagd,1,,868,-1,-1,,0,0,0,1,9,100,1
+gegenlauf,78,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,78,0,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,78,0,jagd,0,,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,78,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,78,0,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,78,0,jagd,1,,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,79,0,lernen,0,WS/gegenlauf/R,871,931,1652,beendet,0,0,1,0,42,68,0
+gegenlauf,79,0,zufall,0,WS/gegenlauf/R,871,931,1652,beendet,0,0,1,0,42,68,0
+gegenlauf,79,0,jagd,0,,871,931,-1,,1,0,0,0,36,68,0
+gegenlauf,79,0,lernen,1,WS/gegenlauf/R,871,931,1652,beendet,0,0,1,1,45,68,0
+gegenlauf,79,0,zufall,1,WS/gegenlauf/R,871,931,1652,beendet,0,0,1,1,45,68,0
+gegenlauf,79,0,jagd,1,,871,931,-1,,1,0,0,0,36,68,0
+gegenlauf,80,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,169.25,0
+gegenlauf,80,1,zufall,0,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,169.25,0
+gegenlauf,80,1,jagd,0,,-1,-1,-1,,0,0,0,0,36,169.25,0
+gegenlauf,80,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,169.25,0
+gegenlauf,80,1,zufall,1,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,169.25,0
+gegenlauf,80,1,jagd,1,,-1,-1,-1,,0,0,0,0,36,169.25,0
+gegenlauf,81,0,lernen,0,WS/gegenlauf/R,1412,1472,1699,beendet,0,0,0,0,36,134,1
+gegenlauf,81,0,zufall,0,WS/gegenlauf/R,1412,1472,1699,beendet,0,0,0,0,36,134,1
+gegenlauf,81,0,jagd,0,,1412,1472,-1,,1,0,0,0,37,134,1
+gegenlauf,81,0,lernen,1,WS/gegenlauf/R,1412,1472,-1,,0,1,0,1,29,100,1
+gegenlauf,81,0,zufall,1,WS/gegenlauf/R,1412,1472,-1,,0,1,0,1,29,100,1
+gegenlauf,81,0,jagd,1,,1412,1472,-1,,1,0,0,1,28,100,1
+gegenlauf,82,0,lernen,0,WS/gegenlauf/R,1073,1133,1639,beendet,0,0,0,0,34,34,0
+gegenlauf,82,0,zufall,0,WS/gegenlauf/L,1040,1100,1373,beendet,1,1,0,0,30,68,0
+gegenlauf,82,0,jagd,0,,1073,1133,-1,,1,0,0,0,34,68,0
+gegenlauf,82,0,lernen,1,WS/gegenlauf/R,1073,1133,1839,beendet,0,0,0,0,36,34,0
+gegenlauf,82,0,zufall,1,WS/gegenlauf/L,1040,1100,1373,beendet,1,1,0,0,30,68,0
+gegenlauf,82,0,jagd,1,,1073,1133,-1,,1,0,0,0,34,68,0
+gegenlauf,83,1,lernen,0,WS/gegenlauf/L,913,973,1307,beendet,0,0,0,0,24,100,1
+gegenlauf,83,1,zufall,0,WN/gegenlauf/R,913,973,1246,beendet,1,1,0,0,41,102,0
+gegenlauf,83,1,jagd,0,,913,973,-1,,1,0,0,0,38,68,0
+gegenlauf,83,1,lernen,1,WS/gegenlauf/L,913,973,1307,beendet,0,0,0,0,24,100,1
+gegenlauf,83,1,zufall,1,WN/gegenlauf/R,913,973,1246,beendet,1,1,0,1,23,100,1
+gegenlauf,83,1,jagd,1,,913,973,-1,,1,0,0,0,24,100,1
+gegenlauf,84,1,lernen,0,WS/gegenlauf/L,1119,-1,1148,Warnung gestoert,0,0,0,0,37,68,0
+gegenlauf,84,1,zufall,0,WN/gegenlauf/L,1119,-1,1148,Warnung gestoert,0,0,0,0,37,68,0
+gegenlauf,84,1,jagd,0,,1119,-1,-1,,0,0,0,0,37,68,0
+gegenlauf,84,1,lernen,1,WS/gegenlauf/L,1119,-1,1148,Warnung gestoert,0,0,0,0,37,68,0
+gegenlauf,84,1,zufall,1,WN/gegenlauf/L,1119,-1,1148,Warnung gestoert,0,0,0,0,37,68,0
+gegenlauf,84,1,jagd,1,,1119,-1,-1,,0,0,0,0,37,68,0
+gegenlauf,85,1,lernen,0,WS/gegenlauf/L,1266,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,85,1,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,85,1,jagd,0,,1266,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,85,1,lernen,1,WS/gegenlauf/L,1266,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,85,1,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,85,1,jagd,1,,1266,-1,-1,,0,0,0,0,13,100,1
+gegenlauf,86,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,86,0,zufall,0,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,86,0,jagd,0,,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,86,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,86,0,zufall,1,WS/gegenlauf/L,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,86,0,jagd,1,,-1,-1,-1,,0,0,0,0,15,100,1
+gegenlauf,87,0,lernen,0,WS/gegenlauf/R,876,936,1264,beendet,1,0,0,0,17,125.5,1
+gegenlauf,87,0,zufall,0,WN/gegenlauf/R,876,936,1657,beendet,0,0,1,0,41,102,0
+gegenlauf,87,0,jagd,0,,876,936,-1,,1,0,0,0,13,125.5,1
+gegenlauf,87,0,lernen,1,WS/gegenlauf/R,876,936,-1,,0,0,0,1,12,100,1
+gegenlauf,87,0,zufall,1,WN/gegenlauf/R,876,936,981,beendet,1,0,0,0,10,100,1
+gegenlauf,87,0,jagd,1,,876,936,-1,,1,0,0,1,10,100,1
+gegenlauf,88,1,lernen,0,WS/gegenlauf/L,909,969,1017,beendet,1,0,0,0,16,100,1
+gegenlauf,88,1,zufall,0,WN/gegenlauf/L,868,928,1649,beendet,0,1,0,0,45,34,0
+gegenlauf,88,1,jagd,0,,909,969,-1,,1,0,0,0,24,100,1
+gegenlauf,88,1,lernen,1,WS/gegenlauf/L,909,969,1017,beendet,1,0,0,0,16,100,1
+gegenlauf,88,1,zufall,1,WN/gegenlauf/L,868,928,1315,beendet,0,0,0,1,36,68,0
+gegenlauf,88,1,jagd,1,,909,969,-1,,1,0,0,0,24,100,1
+gegenlauf,89,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,9,100,1
+gegenlauf,89,0,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,9,100,1
+gegenlauf,89,0,jagd,0,,-1,-1,-1,,0,0,0,0,9,100,1
+gegenlauf,89,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,9,100,1
+gegenlauf,89,0,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,9,100,1
+gegenlauf,89,0,jagd,1,,-1,-1,-1,,0,0,0,0,9,100,1
+gegenlauf,90,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,35,168.5,0
+gegenlauf,90,1,zufall,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,35,168.5,0
+gegenlauf,90,1,jagd,0,,-1,-1,-1,,0,0,0,0,35,168.5,0
+gegenlauf,90,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,35,168.5,0
+gegenlauf,90,1,zufall,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,35,168.5,0
+gegenlauf,90,1,jagd,1,,-1,-1,-1,,0,0,0,0,35,168.5,0
+gegenlauf,91,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,42,68,0
+gegenlauf,91,1,zufall,0,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,42,68,0
+gegenlauf,91,1,jagd,0,,-1,-1,-1,,0,0,0,0,42,68,0
+gegenlauf,91,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,42,68,0
+gegenlauf,91,1,zufall,1,WN/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,42,68,0
+gegenlauf,91,1,jagd,1,,-1,-1,-1,,0,0,0,0,42,68,0
+gegenlauf,92,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,24,134,1
+gegenlauf,92,1,zufall,0,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,24,134,1
+gegenlauf,92,1,jagd,0,,-1,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,92,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,24,134,1
+gegenlauf,92,1,zufall,1,WN/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,24,134,1
+gegenlauf,92,1,jagd,1,,-1,-1,-1,,0,0,0,0,24,134,1
+gegenlauf,93,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,93,0,zufall,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,93,0,jagd,0,,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,93,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,93,0,zufall,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,93,0,jagd,1,,-1,-1,-1,,0,0,0,0,24,100,1
+gegenlauf,94,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,102,0
+gegenlauf,94,1,zufall,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,102,0
+gegenlauf,94,1,jagd,0,,-1,-1,-1,,0,0,0,0,36,102,0
+gegenlauf,94,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,102,0
+gegenlauf,94,1,zufall,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,36,102,0
+gegenlauf,94,1,jagd,1,,-1,-1,-1,,0,0,0,0,36,102,0
+gegenlauf,95,0,lernen,0,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,14,100,1
+gegenlauf,95,0,zufall,0,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,14,100,1
+gegenlauf,95,0,jagd,0,,-1,-1,-1,,0,0,0,0,14,100,1
+gegenlauf,95,0,lernen,1,WS/gegenlauf/R,-1,-1,-1,,0,0,0,0,14,100,1
+gegenlauf,95,0,zufall,1,WN/gegenlauf/R,-1,-1,-1,,0,0,0,0,14,100,1
+gegenlauf,95,0,jagd,1,,-1,-1,-1,,0,0,0,0,14,100,1
+gegenlauf,96,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,35,170,0
+gegenlauf,96,1,zufall,0,WN/gegenlauf/L,951,1011,1064,beendet,1,0,0,0,20,134,1
+gegenlauf,96,1,jagd,0,,-1,-1,-1,,0,0,0,0,35,170,0
+gegenlauf,96,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,35,170,0
+gegenlauf,96,1,zufall,1,WN/gegenlauf/L,951,1011,1064,beendet,1,0,0,0,20,134,1
+gegenlauf,96,1,jagd,1,,-1,-1,-1,,0,0,0,0,35,170,0
+gegenlauf,97,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,34,136,0
+gegenlauf,97,1,zufall,0,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,34,136,0
+gegenlauf,97,1,jagd,0,,-1,-1,-1,,0,0,0,0,34,136,0
+gegenlauf,97,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,34,136,0
+gegenlauf,97,1,zufall,1,WS/gegenlauf/R,-1,-1,1501,kein Team,0,0,0,0,34,136,0
+gegenlauf,97,1,jagd,1,,-1,-1,-1,,0,0,0,0,34,136,0
+gegenlauf,98,0,lernen,0,WS/gegenlauf/R,1006,1066,1787,beendet,0,0,2,0,38,136,0
+gegenlauf,98,0,zufall,0,WS/gegenlauf/L,1006,1066,1671,beendet,0,0,1,0,36,170,0
+gegenlauf,98,0,jagd,0,,1006,1066,-1,,1,0,0,0,24,168,1
+gegenlauf,98,0,lernen,1,WS/gegenlauf/R,1006,1066,1787,beendet,0,0,2,1,40,135.25,0
+gegenlauf,98,0,zufall,1,WS/gegenlauf/L,1006,1066,1379,beendet,0,1,0,1,24,188.5,1
+gegenlauf,98,0,jagd,1,,1006,1066,-1,,0,1,0,1,24,201.25,1
+gegenlauf,99,1,lernen,0,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,37,102,0
+gegenlauf,99,1,zufall,0,WN/gegenlauf/R,1275,1335,1688,beendet,0,1,0,0,36,102,0
+gegenlauf,99,1,jagd,0,,-1,-1,-1,,0,0,0,0,37,102,0
+gegenlauf,99,1,lernen,1,WS/gegenlauf/L,-1,-1,1501,kein Team,0,0,0,0,37,102,0
+gegenlauf,99,1,zufall,1,WN/gegenlauf/R,1275,1335,1646,beendet,0,1,0,0,26,134,1
+gegenlauf,99,1,jagd,1,,-1,-1,-1,,0,0,0,0,37,102,0
+gegenlauf,100,0,lernen,0,WS/gegenlauf/R,828,888,949,beendet,1,0,0,0,17,100,1
+gegenlauf,100,0,zufall,0,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,14,100,1
+gegenlauf,100,0,jagd,0,,828,888,-1,,1,0,0,0,14,100,1
+gegenlauf,100,0,lernen,1,WS/gegenlauf/R,828,888,949,beendet,1,0,0,0,17,100,1
+gegenlauf,100,0,zufall,1,WN/gegenlauf/L,-1,-1,-1,,0,0,0,0,14,100,1
+gegenlauf,100,0,jagd,1,,828,888,-1,,1,0,0,0,14,100,1
