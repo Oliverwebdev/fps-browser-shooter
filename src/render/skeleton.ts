@@ -22,7 +22,14 @@ export class Body {
   p = new Float32Array(NJ * 3); q = new Float32Array(NJ * 3); a = new Float32Array(14); ph = 0; g: Gait; headTwist = 0; footL = 0; footR = 0; yaw = 0; scale = 1; rag = false; still = 0; age = 0; near: Box[] = []; first = true; stepped = 0; private kick = new Float32Array(6); private acc = 0;
   constructor(public seed: number) { this.g = gait(seed); this.ph = seed * 6.28; }
   /** Treffer: Stoss auf Rumpf und Kopf, klingt als gedaempfte Feder ab. fwd und side in Blickrichtung des Koerpers. */
-  hit(fwd: number, side: number, head: boolean) { const k = this.kick; k[1]! += fwd * (head ? 2.2 : 4.2); k[3]! += side * (head ? 2 : 4); if (head) k[5]! += fwd * 9; }
+  hit(fwd: number, side: number, head: boolean, push = 0.6) { const k = this.kick, m = 0.45 + Math.min(2.8, push) * 0.95; k[1]! += fwd * (head ? 2.2 : 4.2) * m; k[3]! += side * (head ? 2 : 4) * m; if (head) k[5]! += fwd * 9 * Math.min(1.5, m); }
+  private from: Float32Array | null = null;
+  /** Umgeworfen, aber nicht tot. Faellt frei, wird dabei sanft zu der Lage gezogen, in der die Simulation ihn trifft, und kommt ueber die Hocke wieder hoch. rise: 0 bis 1, vorher negativ. */
+  topple(d: Drive, dt: number, rise: number, fx: number, fz: number, force: number, boxes: Box[]) {
+    if (rise < 0) { if (!this.rag) { this.fall(0, 0, 0, { x: fx, y: 0, z: fz }, force, false, boxes, Math.max(dt, 0.004)); this.from = null; } this.still = 0; this.sim(dt); const p = this.p, q = this.q, w = 1 - Math.exp(-dt * 5); for (const [i, h] of [[J.pel, 0.86], [J.neck, 1.36], [J.head, 1.55], [J.anL, 0.1], [J.anR, 0.1]] as const) { const k = i * 3, gx = (d.x + fx * h * d.scale - p[k]!) * w, gz = (d.z + fz * h * d.scale - p[k + 2]!) * w; p[k]! += gx; q[k]! += gx; p[k + 2]! += gz; q[k + 2]! += gz; } this.age += dt; return; }
+    if (!this.from) { this.from = this.p.slice(); this.rag = false; } const F = this.from, k = Math.min(1, rise); this.pose({ ...d, land: Math.max(d.land, 1.55 * (1 - ss(0.45, 1, k))) }, dt); const p = this.p;
+    /* Beine zuerst unter den Koerper, dann Becken, zuletzt Kopf und Arme */ for (let i = 0; i < NJ; i++) { const e = i >= 9 ? ss(0, 0.5, k) : i === 0 ? ss(0.08, 0.68, k) : i === 7 || i === 8 ? ss(0.35, 0.95, k) : ss(0.15, 0.85, k); for (let c = 0; c < 3; c++) { const o = i * 3 + c; p[o] = F[o]! + (p[o]! - F[o]!) * e; } } if (k < 0.98) for (let it = 0; it < 6; it++) { for (let n = 0; n < RIGID.length; n++) { const [a, b, s] = RIGID[n]!; this.link(a, b, LEN[n]! * this.scale, s, 0); } for (let i = 0; i < NJ; i++) p[i * 3 + 1] = Math.max(p[i * 3 + 1]!, d.y + RAD[i]!); }
+  }
   pose(d: Drive, dt: number) {
     const g = this.g, a = this.a, p = this.p, S = d.scale, k = this.kick; this.scale = S; this.yaw = d.yaw; this.age += dt;
     for (let i = 0; i < 6; i += 2) { k[i + 1]! += (-k[i]! * 130 - k[i + 1]! * 13) * dt; k[i]! += k[i + 1]! * dt; k[i] = Math.max(-0.7, Math.min(0.7, k[i]!)); }
