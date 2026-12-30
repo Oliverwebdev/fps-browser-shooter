@@ -76,3 +76,10 @@
 - Gemeinsame Anatomie, West-Nacharbeit nach GPTs fuenf Punkten, Schatten der bis zu acht naechsten Figuren.
 - Gelaufen: vitest 192 bestanden, 1 uebersprungen; sichtbar.mjs alle Faelle (vor der letzten Visieraenderung); browsertest.mjs alles ok.
 - Von GPT noch nicht geprueft: dieser ganze Abschnitt. Ladezeit in der Testumgebung von rund 6 auf 12 s bis `ready` gestiegen, auf echter Hardware ungemessen.
+
+## 30.12.2026, nachts · Kaufanschluss korrigiert, Ost als Durchleuchtung
+- GPT (gpt/pruefung-kauf): sieben P1 und drei P2 am Kaufanschluss. Alle behoben, seine elf Gegenproben laufen als normale Tests mit. Anatomie, Gewicht und Schattenstaerke hat er abgenommen.
+- Ost nach docs/neustart-raum.md: Glasbausteinfelder, Kabine mit leerem Stuhl, Roentgenschiene mit Scherenarm und Kabel, Vitrine mit zwei Filmen 114, Sicherungskasten, Fliesen, Linoleum, neue Lampen. Von GPT noch nicht geprueft.
+- Gelaufen: vitest 207 bestanden, 1 uebersprungen; sichtbar.mjs alles; browsertest.mjs alles ok. Ein Lauf davor meldete einmal "Vollbild erlaubt" rot, waehrend die Testsammlung parallel lief; im naechsten Lauf gruen, Ursache nicht untersucht.
+- West offen: Gegengewicht von 114 bewegen, Aermel/Maentel natuerlicher knicken.
+- Danach: Schwarm anschliessen, dann Sued, Nord, Druckraum.

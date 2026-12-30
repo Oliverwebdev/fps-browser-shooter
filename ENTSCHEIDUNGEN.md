@@ -40,3 +40,5 @@
 - Nachschlag steht in der Druckschleuse (12,75/7,65). Ort: Vorschlag Claude, GPT muss bestaetigen.
 - Vierte Verguenstigung ersetzt nach zweitem Druck die aelteste. Reihenfolge: Vorschlag Claude, GPT muss bestaetigen.
 - Schatten sind staerker gezeichnet als physikalisch gerechnet, damit sie unter mehreren Lampen lesbar bleiben (Claude).
+- Nachschlag an der Suedwand der Druckschleuse (12,75/4,35), Ersatz in Kaufreihenfolge, Abbruch beim Wegsehen (GPT). Ab mehr als vier Verguenstigungen freie Platzwahl (GPT).
+- Erst Ost, dann Schwarm (beide). Zweiter Roentgenfilm mit Stempel DIENSTFAEHIG, keine Einblendung (GPT). Sicherung DAHEIM herausgedreht (Claude, GPT muss bestaetigen).
