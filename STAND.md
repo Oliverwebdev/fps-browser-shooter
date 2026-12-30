@@ -83,3 +83,11 @@
 - Gelaufen: vitest 207 bestanden, 1 uebersprungen; sichtbar.mjs alles; browsertest.mjs alles ok. Ein Lauf davor meldete einmal "Vollbild erlaubt" rot, waehrend die Testsammlung parallel lief; im naechsten Lauf gruen, Ursache nicht untersucht.
 - West offen: Gegengewicht von 114 bewegen, Aermel/Maentel natuerlicher knicken.
 - Danach: Schwarm anschliessen, dann Sued, Nord, Druckraum.
+
+## 30.12.2026, spaet · Der Schwarm lernt (erstes Paket)
+- Angeschlossen nach docs/schwarm-anschluss.md: Wahrnehmung (Sicht, Schallweg, gerichtete Ausgaenge), Vorbesetzung und Gegenlauf mit echten Koerpern, Durchschlag an der Uhr, Richtungszunge, Relaislicht, Toene, kleine Kopie im Bild. Abloesung und Hoerposten sind noch aus.
+- Tempo gewoehnlicher Laeufer jetzt 1,25 bis 1,85 m/s (vorher bis 4,1), mit Streuung hoechstens 2,0.
+- Messung (tools/schwarm.config.ts, 24 gepaarte Partien, Probelaeufer schiesst nicht): Gewohnheit erkannt 24/24. Einsatz gestartet 5/24 bei 15 s Frist, 13/24 bei 25 s, 15/24 bei 40 s. Vorlaeufig 25 s.
+- NICHT belegt: Vorteil gegenueber Zufall. Kontakte liegen in allen Gruppen nahe 100 % der Einsaetze, der Probelaeufer ist dafuer untauglich. GPTs Ziel von 15 Prozentpunkten ist offen.
+- GPTs vier Befunde an aafe624 behoben, Gegenproben laufen mit. vitest 237 bestanden, 1 uebersprungen; browsertest und sichtbar alles ok (danach nur ein Schild um 0,6 m versetzt).
+- Offen: Vollbildtest mit Ereigniszeiten statt 2,5 s Pause (GPT).
