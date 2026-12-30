@@ -23,7 +23,7 @@ export const PROPS = { spinde: plan(2, 4.2, 1.4, 3.6, 2.25, 'metal', 0x5f8f8b), 
 export const STATIC: Box[] = [...carve(), ...Object.values(PROPS), ...GLASS];
 export const GATE_A = plan(6, 4, 0.25, 4, 3, 'metal'), GATE_B = plan(13.75, 4, 0.25, 4, 3, 'metal'), DOOR_S = plan(6, 0, 0.2, 2, 2.5, 'metal'), DOOR_N = plan(6, 10, 0.2, 2, 3, 'metal');
 export const SHUTTERS: Box[] = LANES.map((l) => plan(l.dir < 0 ? -0.12 : 20, l.my - 1.2, 0.12, 2.4, 3.4, 'glass', 0xffffff, LEDGE));
-export const START = { ...at(4.8, 1.2), yaw: 1.21 };
+export const START = { ...at(4.8, 1.2), yaw: 1.07, pitch: 0.21 };
 /** Bodenfeld nur ueber die begehbaren Raeume. */
 export const BOUNDS = [-1, -14.5, 21, 2.5] as const;
 export type ShopId = 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'permit' | 'upgrade' | 'card' | 'desk';
@@ -39,6 +39,6 @@ const L = (a: number[][]): Lamp[] => a.map(([x, y, h, i]) => ({ x: x!, y: h!, z:
 const tube = (l: Lamp[]) => l.map((q) => ({ ...q, tube: true })), tint = (l: Lamp[], c: number[]) => l.map((q) => ({ ...q, c }));
 /** Deckenlampen brennen erst mit Strom. Notlicht und die Ausgaben leuchten immer. */
 export const LAMPS_ON = [...tint(tube(L([[3, 3.3, 4.35, 0.68], [3, 9.5, 4.35, 0.62]])), [1, 0.89, 0.73]), ...tube(L([[17, 2, 5.1, 0.85], [17, 9.8, 5.1, 0.85], [8.2, 6, 2.85, 0.34], [11.8, 6, 2.85, 0.34], [7.4, 11, 2.85, 0.26], [12.6, 11, 2.85, 0.26]]))];
-export const LAMPS_DIM = [...tint(L([[4.6, 2.4, 2.8, 0.38]]), [1, 0.56, 0.27]), ...tint(L([[1.1, 8.1, 2.8, 0.31]]), [1, 0.68, 0.39]), ...L([[7.2, 1, 2.3, 0.2], [10, -1, 2.9, 0.34], [12.8, 1, 2.3, 0.2], [10, 12.9, 2.6, 0.34], [14.7, 9, 2.9, 0.36], [18.8, 6, 2.7, 0.32], [15, 2.8, 2.9, 0.34], [10, 6, 2.7, 0.2]]),
+export const LAMPS_DIM = [...tint(L([[4.6, 2.4, 2.8, 0.38]]), [1, 0.56, 0.27]), ...tint(L([[1.1, 8.1, 2.8, 0.31], [5.75, 6.1, 2.7, 0.34], [1.62, 0.5, 3.86, 0.2]]), [1, 0.68, 0.39]), ...L([[7.2, 1, 2.3, 0.2], [10, -1, 2.9, 0.34], [12.8, 1, 2.3, 0.2], [10, 12.9, 2.6, 0.34], [14.7, 9, 2.9, 0.36], [18.8, 6, 2.7, 0.32], [15, 2.8, 2.9, 0.34], [10, 6, 2.7, 0.2]]),
   /* Jeder Arbeitsraum hat seine eigene Lichtfarbe */ ...LANES.flatMap((l) => tint(L([[l.mx + l.dir * 1.6, l.my, 4.8, 0.48], [l.mx + l.dir * 4.6, l.my, 4.5, 0.82], [l.mx + l.dir * 6.2, l.my + l.tdir * 1.5, 4.9, 0.4]]), [[1, 0.72, 0.42], [0.62, 0.9, 1], [0.7, 1, 0.78], [1, 0.86, 0.5]][l.nr - 1]!))];
 export const spawnV = (s: { x: number; z: number }) => v3(s.x, 0, s.z);
