@@ -1,0 +1,22 @@
+import type { WeaponId, Zone } from './weapons';
+/** Trefferwirkung nach docs/vision-2.md Abschnitt 4 (GPT). Je Wert nah / mittel / fern. */
+export interface ImpactProfile { near: number; mid: number; /** Zusatzstoss in m/s. */ push: [number, number, number]; /** Taumeln in ms. */ stagger: [number, number, number]; /** Umwerfen in Prozent. */ fall: [number, number, number]; /** Abtrennen in Prozent. */ sever: [number, number, number]; shot?: boolean }
+export const IMPACT: Record<WeaponId, ImpactProfile> = {
+  amts58: { near: 5, mid: 12, push: [0.24, 0.15, 0.08], stagger: [80, 55, 30], fall: [0, 0, 0], sever: [3, 1, 0] },
+  kurz9: { near: 4, mid: 9, push: [0.17, 0.11, 0.06], stagger: [55, 40, 20], fall: [0, 0, 0], sever: [2, 1, 0] },
+  regel76: { near: 8, mid: 28, push: [0.62, 0.43, 0.25], stagger: [140, 100, 70], fall: [6, 3, 1], sever: [16, 9, 4] },
+  kahl12: { near: 3, mid: 6, push: [2.8, 1.6, 0.42], stagger: [540, 310, 90], fall: [100, 45, 3], sever: [80, 38, 5], shot: true },
+  fern8: { near: 10, mid: 40, push: [1.35, 1.2, 0.92], stagger: [270, 240, 180], fall: [48, 40, 25], sever: [72, 65, 46] },
+};
+export interface Pellet { zone: Zone; dmg: number; t: number }
+/** Alles, was ein Schuss an einem Ziel angerichtet hat. Wird erst gesammelt, dann einmal angewandt. */
+export interface HitGroup { weapon: WeaponId; shotId: number; pellets: Pellet[]; dir: { x: number; y: number; z: number }; p: { x: number; y: number; z: number } }
+export interface ImpactResult { push: number; stagger: number; down: boolean }
+/** Wuerfel aus Partie, Schuss und Ziel. Getrennt von Streuung und Spawnfolge, deshalb reproduzierbar. */
+export function dice(salt: number, shot: number, target: number, n: number) { let h = (salt * 374761393 + shot * 668265263 + target * 2246822519 + n * 3266489917) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+/** Werte eines Schusses auf ein Ziel, ohne Wuerfel. */
+export function profile(g: HitGroup) {
+  const P = IMPACT[g.weapon], n = g.pellets.length, dist = Math.min(...g.pellets.map((q) => q.t)), k = dist <= P.near ? 0 : dist <= P.mid ? 1 : 2, torso = g.pellets.filter((q) => q.zone === 'torso').length, head = g.pellets.filter((q) => q.zone === 'head').length; let f = 1; if (P.shot) f = Math.min(1, n / 6) * (dist > 15 ? 0.25 : 1);
+  let fall = P.fall[k] * f; if (P.shot) { if (n < 3 || torso < 1) fall = 0; else if (torso < 6) fall = Math.min(50, fall); } else if (!torso) fall = 0;
+  return { dist, n, torso, head, push: P.push[k] * f, stagger: (P.stagger[k] * f) / 1000, fall: fall / 100, sever: (P.sever[k] * f) / 100, /** Volle Garbe auf den Rumpf aus naechster Naehe. */ sure: !!P.shot && torso >= 6 && dist <= 3, shot: !!P.shot };
+}
