@@ -14,7 +14,8 @@ type Referenz={warn:number,start:number,ids:number[],hunter:number}
 const wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
 const lim=(x:number,m:number)=>Math.max(-m,Math.min(m,x))
 const N=Number(process.env.N??100)
-const file=process.env.OUT??'tmp/messung.jsonl'
+const diagnose=process.env.DUO==='1'
+const file=process.env.OUT??(diagnose?'tmp/duo.jsonl':'tmp/messung.jsonl')
 // Feste Akte, drei getrennte, überlebte Sichtfolgen. Keine Gratis-Kills zum Wellenwechsel.
 function vorbereiten(seed:number,modus:Modus){
  const p=new Player(['amts58'],new Rng(seed))
@@ -40,7 +41,7 @@ function partie(seed:number,modus:Modus,wechsel:boolean,ref?:Referenz){
  let warn=-1,start=-1,stop=-1,grund='',plan='',hunter=-1,ids:number[]=[],flanke=0,jaeger=0,schaden=0,schuss=0,wp=0,um=false,quer=0
  let yaw=0,feuer=0,ziel=-1,seit=0,posten=0
  const reaktion=Math.floor(r.range(10,19)),pause=Math.floor(r.range(13,21)),radius=r.range(2.6,4.4)
- let spur=links,notwehr=-90
+ let duo=-1,spur=links,notwehr=-90
  for(let k=0;k<38*60&&!s.over;k++){
   // Richtungswechsel erst an der nächsten realen Gabelung, nie quer durch den Spind.
   const alarm=ref?.warn??warn
@@ -76,7 +77,17 @@ function partie(seed:number,modus:Modus,wechsel:boolean,ref?:Referenz){
    i.mx=lim(i.mx+(Math.cos(yaw)*(p.pos.x<2.7?1.05:4.7)-Math.cos(yaw)*p.pos.x>0?.6:-.6),1)
   }
   const hp=p.hp,ev:SimEvent[]=[],vor=-p.pos.z
+  const bestellt=s.einsatz?.stand==='bestellt'
   const out=s.step(i,ev)
+  // Nach demselben Hordenschritt wie die echte Auswahl. Nur Schattenrechnung,
+  // kein Team starten, kein Ziel am Körper ändern, keine neue Zufallsziehung.
+  const e=s.einsatz
+  if(diagnose&&bestellt&&duo<0&&e&&(e.stand==='bestellt'||e.stand==='warnung')){
+   const probe=Object.create(e) as typeof e
+   probe['rollen']=e['rollen'].filter(r=>!r.jaeger)
+   const t=probe['waehle'](s.horde.list)
+   if(t&&t.every(q=>Math.hypot(q.u.pos.x-p.pos.x,q.u.pos.z-p.pos.z)>=3.5))duo=k
+  }
   if(um&&((vor<4.2&&-p.pos.z>=4.2&&(p.pos.x<2.7)!==links)||(vor>7.8&&-p.pos.z<=7.8&&(p.pos.x<2.7)===links)))quer=1
   schaden+=Math.max(0,hp-p.hp)
   schuss+=ev.filter(e=>e.type==='shot').length
@@ -107,11 +118,16 @@ function partie(seed:number,modus:Modus,wechsel:boolean,ref?:Referenz){
   }
   if(s.wave>3||out.some(e=>e.type==='pause'))break
  }
- return {seed,modus,wechsel,links,plan,warn:ref?.warn??warn,start,stop,grund,flanke,jaeger,schaden,schuss,posten,quer,tot:+s.over,ids,hunter}
+ return {...(diagnose?{duo}:{}),seed,modus,wechsel,links,plan,warn:ref?.warn??warn,start,stop,grund,flanke,jaeger,schaden,schuss,posten,quer,tot:+s.over,ids,hunter}
 }
 it('West, Welle 3, 100 gepaarte Seeds je Taktik',()=>{
  mkdirSync('tmp',{recursive:true});writeFileSync(file,'')
  FRIST.s=25
+ if(diagnose){
+  AN.clear();AN.add('gegenlauf')
+  for(let seed=1;seed<=N;seed++)appendFileSync(file,JSON.stringify(partie(seed,'lernen',false))+'\n')
+  return
+ }
  for(const art of ['vorbesetzung','gegenlauf'] as Taktik[]){
   AN.clear();AN.add(art)
   for(let seed=1;seed<=N;seed++){
