@@ -2,6 +2,7 @@ import type { WeaponId } from '../weapons';
 import type { Platz } from '../../sim/dienst';
 import { type Box, box, v3 } from '../../sim/core';
 import type { Lamp } from '../../render/world';
+import type { FlowField } from '../../sim/horde';
 /** Schleuse 1 v2 "Die Stechuhr" nach docs/karten/schleuse1-v2.md (GPT). Dort ist y Nord und z oben, hier gilt: x = Ost, -z = Nord, y = oben. */
 export const at = (x: number, y: number) => ({ x, z: -y });
 export const plan = (x: number, y: number, w: number, d: number, h: number, mat: Box['mat'] = 'concrete', tint = 0xffffff, y0 = 0): Box => box(x + w / 2, y0, -(y + d / 2), w, h, d, mat, tint);
@@ -28,8 +29,8 @@ export const SHUTTERS: Box[] = LANES.map((l) => plan(l.dir < 0 ? -0.12 : 20, l.m
 export const START = { ...at(4.8, 1.2), yaw: 1.07, pitch: 0.21 };
 /** Bodenfeld nur ueber die begehbaren Raeume. */
 export const BOUNDS = [-1, -14.5, 21, 2.5] as const;
-export type ShopId = `tor:${string}` | 'regel' | 'fern' | 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'wende' | 'pruef' | 'atem' | 'vor' | 'wieder' | 'nach' | 'permit' | 'upgrade' | 'card' | 'desk';
-export interface Shop { id: ShopId; x: number; z: number; price: number; label: { de: string; en: string }; face?: number }
+export type ShopId = `tor:${string}` | 'sicherung' | 'regel' | 'fern' | 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'wende' | 'pruef' | 'atem' | 'vor' | 'wieder' | 'nach' | 'permit' | 'upgrade' | 'card' | 'desk';
+export interface Shop { id: ShopId; x: number; z: number; price: number; label: { de: string; en: string }; face?: number; /** Bodenhoehe des Standorts. */ y?: number; /** Abstand vom Standort zur Wandflaeche. */ wand?: number }
 /** Waffenplaetze und Automaten. */
 export const GUN_SHOP: Partial<Record<ShopId, WeaponId>> = { mp: 'kurz9', shotgun: 'kahl12', wende: 'wende16', pruef: 'pruef3', regel: 'regel76', fern: 'fern8' };
 export const PERK_SHOP: Partial<Record<ShopId, Platz>> = { atem: 'atemzulage', vor: 'vorarbeiter', wieder: 'wiedervorlage', nach: 'nachschlag' };
@@ -54,5 +55,5 @@ export const LAMPS_DIM = [...tint(L([[15, 3.4, 2.8, 0.34]]), [0.56, 0.84, 1]), .
 export const spawnV = (s: { x: number; z: number }) => v3(s.x, 0, s.z);
 
 /** Alles, was eine Karte der Spiellogik liefert. */
-export interface Karte { fest: Box[]; grenzen: readonly [number, number, number, number]; zelle: number; ausgaben: readonly LaneDef[]; laeden: Box[]; kauf: Shop[]; tore: Box[] }
+export interface Karte { fest: Box[]; grenzen: readonly [number, number, number, number]; zelle: number; ausgaben: readonly LaneDef[]; laeden: Box[]; kauf: Shop[]; tore: Box[]; /** Eigenes Wegfeld, etwa mit mehreren Ebenen. */ feld?: () => FlowField }
 export const SCHLEUSE: Karte = { fest: STATIC, grenzen: BOUNDS, zelle: 0.25, ausgaben: LANES, laeden: SHUTTERS, kauf: SHOPS, tore: [GATE_A, GATE_B] };
