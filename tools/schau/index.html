@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0;background:#333"><script type="module">
+import * as THREE from 'three'; import { requisit } from '/src/render/requisiten.ts'; import { neu } from '/src/data/stadt/raeume/neu.ts';
+const [von, bis] = location.hash.slice(1).split('-').map(Number), L = neu.slice(von, bis), C = 4, Zl = Math.ceil(L.length / C), w = 480, h = 400;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(w * C, h * Zl); document.body.append(R.domElement); R.setScissorTest(true); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+const P = { blank: [0.35, 0.75], lack: [0.4, 0.1], glasur: [0.18, 0], klar: [0.05, 0], wasser: [0.05, 0], leucht: [1, 0] };
+L.forEach(([name, m], i) => { const s = new THREE.Scene(); s.background = new THREE.Color(0x4a4a4c); s.add(new THREE.HemisphereLight(0xfff2e0, 0x554a40, 1.6)); const d = new THREE.DirectionalLight(0xffe8c8, 2.6); d.position.set(2, 4, 3); s.add(d); const e = new THREE.DirectionalLight(0x90a8ff, 0.9); e.position.set(-3, 2, -2); s.add(e);
+ requisit(name, (st, g, c) => { const q = P[st] ?? [0.85, 0]; s.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: q[0], metalness: q[1], side: 2, transparent: st === 'klar' || st === 'glas', opacity: st === 'klar' ? 0.35 : 1, depthWrite: st !== 'klar', emissive: st === 'leucht' ? c : 0 }))); }, 0.37);
+ const g = Math.hypot(...m), decke = ['rosette', 'deckennaht'].includes(name), cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 60); cam.position.set(g * 0.9, decke ? -g : m[2] * 0.5 + g * 0.85, g * 1.65); cam.lookAt(0, m[2] * 0.48, 0); const x = (i % C) * w, y = (Zl - 1 - Math.floor(i / C)) * h; R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.render(s, cam); const t = document.createElement('div'); t.textContent = name; t.style.cssText = `position:absolute;left:${x + 6}px;top:${Math.floor(i / C) * h + 4}px;color:#fff;font:15px sans-serif`; document.body.append(t); });
+document.title = 'fertig';
+</script></body>

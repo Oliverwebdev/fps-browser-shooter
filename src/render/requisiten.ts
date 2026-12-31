@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Rng } from '../sim/core';
 import { requisit2 } from './requisiten2';
+import { requisit3 } from './requisiten3';
 /** Requisiten fuer Kammern und Zimmer. Ursprung unten in der Mitte, Wandsachen in der Mitte mit dem Ruecken bei z = 0. Vorn ist +z. Masse in Metern. */
 export type Lege = (stoff: string, g: THREE.BufferGeometry, farbe: number) => void;
 const HOLZ = 0x6d4a2a, DUNKEL = 0x3a2416, HELL = 0xb08a58, MESSING = 0xb8903e, STAHL = 0x5a6062, EMAIL = 0xe4e2d8, PAPIER = 0xe2d8bc, BLUT = 0x4a0806, SCHWARZ = 0x161514;
@@ -85,6 +86,6 @@ export function requisit(name: string, lege: Lege, saat: number, farbe?: number)
       const steh = [[0, 0.95, 0], [0, 1.44, 0], [0, 1.62, 0.02], [0.19, 1.38, 0], [-0.19, 1.38, 0], [0.24, 1.1, 0.02], [-0.24, 1.1, 0.02], [0.22, 0.84, 0.1], [-0.22, 0.84, 0.1], [0.09, 0.9, 0], [-0.09, 0.9, 0], [0.1, 0.48, 0.02], [-0.1, 0.48, 0.02], [0.11, 0.08, 0], [-0.11, 0.08, 0]], sitz = [[0, 0.55, 0], [0, 1.03, -0.06], [0, 1.2, 0.0], [0.19, 0.98, -0.05], [-0.19, 0.98, -0.05], [0.25, 0.72, 0.02], [-0.25, 0.72, 0.02], [0.14, 0.6, 0.24], [-0.14, 0.6, 0.24], [0.1, 0.53, 0.02], [-0.1, 0.53, 0.02], [0.12, 0.52, 0.44], [-0.12, 0.52, 0.44], [0.12, 0.08, 0.42], [-0.12, 0.08, 0.42]], tisch = sitz.map((q) => [...q]); tisch[1] = [0, 0.93, 0.26]; tisch[2] = [0.05, 0.89, 0.46]; tisch[3] = [0.18, 0.9, 0.22]; tisch[4] = [-0.18, 0.9, 0.22]; tisch[5] = [0.32, 0.8, 0.42]; tisch[6] = [-0.3, 0.8, 0.42]; tisch[7] = [0.12, 0.79, 0.62]; tisch[8] = [-0.2, 0.79, 0.68];
       const lieg = [[0, 0.13, 0], [0, 0.14, -0.49], [0.02, 0.15, -0.69], [0.19, 0.13, -0.44], [-0.19, 0.13, -0.44], [0.3, 0.1, -0.2], [-0.42, 0.1, -0.58], [0.26, 0.07, 0.06], [-0.5, 0.06, -0.84], [0.09, 0.12, 0.05], [-0.09, 0.12, 0.05], [0.16, 0.13, 0.46], [-0.12, 0.2, 0.44], [0.2, 0.09, 0.86], [-0.2, 0.09, 0.8]];
       if (name === 'mensch_steht') fig(steh, 0); else if (name === 'mensch_sitzt') fig(sitz, 0); else if (name === 'mensch_kopf_tisch') fig(tisch, 0); else if (name === 'mensch_liegt') fig(lieg, 0); else { fig(sitz, 0, 0.27, 0); const b = sitz.map((q) => [...q]); b[1] = [0.1, 1.0, -0.03]; b[2] = [0.2, 1.12, 0.0]; fig(b, 1, -0.24, 0, true); } break; }
-    default: return requisit2(name, { r, R, f, saat, put, B, Z, K, O, weich, bahn, beine });
+    default: { const Q = { r, R, f, saat, put, B, Z, K, O, weich, bahn, beine }; return requisit2(name, Q) || requisit3(name, Q); }
   } return true;
 }
