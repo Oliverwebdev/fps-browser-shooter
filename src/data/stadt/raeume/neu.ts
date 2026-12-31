@@ -19,6 +19,10 @@ export const neu: readonly (readonly [string,readonly [number,number,number],str
   ["solebecken",[1.8,5.5,0.85],"Eingefasstes Tauchbecken. Dunkle Sole 12 cm unter dem Rand, grüne Kleinfliesen, Einstiegskerben und zwei Bronzebügel am Kopfende."],
   ["zeitpult",[1.4,0.74,1.5],"Geweißtes Brett auf zwei Böcken. Verchromte Aufnahme für Stoppuhr C08. Rostfahne am abgerissenen Zugseil."],
   ["badekappen",[0.64,0.21,0.19],"Fünf umgestülpte, fortlaufend nummerierte Stoffbadekappen, eine trägt von Hand nachgestickte 114."],
+  ["sitzinsel",[3.4,1.05,1],"Zwei Reihen Rücken an Rücken, grün lackierte Eschenlatten, gusseiserne Armlehnen. Unter der letzten Bank eine geflickte Aktentasche."],
+  ["fahrkartenschrank",[1.18,0.54,1.95],"Schrank mit 48 schmalen Fahrkartenstapeln und schwarzer Kurbel, eine Klappe hängt offen."],
+  ["lochzange",[0.22,0.09,0.04],"Entwerterzange mit rotem Griff, dazwischen ein gelochter Schnipsel."],
+  ["abfahrtstafel",[1.8,0.12,0.66],"Klapptafel aus schwarzen Lamellen mit drei Zielen. Die letzte Zeile ist halb auf DAHEIM gedreht."],
 ];
 export const wunschliste: ReadonlySet<string> = new Set(neu.map(t=>t[0]));
-export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult"]);
+export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank"]);
