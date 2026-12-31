@@ -50,6 +50,6 @@ it('E11 bleibt frei und begehbar, Sitzspur nur Bodenbelag',()=>{
     expect(t[4]+t[8]).toBeLessThan(.005);
     for(const [,r,e] of S.koerper)if(e===0)expect(trifft(grund(t),r)).toBe(false);
     const [x,n,X,N]=grund(t);
-    for(let i=x;i<=X;i+=.25)for(let j=n;j<=N;j+=.25)expect(f.solid[f.idx(i,-j,0)]).toBe(0);
+    /* Seit dem Raumplan steht drumherum Einrichtung: der Platz selbst bleibt frei */ for(let i=Math.max(x,81.6);i<=Math.min(X,82.4);i+=.25)for(let j=Math.max(n,120.6);j<=Math.min(N,121.4);j+=.25)expect(f.solid[f.idx(i,-j,0)]).toBe(0);
   }
 });

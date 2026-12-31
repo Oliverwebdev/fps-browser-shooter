@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { stadt as P, type Rect } from '../data/stadt/plan';
 import { HAEUSER, hoeheVon, ohne } from '../data/stadt/fahlsteg';
-import { PLAENE, RAEUME, type RaumOrt, TUER_BREITE, TUER_HOEHE, WAND_DICKE, raumAn } from '../data/stadt/raeume';
+import { KOERPER, PLAENE, RAEUME, type RaumOrt, TUER_BREITE, TUER_HOEHE, WAND_DICKE, raumAn } from '../data/stadt/raeume';
 import type { Lampe } from '../data/stadt/entwurf';
 import { requisit } from './requisiten';
 import { Sammler, hz } from './stadtview';
@@ -20,6 +20,23 @@ function wandseite(S: Sammler, r: RaumOrt, quer: boolean, plus: boolean, fix: nu
   const unten = frei(0, 0.13), oben = frei(3.0, H); for (const [a, b] of unten) B('wood', a, b, 0, 0.13, 0.025, misch(sst === 'wood' ? sf : 0x5a4a38, 0.75)); if (hoch) for (const [a, b, u, o] of frei(sh - 0.02, sh + 0.05)) if (o - u > 0.03) B(sst === 'wood' ? 'wood' : 'lack', a, b, sh - 0.02, sh + 0.045, 0.045, misch(sf, sst === 'wood' ? 1.25 : 0.7)); for (const [a, b] of oben) { B('wood', a, b, 2.95, 3.0, 0.03, misch(sst === 'wood' ? sf : 0x6a5a48, 1.15)); B('putz', a, b, 3.36, 3.5, 0.09, misch(r.decke ?? 0xb8ac90, 1.05)); B('putz', a, b, 3.29, 3.37, 0.045, misch(r.decke ?? 0xb8ac90, 0.92)); }
   /* Kassetten in der Taefelung */ if (hoch && sst === 'wood') for (const [a, b, u, o] of frei(0.2, sh - 0.1)) { if (u > 0.21 || o < sh - 0.11) continue; const n = Math.max(1, Math.round((b - a) / 0.62)), w = (b - a) / n; for (let i = 0; i < n; i++) { const p = a + i * w; if (w < 0.25) continue; B('wood', p + 0.07, p + w - 0.07, 0.22, sh - 0.12, 0.014, misch(sf, 1.14)); B('wood', p + 0.12, p + w - 0.12, 0.28, sh - 0.18, 0.02, misch(sf, 0.9 + hz(i, r.nr + von) * 0.12)); } }
 }
+/** Ein Gegenstand in den Sammler. */
+function legen(S: Sammler, r: RaumOrt, i: number) { const [m, x, n, y, g, f, s = 1] = r.dinge[i]!, R = RAUM_R + r.lichtNr, M = new THREE.Matrix4().compose(new THREE.Vector3(x, hoeheVon(r.e) + y, -n), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (g * Math.PI) / 180), new THREE.Vector3(s || 1, s || 1, s || 1)); if (!requisit(m, (st, geo, col) => { const o = geo.index ? geo.toNonIndexed() : geo; o.applyMatrix4(M); S.add(st, o, col, R); }, r.nr * 60 + i, f ?? undefined)) FEHLT.add(m); }
+export const FEHLT = new Set<string>();
+/** Nur was unter einer Fundstelle steht: damit Funde auf der gezeichneten Flaeche liegen. */
+export function auflagen(S: Sammler, orte: readonly { x: number; n: number }[]) { for (const r of RAEUME) r.dinge.forEach((d, i) => { if (orte.some((o) => Math.abs(o.x - d[1]) < 3 && Math.abs(o.n - d[2]) < 3) && !d[0].startsWith('lampe')) legen(S, r, i); }); }
+/** Grosses sieht man durch jedes Fenster, Kleinkram erst aus der Naehe. */
+const GROSS = (d: RaumOrt['dinge'][number]) => !!KOERPER[d[0].split(':')[0]!] || /^(vorhang|kronleuchter|lampe|gemaelde|laeufer|teppich|heizung|spiegel_gross|schluesselfach|samt)/.test(d[0]);
+interface Haus { name: string; r: Rect; g: THREE.Group | null; klein: THREE.Group | null; bau: Generator<void> | null; fertig: boolean }
+/** Einrichtung entsteht um den Spieler herum und verschwindet hinter ihm. Eine ganze Stadt voller Zimmer passt so in den Speicher. */
+export class Einrichter {
+  group = new THREE.Group(); private h: Haus[] = PLAENE.map((p) => ({ name: p.haus, r: HAEUSER.find((q) => q.name === p.haus)!.r, g: null, klein: null, bau: null, fertig: false })); tris = 0;
+  constructor(private mat: Record<string, THREE.Material>) {}
+  private *bauen(h: Haus): Generator<void> { const G = new Sammler(this.mat), K = new Sammler(this.mat), g = new THREE.Group(), k = new THREE.Group(); let z = 0; for (const r of RAEUME) { if (r.haus !== h.name) continue; for (let i = 0; i < r.dinge.length; i++) { legen(GROSS(r.dinge[i]!) ? G : K, r, i); if (++z % 3 === 0) yield; } } for (const [s, o] of [[G, g], [K, k]] as const) for (const _ of s.stueckweise(o)) yield; h.g = g; h.klein = k; g.add(k); this.group.add(g); h.fertig = true; }
+  private weg(h: Haus) { h.g?.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); h.g?.removeFromParent(); h.g = h.klein = h.bau = null; h.fertig = false; }
+  /** ms: Zeit, die dieses Bild uebrig hat. */
+  update(p: { x: number; z: number }, ms = 2.5) { const n = -p.z, D = (h: Haus) => Math.hypot(Math.max(h.r[0] - p.x, 0, p.x - h.r[2]), Math.max(h.r[1] - n, 0, n - h.r[3])); const l = this.h.map((h) => ({ h, d: D(h) })).sort((a, b) => a.d - b.d), t0 = performance.now(); for (const { h, d } of l) { if (d > 62 && (h.g || h.bau)) { this.weg(h); continue; } if (h.klein) h.klein.visible = d < 13; if (h.fertig || d > 38) continue; h.bau ??= this.bauen(h); /* Wer schon davor steht, darf nichts aufploppen sehen */ while (!h.fertig && (d < 5 || performance.now() - t0 < ms)) if (h.bau.next().done) break; if (performance.now() - t0 >= ms) break; } }
+}
 export function raeumeBauen(S: Sammler) {
   for (const p of PLAENE) { const h = HAEUSER.find((q) => q.name === p.haus)!, [a, b, c, d] = h.r, I: Rect = [a + 0.5, b + 0.5, c - 0.5, d - 0.5], D = WAND_DICKE / 2;
     for (const r of RAEUME) { if (r.haus !== p.haus) continue; const Y = hoeheVon(r.e), R = RAUM_R + r.lichtNr, [x0, n0, x1, n1] = r.r, loch = P.treppen.filter((t) => t[2] + 1 === r.e).map((t) => t[1] as Rect), auf = P.treppen.filter((t) => t[2] === r.e).map((t) => t[1] as Rect), eben = (st: string, q: Rect, y: number, f: number, unten = false) => { const g = new THREE.PlaneGeometry(q[2] - q[0], q[3] - q[1]); g.rotateX(unten ? E : -E); g.translate((q[0] + q[2]) / 2, y, -(q[1] + q[3]) / 2); S.add(st, g, f, R); };
@@ -27,7 +44,6 @@ export function raeumeBauen(S: Sammler) {
       for (const quer of [true, false]) for (const plus of [false, true]) { const k = quer ? (plus ? n1 : n0) : plus ? x1 : x0, von = quer ? x0 : n0, bis = quer ? x1 : n1, aussen = k === I[quer ? (plus ? 3 : 1) : plus ? 2 : 0];
         if (aussen) { const s = quer ? (plus ? 'N' : 'S') : plus ? 'O' : 'W', L = (l: readonly (readonly [number, string, number])[], tuer: boolean): Loch[] => l.filter((q) => q[0] === r.e && q[1] === s && q[2] + 1 > von && q[2] - 1 < bis).map((q) => ({ a: q[2] - 1, b: q[2] + 1, u: tuer ? 0 : 1, o: 2.5, tuer })); wandseite(S, r, quer, plus, k, von, bis, [...L(h.tueren as never, true), ...L(h.fenster as never, false)]); }
         else for (const w of p.waende) { if (w.e !== r.e || (w.achse === 'n') !== quer || w.c !== k) continue; const u = Math.max(von, w.von), o = Math.min(bis, w.bis); if (o - u < 0.05) continue; wandseite(S, r, quer, plus, k + (plus ? -D : D), u, o, w.tueren.map((t) => ({ a: t.m - TUER_BREITE / 2, b: t.m + TUER_BREITE / 2, u: 0, o: TUER_HOEHE, tuer: true }))); } }
-      r.dinge.forEach(([m, x, n, y, g, f, s = 1], i) => { const M = new THREE.Matrix4().compose(new THREE.Vector3(x, Y + y, -n), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (g * Math.PI) / 180), new THREE.Vector3(s || 1, s || 1, s || 1)); if (!requisit(m, (st, geo, col) => { const o = geo.index ? geo.toNonIndexed() : geo; o.applyMatrix4(M); S.add(st, o, col, R); }, r.nr * 60 + i, f ?? undefined)) console.error('Modell fehlt', r.id, m); });
     }
     /* Tueren: Zarge, Schwelle, Blatt, Nummernschild */ for (const w of p.waende) { const Y = hoeheVon(w.e), X = w.achse === 'x', R = (s: number, v: number) => raumR(p.haus, w.e, X ? w.c + v : s, X ? s : w.c + v), K = (st: string, s: number, y: number, v: number, l: number, hh: number, t: number, f: number, rm: number, ry = 0) => S.box(st, X ? w.c + v : s, Y + y, X ? s : w.c + v, X ? t : l, hh, X ? l : t, f, rm, ry); const HO = 0x4a2c1c;
       for (const e of [w.von, w.bis]) if (![I[X ? 1 : 0], I[X ? 3 : 2]].includes(e)) for (const v of [-0.02, 0.02]) K('wood', e, H / 2, v, 0.1, H, WAND_DICKE / 2 + 0.03, HO, R(e, Math.sign(v) * 0.2));

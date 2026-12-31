@@ -24,9 +24,10 @@ export function fundBogen() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.86, alphaTest: 0.32, side: THREE.DoubleSide });
 }
 const DREH = { S: 0, N: Math.PI, O: Math.PI / 2, W: -Math.PI / 2 } as const;
+/** Wo etwas auf einem Moebel liegt. */ export const auflageOrte = () => funde.filter((f) => f.traeger === 'Auflage').map((f) => ({ x: f.x, n: f.n }));
 /** Alle Funde fest in die Stadt setzen. Der Gegenstand bleibt auch nach dem Fund liegen. */
-export function fundeBauen(S: Sammler, raum: (x: number, z: number, y: number) => number) {
-  const auf = funde.filter((f) => f.traeger === 'Auflage'), top = new Map(S.flaeche(auf.map((f) => { const y = hoeheVon(f.etage) + f.hoehe; return [f.x, -f.n, y - 0.7, y + 0.3]; })).map((h, i) => [auf[i]!, h]));
+export function fundeBauen(S: Sammler, raum: (x: number, z: number, y: number) => number, auflage: Sammler = S) {
+  const auf = funde.filter((f) => f.traeger === 'Auflage'), top = new Map(auflage.flaeche(auf.map((f) => { const y = hoeheVon(f.etage) + f.hoehe; return [f.x, -f.n, y - 0.7, y + 0.3]; })).map((h, i) => [auf[i]!, h]));
   funde.forEach((f: Fund, i) => { const form = FORM[f.id]; if (!form) return; /* A12 sind die Schrammen am Prellbock */ const y = top.get(f) ?? hoeheVon(f.etage) + f.hoehe, rm = raum(f.x, -f.n, y + 0.1), wand = f.traeger === 'Wand', M = new THREE.Matrix4().makeRotationY(DREH[f.blick]).setPosition(f.x, y, -f.n), r = new Rng(i * 31 + 3), schief = (r.next() - 0.5) * 0.12;
     const put = (st: string, g: THREE.BufferGeometry, col: number, x = 0, yy = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (rz) g.rotateZ(rz); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, yy, z); g.applyMatrix4(M); S.add(st, g, col, rm, st !== 'papier'); };
     const B = (st: string, w: number, h: number, t: number, col: number, x = 0, yy = 0, z = 0, rx = 0, ry = 0, rz = 0) => put(st, new THREE.BoxGeometry(w, h, t), col, x, yy, z, rx, ry, rz), Z = (st: string, a: number, b: number, h: number, col: number, x = 0, yy = 0, z = 0, rx = 0, rz = 0) => put(st, new THREE.CylinderGeometry(b, a, h, 20), col, x, yy, z, rx, 0, rz);

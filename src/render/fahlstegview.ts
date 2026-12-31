@@ -1,7 +1,7 @@
 import { BAHNSTEIG_R, BahnView, WAGEN_R, gleisBauen, imGleis } from './bahnview';
 import { wagen } from '../data/stadt/fahrt';
 import { WAGEN } from '../sim/bahn';
-import { raeumeBauen, raumLampen, raumR } from './raumview';
+import { Einrichter, auflagen, raeumeBauen, raumLampen, raumR } from './raumview';
 import { AUSGEBAUT, ENTFALLEN } from '../data/stadt/raeume';
 import { szeneFuer } from '../data/stadt/fenster';
 import { KAMMERN } from '../data/stadt/kammern';
@@ -9,7 +9,7 @@ import { kammer } from '../sim/austritt';
 import { KAMMER_R, Verschlag, kammerIn, kammernBauen, loecherIn } from './kammerview';
 import { familie, prellbock, profile, rohr } from '../data/stadt/architektur';
 import { ERSETZT, moebelBauen } from './moebel';
-import { fundeBauen } from './fundeview';
+import { auflageOrte, fundeBauen } from './fundeview';
 import * as THREE from 'three';
 import type { Ding, Lampe } from '../data/stadt/entwurf';
 import type { Shop } from '../data/maps/schleuse1';
@@ -17,7 +17,7 @@ import { HAEUSER, KAUF, SCHLEUSE_FELS, TEILE, TORE, hoeheVon, ohne } from '../da
 import { type Dach, type Masse, type Stil, aufbauten, massen } from '../data/stadt/massen';
 import { type Etage, type Rect, stadt as P } from '../data/stadt/plan';
 import type { Stadt } from '../sim/stadt';
-import type { Sammler, TorBild } from './stadtview';
+import { Sammler, type TorBild } from './stadtview';
 import { StadtView, hz } from './stadtview';
 type G = THREE.BufferGeometry; const E = Math.PI / 2, H4 = 4, AB = P.abschnitt as Rect;
 const PUTZ = [0x9a8468, 0x8d7f74, 0x7d8a86, 0xa08a78, 0x867a5e, 0x94786a, 0x7a8290, 0xa39a86], KLINKER = [0x8f5a46, 0x7d4c3c, 0x9a6a50, 0x6f5246], HOLZ = [0x5c4630, 0x6d5236, 0x4a3b2c];
@@ -44,7 +44,7 @@ const SEITEN = (r: Rect): Seite4[] => [{ quer: true, nx: 0, nn: -1, fix: r[1], a
 const dreh = (w: { quer: boolean; nx: number; nn: number }) => (w.quer ? (w.nn > 0 ? Math.PI : 0) : w.nx > 0 ? E : -E);
 let WL: Lampe | null = null;
 export class FahlstegView extends StadtView {
-  private declare fenster: THREE.InstancedMesh; private declare hell0: Float32Array; private declare hellZiel: Float32Array; private declare netzT: number; private declare wechselT: number; private declare zug: BahnView; private declare kalt: Float32Array; /** Faehrt mit dem Wagen mit. */ private get wagenlampe(): Lampe { return (WL ??= { x: 19, n: WAGEN.n, y: -1.55, i: 9, c: [1, 0.76, 0.48], art: 'kein', not: 0.35, netz: 1 }); }
+  private declare fenster: THREE.InstancedMesh; private declare hell0: Float32Array; private declare hellZiel: Float32Array; private declare netzT: number; private declare wechselT: number; private declare zug: BahnView; private declare einrichter: Einrichter; private declare kalt: Float32Array; /** Faehrt mit dem Wagen mit. */ private get wagenlampe(): Lampe { return (WL ??= { x: 19, n: WAGEN.n, y: -1.55, i: 9, c: [1, 0.76, 0.48], art: 'kein', not: 0.35, netz: 1 }); }
   // --- Listen ---
   protected override kaufListe(): readonly Shop[] { return KAUF; }
   protected override torListe(): readonly TorBild[] { return TORE.flatMap((t) => t.boxen.map((b): TorBild => ({ id: t.id, r: [b.min.x, -b.max.z, b.max.x, -b.min.z], h: 3, de: t.de, art: t.strom ? 'gitter' : 'barrikade' }))); }
@@ -58,7 +58,7 @@ export class FahlstegView extends StadtView {
   protected override bauen(S: Sammler) {
     this.boeden(S); for (const [i, b] of BAUTEN.entries()) { for (const w of SEITEN(b.r)) this.front(S, b, w, i); this.dachBau(S, b); } this.innen(S); this.treppen(S); this.grenzen(S); this.stege(S);
     this.schleuse(S);
-    for (const [name, r, e, h] of P.koerper) { if (ERSETZT.has(name) || ENTFALLEN.has(name)) continue; const [art, f] = DING[name] ?? ['kisten']; this.ding(S, { r, h, y: hoeheVon(e), art, ...(f !== undefined ? { f } : {}) } as Ding); } /* Erst Moebel, dann Funde: sie legen sich auf die gezeichnete Flaeche (GPT) */ moebelBauen(S, raumIn); raeumeBauen(S); S.box('wood', 209, 1.87, 108.62, 0.6, 0.04, 0.6, 0x8a6a42, raumIn(209, -108.62, 1.9)); fundeBauen(S, raumIn); kammernBauen(S); this.verschlag = new Verschlag(S.mat); this.group.add(this.verschlag.group); gleisBauen(S); this.zug = new BahnView(S.mat); this.group.add(this.zug.group); this.kalt = new Float32Array(KAMMERN.length); this.prellbock(S); this.kabel(S); this.mauer();
+    for (const [name, r, e, h] of P.koerper) { if (ERSETZT.has(name) || ENTFALLEN.has(name)) continue; const [art, f] = DING[name] ?? ['kisten']; this.ding(S, { r, h, y: hoeheVon(e), art, ...(f !== undefined ? { f } : {}) } as Ding); } /* Erst Moebel, dann Funde: sie legen sich auf die gezeichnete Flaeche (GPT) */ moebelBauen(S, raumIn); raeumeBauen(S); S.box('wood', 209, 1.87, 108.62, 0.6, 0.04, 0.6, 0x8a6a42, raumIn(209, -108.62, 1.9)); { const T = new Sammler(S.mat); moebelBauen(T, raumIn); auflagen(T, auflageOrte()); fundeBauen(S, raumIn, T); } this.einrichter = new Einrichter(S.mat); this.group.add(this.einrichter.group); kammernBauen(S); this.verschlag = new Verschlag(S.mat); this.group.add(this.verschlag.group); gleisBauen(S); this.zug = new BahnView(S.mat); this.group.add(this.zug.group); this.kalt = new Float32Array(KAMMERN.length); this.prellbock(S); this.kabel(S); this.mauer();
   }
   private qu(S: Sammler, st: string, w: { quer: boolean; nx: number; nn: number }, fix: number, a: number, b: number, y0: number, y1: number, f: number, raum: number) { if (b - a < 0.01 || y1 - y0 < 0.01) return; const g = new THREE.PlaneGeometry(b - a, y1 - y0); g.rotateY(dreh(w)); const s = (a + b) / 2; g.translate(w.quer ? s : fix, (y0 + y1) / 2, -(w.quer ? fix : s)); S.add(st, g, f, raum); }
   private eben(S: Sammler, st: string, r: Rect, y: number, f: number, raum: number, unten = false) { const g = new THREE.PlaneGeometry(r[2] - r[0], r[3] - r[1]); g.rotateX(unten ? E : -E); g.translate((r[0] + r[2]) / 2, y, -(r[1] + r[3]) / 2); S.add(st, g, f, raum); }
@@ -140,7 +140,7 @@ export class FahlstegView extends StadtView {
     const [sp, re] = M.fenster, n = sp * re, f = new THREE.InstancedMesh(new THREE.PlaneGeometry(...M.fenstermass), new THREE.MeshBasicMaterial({ fog: false }), n), o4 = new THREE.Matrix4(); this.hell0 = new Float32Array(n); this.hellZiel = new Float32Array(n); this.netzT = -1; this.wechselT = 2; for (let j = 0; j < re; j++) for (let i = 0; i < sp; i++) { const k = j * sp + i; o4.makeTranslation(M.erstes[0] + i * M.abstand[0], M.erstes[2] + j * M.abstand[1], -(M.erstes[1] - 0.15)); f.setMatrixAt(k, o4); this.hell0[k] = this.hellZiel[k] = hz(i + 3, j * 7) < 0.13 ? 1 : 0; f.setColorAt(k, new THREE.Color()); } /* Fenster 114: zwoelfte von links, vierte Reihe von oben. Es brennt immer. */ this.hell0[(re - 4) * sp + 11] = this.hellZiel[(re - 4) * sp + 11] = 1; f.frustumCulled = false; this.fenster = f; this.group.add(f);
   }
   override update(dt: number, time: number, p: { x: number; y: number; z: number }, yaw: number, R: THREE.WebGLRenderer | null) {
-    const sim = (this as unknown as { s: Stadt }).s, B = sim.bahn; if (B) { const x = this.zug.update(B); this.wagenlampe.x = x; this.birnen[0]!.hof.parent!.position.x = x; }
+    this.einrichter.update(p); const sim = (this as unknown as { s: Stadt }).s, B = sim.bahn; if (B) { const x = this.zug.update(B); this.wagenlampe.x = x; this.birnen[0]!.hof.parent!.position.x = x; }
     /* GPT: Stirbt der Bewohner, verliert das Zimmer in acht Sekunden seine Waerme. */ KAMMERN.forEach((k, i) => { const tot = sim.verwaist.has(k); if (!tot && !this.kalt[i]) return; const q = (this.kalt[i] = tot ? Math.min(1, this.kalt[i]! + dt / 8) : 0), l = this.birnen[i + 1]!.l, u = (l as Lampe & { u?: Lampe['c'] }).u ??= l.c; l.i = 2.3 * (1 - 0.65 * q); l.c = [u[0] + (0.5 - u[0]) * q, u[1] + (0.62 - u[1]) * q, u[2] + (0.85 - u[2]) * q]; });
     super.update(dt, time, p, yaw, R); this.verschlag.update(dt, sim, p); this.zeiger.forEach((z, i) => { z.rotation.z = (i ? -1 : 1) * (1 - this.strom) * (Math.PI / 2); (((z.children[0] as THREE.Mesh).material) as THREE.MeshBasicMaterial).color.setScalar(0.15 + this.strom * 1.5); }); const [sp, re] = P.mauer.fenster, z = this.hellZiel, h = this.hell0, neu = (this as unknown as { s: Stadt }).s.power; if (!neu) this.netzT = -1; else { this.netzT = this.netzT < 0 ? 0.001 : this.netzT + dt; /* Das Netz kommt an: eine Reihe laeuft von unten nach oben */ for (let j = 0; j < re; j++) if (this.netzT > 0.8 + j * 0.16) z[j * sp + 16] = 1.6; }
     /* Jemand geht von Bett zu Bett und loescht das Licht */ if ((this.wechselT -= dt) < 0) { this.wechselT = 2.6; const k = Math.floor(hz(Math.floor(time), 1) * z.length), q = Math.floor(hz(Math.floor(time), 2) * z.length), fest = (re - 4) * sp + 11; let a = k; for (let i = 0; i < z.length && (z[a]! < 0.5 || a === fest || a % sp === 16); i++) a = (a + 1) % z.length; if (a !== fest && a % sp !== 16) z[a] = 0; if (q % sp !== 16) z[q] = 1; }
