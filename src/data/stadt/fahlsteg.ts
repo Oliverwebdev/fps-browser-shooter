@@ -59,4 +59,4 @@ const HINDERNIS = TEILE.filter((t) => t.art !== 'stufe' && t.art !== 'gelaender'
 const [gx, gn, gX, gN] = S.abschnitt;
 let vorlage: EbenenFeld | null = null;
 export const FAHLSTEG: Karte = { fest: FEST, grenzen: [gx, -gN, gX, -gn], zelle: 0.5, ausgaben: [], laeden: [], kauf: KAUF, tore: [], feld: () => (vorlage ??= new EbenenFeld(HINDERNIS, gx, -gN, gX, -gn, 0.5, { h: S.ebenen.map((e) => e.h), boden: bodenDa, treppen: TREPPEN })).kopie() };
-export const ORT: Ort = { karte: FAHLSTEG, tore: TORE, einstiege: EINSTIEGE, start: 'A', bezirkAt, herkunft: { A: 1, B: 2, C: 3, D: 4, E: 1, F: 2, G: 3 }, sicherung: true };
+export const ORT: Ort = { karte: FAHLSTEG, tore: TORE, einstiege: EINSTIEGE, start: 'A', bezirkAt, herkunft: { A: 1, B: 2, C: 3, D: 4, E: 1, F: 2, G: 3 }, sicherung: true, funde: true };

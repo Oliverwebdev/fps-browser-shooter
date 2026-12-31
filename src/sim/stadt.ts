@@ -1,4 +1,5 @@
-import { type Box, BESCHLEUNIGT, DT, type Rng, rayWorld, v3 } from './core';
+import { FundBuch } from './funde';
+import { type Box, BESCHLEUNIGT, DT, type Rng, dirFrom, rayWorld, v3 } from './core';
 import { Raster } from './raster';
 import type { Player } from './player';
 import type { Undead } from './horde';
@@ -9,14 +10,15 @@ import { type Karte, PERK_SHOP } from '../data/maps/schleuse1';
 export interface Einstieg { x: number; n: number; /** Bodenhoehe */ y?: number; bezirk: string; art: 'gully' | 'grab' | 'tuer' }
 export interface StadtTor { /** `tor:...` */ id: string; bezirke: readonly string[]; boxen: Box[]; /** erst mit Netz kaeuflich */ strom?: boolean }
 /** Alles, was eine Stadt ausser ihren Koerpern ausmacht. */
-export interface Ort { karte: Karte; tore: readonly StadtTor[]; einstiege: readonly Einstieg[]; start: string; bezirkAt: (x: number, n: number) => string | null; /** Beruf der Toten je Bezirk */ herkunft: Record<string, number>; sicherung?: boolean }
+export interface Ort { karte: Karte; /** Geschichte zum Finden */ funde?: boolean; tore: readonly StadtTor[]; einstiege: readonly Einstieg[]; start: string; bezirkAt: (x: number, n: number) => string | null; /** Beruf der Toten je Bezirk */ herkunft: Record<string, number>; sicherung?: boolean }
 export const ROHBAU: Ort = { karte: STADT, tore: TORE.map((t) => ({ id: `tor:${t.id}`, bezirke: t.bezirke, boxen: [TOR_BOX.get(`tor:${t.id}`)!] })), einstiege: EINSTIEGE, start: 'bahnhof', bezirkAt: (x, n) => LUFT.find((q) => q.bezirk && x > q.r[0] && x < q.r[2] && n > q.r[1] && n < q.r[3])?.bezirk ?? null, herkunft: { bahnhof: 1, siedlung: 1, markt: 4, kur: 3, zeche: 2 } };
 /** Sekunden, die ein Toter braucht, um sich herauszuziehen. */ export const STEIGEN = 1.7;
 /** Dieselben Regeln wie in der Schleuse, aber eine ganze Stadt: Bezirke werden freigekauft, Tote steigen in der Naehe aus dem Boden. */
 export class Stadt extends Schleuse {
   /** Sekunden seit dem Kauf je Tor. */ torT = new Map<string, number>(); frei: Set<string>; steiger: { u: Undead; t: number; e: Einstieg }[] = []; ort: string; /** Hauptsicherung gefunden */ sicherung = false; /** Fahrkarte am Westschalter entwertet. Kommt mit dem Zug. */ entwertet = false; private declare raster: Raster; private weit = new Map<Undead, number>(); private ansage: Set<string>;
+  /** Tagebuch dieser Partie */ buch: FundBuch | null = null;
   private get T() { return (this.karte as Karte & { ort?: Ort }).ort ?? ROHBAU; }
-  constructor(player: Player, rng: Rng, readonly welt: Ort = ROHBAU) { welt.karte = Object.assign(welt.karte, { ort: welt }); super(player, rng, welt.karte); this.ort = welt.start; this.frei = new Set([welt.start]); this.ansage = new Set([welt.start]); this.horde.fallback = null; }
+  constructor(player: Player, rng: Rng, readonly welt: Ort = ROHBAU) { welt.karte = Object.assign(welt.karte, { ort: welt }); super(player, rng, welt.karte); if (welt.funde) this.buch = new FundBuch(); this.ort = welt.start; this.frei = new Set([welt.start]); this.ansage = new Set([welt.start]); this.horde.fallback = null; }
   offen(id: string) { return (this.torT.get(id) ?? -1) >= DOOR_TIME; }
   protected override refresh() {
     this.dirty = false; this.torT ??= new Map(); const zu = this.T.tore.filter((t) => !this.offen(t.id)).flatMap((t) => t.boxen); if (!this.raster) { this.raster = new Raster(this.karte.fest); for (const b of zu) this.raster.add(b); } const B = [...this.karte.fest, ...zu]; const alt = this.solids.length ? this.solids.filter((b) => !B.includes(b)) : []; for (const b of alt) this.raster.remove(b); this.solids = this.walls = this.shots = B; BESCHLEUNIGT.set(B, this.raster); this.field.rebuild(this.base, zu);
@@ -27,6 +29,8 @@ export class Stadt extends Schleuse {
   protected override gesperrt(s: Shop) { if (s.id.startsWith('tor:') && !this.power && this.T.tore.find((t) => t.id === this.torVon(s).id)?.strom) return { de: 'Kein Netz · Kohlenstiege', en: 'No power · Kohlenstiege' }; if (s.strom && !this.power && !PERK_SHOP[s.id]) return { de: 'Kein Netz · Kohlenstiege', en: 'No power · Kohlenstiege' }; if (s.id === 'upgrade' && this.T.sicherung && !this.entwertet) return { de: 'Erst Fahrkarte entwerten · Westschalter', en: 'Punch your ticket first · west counter' }; if (s.id === 'power' && this.T.sicherung && !this.sicherung) return { de: 'Hauptsicherung fehlt · Leitstand', en: 'Main fuse missing · control post' }; return null; }
   override available(s: Shop) { return s.id === 'sicherung' ? !this.sicherung : s.id.startsWith('tor:') ? !this.torT.has(this.torVon(s).id) : s.id === 'power' ? !this.power : super.available(s); }
   protected override sonstKauf(s: Shop) { if (s.id.startsWith('tor:')) this.torT.set(this.torVon(s).id, 0); if (s.id === 'sicherung') this.sicherung = true; }
+  fundstand() { return this.buch!.stand(this.power, this.pauseT > 0 ? this.wave : this.wave - 1); }
+  protected override schauen(press: boolean, out: MapEvent[]) { const b = this.buch, p = this.player; if (!b) return; const e = p.eyePos(), m = b.schritt(e, dirFrom(p.yaw, p.pitch), press, this.fundstand(), (q) => { const dx = q.x - e.x, dy = q.y - e.y, dz = q.z - e.z, l = Math.hypot(dx, dy, dz); return !rayWorld(this.solids, e, v3(dx / l, dy / l, dz / l), Math.max(0.1, l - 0.45)); }); if (m) { if (m.art === 'fund') this.marks += m.marken; out.push({ type: 'fund', fund: m }); } if (b.ziel && !b.offen) this.prompt = { key: 'fund' + b.ziel.id, de: 'Ansehen', en: 'Look closer' }; }
   protected override get bossSchicht() { return false; }
   protected override schwarmStep() {} protected override laneStep(out: MapEvent[]) { this.steigen(out); }
   protected override secretStep(out: MapEvent[]) { const p = this.player.pos, l = this.T.bezirkAt(p.x, -p.z); if (l) this.ort = l; if (!this.ansage.has(this.ort)) { this.ansage.add(this.ort); out.push({ type: 'bezirk', grund: this.ort }); } this.verloren(); }

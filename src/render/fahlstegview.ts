@@ -1,3 +1,4 @@
+import { fundeBauen } from './fundeview';
 import * as THREE from 'three';
 import type { Ding, Lampe } from '../data/stadt/entwurf';
 import type { Shop } from '../data/maps/schleuse1';
@@ -35,7 +36,7 @@ export class FahlstegView extends StadtView {
   // --- Listen ---
   protected override kaufListe(): readonly Shop[] { return KAUF; }
   protected override torListe(): readonly TorBild[] { return TORE.flatMap((t) => t.boxen.map((b): TorBild => ({ id: t.id, r: [b.min.x, -b.max.z, b.max.x, -b.min.z], h: 3, de: t.de, art: t.strom ? 'gitter' : 'barrikade' }))); }
-  protected override lampenListe(): readonly Lampe[] { const c = new THREE.Color(); return P.lampen.map(([[x, n, e], h, art]) => { const [hex, weit, not, netz] = P.lichtarten[art]; c.set(hex); const y = hoeheVon(e) + h, drin = raumIn(x, -n, y) > 0; return { x, n, y, i: drin ? 4 + weit * 0.55 : 6 + weit * 1.25, c: [c.r, c.g, c.b] as const, art: 'haenge' as const, not, netz }; }); }
+  protected override lampenListe(): readonly Lampe[] { const c = new THREE.Color(); return P.lampen.map(([[x, n, e], h, art]) => { const [hex, weit, not, netz] = P.lichtarten[art]; c.set(hex); const y = hoeheVon(e) + h, drin = raumIn(x, -n, y) > 0; return { x, n, y, i: drin ? 6 + weit * 0.85 : 6 + weit * 1.25, c: [c.r, c.g, c.b] as const, art: 'haenge' as const, not, netz }; }); }
   protected override decke(l: Lampe) { const r = raumIn(l.x, -l.n, l.y); return r ? (l.y < 0 ? -0.5 : l.y < 4 ? 3.5 : 7.5) : l.y + 1.1; }
   protected override raumBei(x: number, z: number, y = 0) { return raumIn(x, z, y); }
   protected override lampenRaum(l: Lampe) { return raumIn(l.x, -l.n, l.y); }
@@ -44,7 +45,7 @@ export class FahlstegView extends StadtView {
   // --- Aufbau ---
   protected override bauen(S: Sammler) {
     this.boeden(S); for (const [i, b] of BAUTEN.entries()) { for (const w of SEITEN(b.r)) this.front(S, b, w, i); this.dachBau(S, b); } this.innen(S); this.treppen(S); this.grenzen(S); this.stege(S);
-    this.schleuse(S);
+    fundeBauen(S, raumIn); this.schleuse(S);
     for (const [name, r, e, h] of P.koerper) { const [art, f] = DING[name] ?? ['kisten']; this.ding(S, { r, h, y: hoeheVon(e), art, ...(f !== undefined ? { f } : {}) } as Ding); } this.kabel(S); this.mauer();
   }
   private qu(S: Sammler, st: string, w: { quer: boolean; nx: number; nn: number }, fix: number, a: number, b: number, y0: number, y1: number, f: number, raum: number) { if (b - a < 0.01 || y1 - y0 < 0.01) return; const g = new THREE.PlaneGeometry(b - a, y1 - y0); g.rotateY(dreh(w)); const s = (a + b) / 2; g.translate(w.quer ? s : fix, (y0 + y1) / 2, -(w.quer ? fix : s)); S.add(st, g, f, raum); }

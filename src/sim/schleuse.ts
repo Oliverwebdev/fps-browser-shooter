@@ -1,3 +1,4 @@
+import type { FundMeldung } from './funde';
 import { type Box, DT, type Rng, nahe, rayWorld, v3 } from './core';
 import { type Gun, type Input, type SimEvent, Player, newGun } from './player';
 import { type Befehl, type Ereignis, type Magazin, type Platz, PLAETZE, dienstStart, dienstTick } from './dienst';
@@ -21,7 +22,7 @@ export class Lane {
   /** Sekunden je Stempelschlag. */ get beat() { return this.slow ? 2 : 1; }
   get lever() { return lane(this.def, -0.35, 0); } get land() { return lane(this.def, -1.2, 0); } get solid() { return this.state !== 'offen'; }
 }
-export type MapEvent = { type: 'relais' | 'torAuf' | 'torZu' | 'kauf' | 'arm' | 'strom' | 'welle' | 'pause' | 'bossDa' | 'bossSirene' | 'bossAufprall' | 'plakette' | 'geheim' | 'karte' | 'stempel' | 'ende' | 'loch' | 'klingel' | 'ausgabeAuf' | 'ausgabeZu' | 'ratsche' | 'gegengezeichnet' | 'gong' | 'landung' | 'atem' | 'patrone' | 'nachgeladen' | 'gestossen' | 'automat' | 'meldung' | 'akte' | 'bezirk' | 'steigt' | EinsatzMeldung['type']; grund?: string; x?: number; z?: number; n?: number; shop?: Shop };
+export type MapEvent = { type: 'relais' | 'torAuf' | 'torZu' | 'kauf' | 'arm' | 'strom' | 'welle' | 'pause' | 'bossDa' | 'bossSirene' | 'bossAufprall' | 'plakette' | 'geheim' | 'karte' | 'stempel' | 'ende' | 'loch' | 'klingel' | 'ausgabeAuf' | 'ausgabeZu' | 'ratsche' | 'gegengezeichnet' | 'gong' | 'landung' | 'atem' | 'patrone' | 'nachgeladen' | 'gestossen' | 'automat' | 'meldung' | 'akte' | 'bezirk' | 'steigt' | 'fund' | EinsatzMeldung['type']; fund?: FundMeldung; grund?: string; x?: number; z?: number; n?: number; shop?: Shop };
 export interface Prompt { key: string; de: string; en: string; price?: number; progress?: number; /** Es fehlt etwas anderes als Marken. Dann kein Preis und kein Kauf. */ blocked?: boolean }
 /** Oeffnungszeit der Kauftueren (GPT). Erst danach geben Koerper, Sicht und Wege gemeinsam frei. */ export const DOOR_TIME = 0.8;
 /** Dauer von der Kante bis zum Boden: 0,24 s Schritt, 0,61 s Fall aus 1,8 m. */ const JUMP = 0.85, SLOT = [1.0, 2.4, 3.8], D0 = 6.2, T0 = 4.5;
@@ -122,7 +123,7 @@ export class Schleuse {
     if (this.sign && (this.sign.l !== l || !use || shot || p.sinceHurt < DT * 1.5)) this.sign = null;
     if (l) { this.ask = null; if (press && !this.sign) this.sign = { l, t: 0 }; if (this.sign) { const k = Math.floor(this.sign.t / 0.15); this.sign.t += DT; if (Math.floor(this.sign.t / 0.15) > k) out.push(this.at('ratsche', l.lever)); if (this.sign.t >= SIGN_TIME) { this.sign = null; const pay = !l.forced; this.shut(l, pay, out); if (pay) this.todo.push({ art: 'gegenzeichnung', id: l.def.nr, bezirk: 'A', uhren: this.lanes.map((q) => ({ id: q.def.nr, bezirk: 'A', wartend: q.queue.length, erlaubt: this.canSign(q), meter: Math.hypot(q.lever.x - l.lever.x, q.lever.z - l.lever.z) })) }); return; } } this.prompt = { key: 'sign' + l.def.nr, de: 'Gegenzeichnen (halten)', en: 'Countersign (hold)', progress: this.sign ? this.sign.t / SIGN_TIME : 0 }; return; }
     let best = 1.5; for (const s of this.karte.kauf) { if (Math.abs(p.pos.y - (s.y ?? 0)) > 1.5) continue; const door = this.tuerBox(s); if (door) { const f = this.face(door), d = D(f); if (d < best && this.available(s) && (-Math.sin(p.yaw) * (f.x - p.pos.x) - Math.cos(p.yaw) * (f.z - p.pos.z)) / (d || 1) > 0.819) { best = d; this.near = s; } continue; } const d = D(s); if (d >= best || !this.available(s)) continue; if (s.face !== undefined && Math.cos(p.yaw - s.face) < (s.id === 'permit' || s.id === 'upgrade' ? 0.906 : 0.766)) continue; /* nichts anbieten, was hinter einem liegt */ if (d > 0.5 && (-Math.sin(p.yaw) * (s.x - p.pos.x) - Math.cos(p.yaw) * (s.z - p.pos.z)) / d < 0.2) continue; best = d; this.near = s; }
-    const s = this.near as Shop | null; if (this.ask && (this.ask.id !== s?.id || this.time - this.ask.t > 3)) this.ask = null; if (!s) return; const cost = this.price(s), own = this.owns(s), wid: WeaponId | null = GUN_SHOP[s.id] ?? null, nm = wid && WEAPONS[wid].name;
+    const s = this.near as Shop | null; if (this.ask && (this.ask.id !== s?.id || this.time - this.ask.t > 3)) this.ask = null; if (!s) { this.schauen(press, out); return; } const cost = this.price(s), own = this.owns(s), wid: WeaponId | null = GUN_SHOP[s.id] ?? null, nm = wid && WEAPONS[wid].name;
     { const perk = PERK_SHOP[s.id]; if (perk) { this.automat(s, perk, press, out); return; } }
     { const g = this.gesperrt(s); if (g) { this.prompt = { key: s.id + 'zu', ...g, blocked: true }; return; } }
     if (s.id === 'doorN' && !this.power) { this.prompt = { key: 'nostrom', de: 'Leitwarte: Riegel ohne Strom', en: 'Control room: bolt has no power', blocked: true }; return; }
@@ -140,6 +141,7 @@ export class Schleuse {
     if (!press) return; if (this.marks < s.price) { out.push({ type: 'arm', shop: s }); return; } if (full && !this.ask) { this.ask = { id: s.id, t: this.time }; return; } this.ask = null; this.todo.push({ art: 'kauf', name: perk, marken: this.marks, strom: this.power, ...(full && old ? { ersetze: old, bestaetigt: true } : {}) }); out.push({ type: 'automat', shop: s });
   }
 
+  /** Nichts zu kaufen: Zeit, sich umzusehen. */ protected schauen(_press: boolean, _out: MapEvent[]) {}
   /** Warum eine Stelle gerade nicht bedienbar ist. */ protected gesperrt(_s: Shop): { de: string; en: string } | null { return null; }
   /** Kaufstellen, die nur andere Karten haben. */ protected sonstKauf(_s: Shop, _out: MapEvent[]) {}
 

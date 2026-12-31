@@ -372,7 +372,7 @@ export const funde:readonly Fund[] = [
     "Aufmaß","Measurements",
     "Alle 612 Kragen sollen dieselbe Weite bekommen. Die Schneiderin hat quer über die Bestellung geschrieben „Dann passen sie keinem“.",
     "All 612 collars are to be the same size. The seamstress wrote across the order, “Then they won’t fit anyone.”"),
-  fund("G13","Gegenstand","Bahn","sofort","E03",["Spedition",209,108.5,0,2,"N","Auflage"],
+  fund("G13","Gegenstand","Bahn","sofort","E03",["Spedition",209,108.62,0,2,"N","Auflage"],
     "Adresslos","No address",
     "Ein Koffer trägt nur den Abdruck eines Fahrscheins. Im Leder steckt noch die kleine ausgestanzte Ecke.",
     "A suitcase bears only the imprint of a ticket. The punched corner is still caught in the leather."),
