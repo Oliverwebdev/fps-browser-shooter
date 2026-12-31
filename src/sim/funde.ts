@@ -4,7 +4,7 @@ import { type V3, v3 } from './core';
 export type RaetselId = keyof typeof raetsel; const istRaetsel = (id: string): id is RaetselId => id in raetsel;
 /** GPT: hoechstens 3,5 m vom Auge, freie Sicht, der kleinste Winkel gewinnt. */ export const WEITE = 3.5, WINKEL = Math.cos(0.24);
 export interface Stelle { f: Fund; p: V3 }
-/** Gemessene Auflage, wo Plan und Modell auseinandergehen (GPTs Pruefung). */ const LAGE: Record<string, number> = { E07: 0.52, G13: 1.77 };
+/** Gemessene Auflage, wo Plan und Modell auseinandergehen (GPTs Pruefung). */ const LAGE: Record<string, number> = { E07: 0.78, G13: 1.89 };
 export const STELLEN: readonly Stelle[] = funde.map((f) => ({ f, p: v3(f.x, hoeheVon(f.etage) + (LAGE[f.id] ?? f.hoehe), -f.n) }));
 /** Was heute ueberhaupt erreichbar ist. Funde, deren Handlung noch fehlt (Zugfahrt, Spind), zaehlen nicht mit. */
 export const ERREICHBAR: ReadonlySet<string> = (() => { const s = new Set<string>(); for (let neu = true; neu; ) { neu = false; for (const f of funde) { if (s.has(f.id) || ausloeser[f.id]) continue; const b = f.bedingung; if (typeof b === 'object' && 'nachFund' in b && !s.has(b.nachFund)) continue; s.add(f.id); neu = true; } } return s; })();

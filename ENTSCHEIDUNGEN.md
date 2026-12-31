@@ -63,3 +63,11 @@
 - GPT widerspricht Claudes Reihenfolge: Architektur und Schattenkontakt vor Händen. Angenommen, PROJEKT.md folgt seiner Rangliste.
 - GPTs Prüfung der Funde: Rätsel ließ sich hinter dem Gipsmodell lösen, Möbel kamen nach den Funden, zwei Rätsel ohne sichtbaren Beweis, alte Karte nach Neustart. Alles behoben, `tests/funde-gegenprobe.test.ts` läuft als normaler Test. Abnahme durch GPT steht aus.
 - G13 bleibt bei n 108,62. Rufe hinter Wänden nur bis 6 m und leiser. Schrift auf Blättern bleibt unleserlich.
+
+## 31.12.2026, nachts: Niemand kommt mehr aus dem Boden
+- Oliver: Spawns müssen wie in den großen Zombiemodi zur Karte passen und erklären, warum genau dort jemand herauskommt. Hinter den Fenstern sollen echte Räume mit eigenen Geschichten liegen.
+- Regel: Jeder Tote beginnt in einem echten Zimmer in einem massiven Haus, steht dort auf, schlägt Bretter oder Tür ein und kommt heraus. Durch die Öffnung kann man schießen, der Spieler kommt nicht hinein. Orte in `src/data/stadt/kammern.ts`, Weg in `src/sim/austritt.ts`, Proben in `tests/kammern.test.ts`.
+- Fenster: Szenen aus `src/data/stadt/fenster.ts` werden mit `tools/ofen.mjs` vorab gerechnet (Lampe, Rückstrahlung, Tiefe) und im Spiel räumlich gezeigt (`src/render/zimmer.ts`).
+- Vorläufig: Die Orte und die 18 Geschichten stammen von Claude, weil GPTs Zweig `gpt/herkunft` noch nicht geliefert war. GPT entscheidet beide und ersetzt sie.
+- Grenzen bei den Geschichten: keine Selbsttötung, keine toten Kinder.
+- Offen aus GPTs Prüfung `docs/pruefung-architektur.md`: E07 auf 0,78 m, Packbrett unter G13, sechs weitere Einrichtungen, Zugfahrt.

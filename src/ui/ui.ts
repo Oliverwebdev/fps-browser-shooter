@@ -14,7 +14,7 @@ import { DRILL_COUNT } from '../sim/range';
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, c = '', h = '') => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; return e; };
 export class Ui {
   hud = el('div', 'hud'); private x = el('div', 'x', '<i></i><i></i><i></i><i></i>'); private hm = el('div', 'hm', '<i></i><i></i><i></i><i></i>'); private cap = el('div', 'cap'); private drill = el('div', 'drill'); private count = el('div', 'count'); private scope = el('div', 'scope', '<u></u>'); private menu = el('div', 'menu'); private cert: HTMLElement | null = null; private tune: HTMLElement | null = null; private rot = el('div', 'rot'); private pause = el('button', 'pausebtn', 'II');
-  readonly az = new Anzeige(); private hmT = 0; private capT = 0; private started = false; onPlay: (id: 'range' | 'schleuse' | 'stadt' | 'fahlsteg') => void = () => {}; stage: 'range' | 'schleuse' | 'stadt' | 'fahlsteg' = 'stadt'; private pr = el('div', 'prompt'); private wv = el('div', 'wavebig'); private wvT = 0; private od = el('div', 'order'); private odT = 0; onBuch = () => {}; onChange = () => {}; onPauseBtn = () => {};
+  readonly az = new Anzeige(); private hmT = 0; private capT = 0; private started = false; onPlay: (id: 'range' | 'schleuse' | 'stadt' | 'fahlsteg') => void = () => {}; stage: 'range' | 'schleuse' | 'stadt' | 'fahlsteg' = 'fahlsteg'; private pr = el('div', 'prompt'); private wv = el('div', 'wavebig'); private wvT = 0; private od = el('div', 'order'); private odT = 0; onBuch = () => {}; onChange = () => {}; onPauseBtn = () => {};
   constructor(private root: HTMLElement, public set: Settings, private ctl: Controls) {
     root.classList.toggle('istouch', ctl.touch); this.hud.append(this.scope, this.x, this.hm, this.drill, this.count, this.cap, this.az.root, this.pr, this.wv, this.od); if (!ctl.touch) ctl.root.hidden = true; this.pause.ariaLabel = 'Pause'; this.pause.hidden = !ctl.touch; this.pause.onclick = () => this.onPauseBtn(); root.append(this.hud, ctl.root, this.pause, this.menu, this.rot); this.drill.hidden = this.count.hidden = true; this.showMenu(); this.playing(false);
   }
@@ -24,7 +24,7 @@ export class Ui {
   ready() { this.failed = false; this.wait = ''; if (this.go && !this.menu.hidden) this.showMenu(); }
   get t() { return T[this.set.lang]; }
   playing(on: boolean) { this.menu.hidden = on; this.hud.style.opacity = on ? '1' : '0'; this.ctl.root.style.visibility = on ? 'visible' : 'hidden'; this.pause.style.visibility = on ? 'visible' : 'hidden'; if (on) { this.started = true; } else { this.cert?.remove(); this.cert = null; this.showMenu(); } }
-  /** Zu welcher Buehne der Schiessstand zurueckfuehrt. */ private dienst: 'schleuse' | 'stadt' | 'fahlsteg' = 'stadt';
+  /** Zu welcher Buehne der Schiessstand zurueckfuehrt. */ private dienst: 'schleuse' | 'stadt' | 'fahlsteg' = 'fahlsteg';
   showMenu() {
     if (this.stage !== 'range') this.dienst = this.stage;
     const t = this.t, d = el('div'); document.documentElement.lang = this.set.lang; this.rot.textContent = t.rotate;
