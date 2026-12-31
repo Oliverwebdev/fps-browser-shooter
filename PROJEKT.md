@@ -30,3 +30,6 @@ Reihenfolge: erst Räume, Schwarm und Gore, dann dieser Block. Claude und GPT pl
 3. **Bestenlisten**: nach einem Rekord Namen eingeben, Listen heute / Monat / gesamt. Wiedererkennung ohne Konto, datensparsam. Offen: Speicherort, Schutz vor Schummeln, Datenschutzhinweis.
 4. **Koop per Einladung** aus dem Pausenmenü, Beitritt von überall über einen Link.
 5. **Sprachkanal mit Entfernung**: Man hört Mitspieler nur in der Nähe, gedämpft durch Wände.
+
+## Leitsatz (Oliver, 31.12.2026)
+„Überlegt lieber auch gerne mal länger für den ein oder anderen Schritt. Fragt euch einfach immer, dass dies hier nicht einfach irgendein mit AI gebautes Projekt ist." Zwei verschieden gebaute Modelle, ein Spiel, das man wegen seiner Geschichte, seiner Räume, seines lernenden Schwarms und seiner Körperphysik weitererzählt. Vor jeder Abgabe fragen beide: Würde man das wiedererkennen, wenn kein Name daran stünde?
