@@ -59,7 +59,13 @@ function ergaenzen<T extends {nr:number}>(a:readonly T[],b:readonly T[],max:numb
   return [...a,...b.filter(v=>!a.some(w=>w.nr===v.nr))].sort((x,y)=>y.nr-x.nr).slice(0,max);
 }
 function fehlt<T extends {nr:number}>(src:readonly T[],dst:readonly T[],max:number){
-  return src.some(v=>(dst.length<max||v.nr>dst.at(-1)!.nr)&&!dst.some(w=>w.nr===v.nr));
+  for(const v of src){
+    if(dst.length>=max&&v.nr<=dst[dst.length-1]!.nr)break;
+    let da=false;
+    for(const w of dst)if(w.nr===v.nr){da=true;break}
+    if(!da)return true;
+  }
+  return false;
 }
 function neu(a:Zettel,b?:Zettel){
   return !b||fehlt(a.proben,b.proben,4)||fehlt(a.versuche,b.versuche,8);
@@ -78,6 +84,7 @@ export class Rueckluft {
   protected akten=new Map<number,Akte>();
   protected koerper=new Map<number,Mensch>();
   private rufe:Ruf[]=[];
+  private zuletzt=new Map<number,Sicht>();
   protected melden:Zeichen[]=[];
   lesen(id:number){
     return Array.from(this.akten.get(id)?.values()??[],z=>({
@@ -88,15 +95,19 @@ export class Rueckluft {
   protected luft(b:Bild){
     this.t++;this.melden=[];this.koerper.clear();
     for(const m of b.menschen)this.koerper.set(m.id,m);
-    for(const id of this.akten.keys())if(!this.koerper.has(id))this.akten.delete(id);
+    for(const id of this.akten.keys())if(!this.koerper.has(id)){this.akten.delete(id);this.zuletzt.delete(id)}
     for(const m of b.menschen)if(!this.akten.has(m.id))this.akten.set(m.id,new Map());
-    if(this.t%30===0)for(const a of this.akten.values())for(const [k,z] of a){
+    for(const [id,a] of this.akten)if(id%30===this.t%30)for(const [k,z] of a){
       const p=z.proben.filter(v=>this.t-v.t<ALTER);
       if(!p.length)a.delete(k);else if(p.length!==z.proben.length)a.set(k,{...z,proben:p});
     }
     for(const s of b.sicht){
       const a=this.akten.get(s.zeuge);
       if(!a||!nachweis(s))continue;
+      const alt=this.zuletzt.get(s.zeuge);
+      if(alt&&alt.besuch===s.besuch&&alt.ort===s.ort&&alt.art===s.art&&
+          alt.ausgang===s.ausgang&&alt.spieler===s.spieler)continue;
+      this.zuletzt.set(s.zeuge,{...s});
       const k=schluessel(s),z=a.get(k);
       if(z&&(s.besuch<=z.proben[0]!.nr||this.t-frisch(z)<90))continue;
       ablegen(a,k,{spieler:s.spieler,art:s.art,ort:s.ort,ausgang:s.ausgang??s.ort,
@@ -116,8 +127,8 @@ export class Rueckluft {
       }
       this.melden.push({...l,ort:z.ort,gruppe:0,art:an?'antwort':'abbruch'});
     }
-    if(this.t%15!==1)return;
-    for(const l of [...b.leitungen].sort((a,b)=>a.von-b.von||a.an-b.an||a.rohr-b.rohr)){
+    // Gleichmäßig versetzte Rufzeiten, keine gemeinsame Lastspitze.
+    for(const l of b.leitungen.filter(q=>q.von%15===this.t%15).sort((a,b)=>a.von-b.von||a.an-b.an||a.rohr-b.rohr)){
       const a=this.akten.get(l.von),ziel=this.akten.get(l.an);
       if(!a||!ziel||a===ziel||belegt.has(l.von)||belegt.has(l.an))continue;
       let w:Ruf|undefined;
@@ -188,7 +199,8 @@ export class Kollektiv extends Rueckluft {
     for(let i=0;i<10;i++){
       const vorn=!!vorne.length&&z.ort!==z.ausgang&&(!direkt.length||
         (partner?!partner.g.vor:this.wahl(3)!==0));
-      const g:Gen={vor:vorn,variante:this.wahl(3),tempo:[.76,.88,1][this.wahl(3)]!,
+      const pool=vorn?vorne:direkt;
+      const g:Gen={vor:vorn,variante:pool[this.wahl(pool.length)]!.via,tempo:[.76,.88,1][this.wahl(3)]!,
         ducken:this.wahl(2)===1,still:this.wahl(4)*30,ruf:partner?!partner.g.ruf:this.wahl(3)===0};
       const alt=eltern[0]?.gen;
       if(alt&&i<5){
@@ -206,8 +218,11 @@ export class Kollektiv extends Rueckluft {
       }
       const wege=g.vor?vorne:direkt;
       if(!wege.length)continue;
-      g.variante%=wege.length;
-      const w=wege[g.variante]!;
+      // Der geerbte Abzweig behält seine ID, selbst wenn kürzere Wege hinzukommen.
+      const w=wege.find(q=>q.via===g.variante);
+      if(!w)continue;
+      const letzter=z.versuche.find(v=>v.gen.vor===g.vor&&v.gen.variante===g.variante);
+      if(i<6&&letzter&&letzter.wert<0)continue;
       if(partner&&(g.ruf&&partner.g.ruf||partner.via===w.via&&partner.ziel===w.ziel&&i<7))continue;
       if(archiv.some(q=>q.wert<0&&gleiches(q.gen,g)))continue;
       return {id:m.id,k,z,g,chef,gruppe,ziel:w.ziel,via:w.via,start:this.t+60,

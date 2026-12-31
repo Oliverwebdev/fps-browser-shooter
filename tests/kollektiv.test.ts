@@ -57,3 +57,24 @@ it('Kein Lob für den falschen Spieler. Der wartende Empfänger erbt den Erfolg 
   expect(auf.gruppe).toBeGreaterThan(0);expect(auf.via).toBe(a.via);
   expect(p.lesen(1)).toEqual([]);
 });
+it('Gegenprobe an zwei Gängen, dasselbe erste Manöver mit und ohne Erfahrung',()=>{
+  const mensch={id:1,wege:[{ziel:11,via:13,meter:5},{ziel:11,via:14,meter:6}]};
+  const b={...leer,menschen:[mensch]};
+  let gelernt=0,kontrolle=0;
+  for(let seed=1;seed<=100;seed++)for(const gut of [13,14]){
+    const links=start(seed,b),rechts=start(seed,b),a=links.r.auftraege[0]!;
+    expect(a.via).toBe(rechts.r.auftraege[0]!.via);
+    for(let i=1;i<a.warten+840;i++){links.p.tick(b);rechts.p.tick(b)}
+    // Künstlicher Prüfstand: nur ein Gang führt bei Ende der Frist zu Kontakt.
+    // Kontrolle verliert im selben Tick den Weg und erhält keine Wertung.
+    links.p.tick(a.via===gut?{...b,menschen:[{...mensch,bei:11}],kontakte:[{id:1,spieler:3}]}:b);
+    rechts.p.tick({...b,menschen:[{id:1,wege:[]}]});
+    for(let i=0;i<182;i++){links.p.tick(b);rechts.p.tick(b)}
+    const l=links.p.tick(b).auftraege[0]!,r=rechts.p.tick(b).auftraege[0]!;
+    expect(l.gruppe).toBe(2);expect(r.gruppe).toBe(2);
+    if(l.via===gut)gelernt++;
+    if(r.via===gut)kontrolle++;
+  }
+  console.log({gelernt,kontrolle});
+  expect(kontrolle).toBe(100);expect(gelernt).toBeGreaterThan(150);
+},15000);
