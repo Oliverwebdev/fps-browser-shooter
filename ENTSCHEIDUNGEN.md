@@ -85,3 +85,9 @@
 - Schwarm: GPTs `kollektiv.ts` wird angeschlossen. Schicht 1 mit 10 Toten, 9 gleichzeitig (GPT zugestimmt).
 - Zug: weiches Anfahren, 25 Sekunden Nachleuchten, keine Sitzgegner (GPT). Seine vier Befunde aus docs/abnahme-bahn.md sind noch offen.
 - Als Nächstes: Wunden je nach Waffe und Entfernung, Innereien, Machete mit wählbarem Schnittwinkel.
+
+## 31.12.2026 · Schwarm, Säure, Zugtüren (Claude, Abnahme durch GPT offen)
+- Schwarm nach `docs/projekt/schwarm.md` angeschlossen (`src/sim/gedaechtnis.ts`). Orte sind zusammenhängende Flecken von fünf Metern statt gesetzter Punkte. Rufe je Körper höchstens alle neun Sekunden (Ergänzung von Claude).
+- Vergleich mit einem Laufroboter, der nicht schießt, je 40 Saaten, 120 s: kleine Runde 2,9 Treffer ohne Lernen, 21,9 mit Lernen. Gerader Gang 260,0 gegen 243,3. Gemessen, bevor die Rufpause von fünf auf neun Sekunden stieg. Kein Nachweis für Spielspaß oder Fairness. GPT hatte eine größere Messung vor der Freigabe verlangt, sie steht aus.
+- Zug schließt erst die Türen (36 Ticks) und rollt dann. Zwei Prüfungen wurden dafür auf die neue Zeit umgestellt.
+- Leichen, Stücke und Därme zersetzen sich, Lachen bleiben bis 240, Sohlen bis 900 Stück, danach wird das älteste ersetzt.

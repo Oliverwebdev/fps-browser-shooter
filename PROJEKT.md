@@ -12,7 +12,7 @@ Zusammenführung der Perspektiven von GPT (Regie, Erzählung, Leveldesign, Ausst
 | 4 | Tor und Verkehrslogik | Prellbock, Schrammen, Zeiger gebaut. Lesbarkeit ungeprüft. |
 | 5 | Schnee, Räder, Spuren | Matsch, Pfützen, Wehen gebaut. Fahrspuren unter dem Bus fehlen. |
 | 6 | Räume hinter Glas | gebaut |
-| 7 | Menschlicher Maßstab innen | Post, Hotel, Kino eingerichtet, 34 Häuser offen |
+| 7 | Menschlicher Maßstab innen | Post, Hotel, Kino und alle übrigen Häuser eingerichtet (GPT), 71 Einzelstücke modelliert. Große Räume in der Mitte noch leer. |
 | 8 | Nässe und Abrieb | teilweise |
 | 9 | Figuren | offen, größter verbliebener Mangel |
 | 10 | Dunst und Partikel | Dunst gebaut |
