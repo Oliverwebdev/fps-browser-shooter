@@ -28,10 +28,11 @@ import { wagenwaesche } from './wagenwaesche';
 import { speisewagen } from './speisewagen';
 import { pfoertnerloge } from './pfoertnerloge';
 import { korbhaus } from './korbhaus';
+import { lampenstube } from './lampenstube';
 export * from './format';
 for (const [modell, masse] of neu) if (massiv.has(modell)) KOERPER[modell] = masse;
 /** Haeuser mit echtem Innenleben. Wer hier fehlt, ist noch die alte Huelle. */
-export const PLAENE: readonly Hausplan[] = [hotel, postamt, lichtspielhaus, tabakladen, volksbad, westschalter, ostschalter, wiegehaeuschen, kokslager, spulenhalle, kraftwerk, leitstand, aschehaus, trinkhalle, waeschehaus, saalderquellen, atemkur, salzlager, fischauktion, marktamt, fundbuero, paketbahnhof, wagenwaesche, speisewagen, pfoertnerloge, korbhaus];
+export const PLAENE: readonly Hausplan[] = [hotel, postamt, lichtspielhaus, tabakladen, volksbad, westschalter, ostschalter, wiegehaeuschen, kokslager, spulenhalle, kraftwerk, leitstand, aschehaus, trinkhalle, waeschehaus, saalderquellen, atemkur, salzlager, fischauktion, marktamt, fundbuero, paketbahnhof, wagenwaesche, speisewagen, pfoertnerloge, korbhaus, lampenstube];
 export const ENTFALLEN: ReadonlySet<string> = new Set(PLAENE.flatMap((p) => p.ersetzt));
 export interface RaumOrt extends Raum { haus: string; nr: number; /** Raum, dessen Licht gilt */ lichtNr: number }
 export const RAEUME: readonly RaumOrt[] = PLAENE.flatMap((p) => p.raeume.map((r) => ({ p, r }))).map(({ p, r }, nr, alle) => ({ ...r, haus: p.haus, nr, lichtNr: r.licht ? alle.findIndex((q) => q.p === p && (q.r.id === r.licht || q.r.licht === r.licht)) : nr }));
