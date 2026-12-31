@@ -64,6 +64,7 @@ export class StadtStage implements Stage {
   step(i: Input, ev: SimEvent[]) { if (this.sim.forceSwap >= 0) { i.swap = this.sim.forceSwap; this.sim.forceSwap = -1; } return this.sim.step(i, ev); }
   update(dt: number, time: number, a: number) { const p = this.player; CAST.n.value = 0; this.view.update(dt, time, p.pos, p.yaw, this.R); this.hv.eye = p.pos; this.hv.update(this.sim.horde, a, dt, time, (x, y, z, c) => { const h = this.fahl ? y : y > 1 ? 1.5 : 0.7; c[0] = this.view.hell(x, h, z, 1, 0, 0); c[1] = this.view.hell(x, h, z, -1, 0, 0); c[2] = this.view.hell(x, h, z, 0, 1, 0); c[3] = this.view.hell(x, h, z, 0, -1, 0) * 0.6; c[4] = this.view.hell(x, h, z, 0, 0, 1); c[5] = this.view.hell(x, h, z, 0, 0, -1); }); }
   aim() { return this.sim.horde.list.filter((u) => u.alive).map((u) => ({ x: u.pos.x, z: u.pos.z, lo: u.pos.y + (u.lying > 0.5 ? 0.12 : 0.95), hi: u.pos.y + (u.lying > 0.5 ? 0.4 : 1.55), ray: u.ray.bind(u) })); }
+  drin(x: number, y: number, z: number) { return this.view.raum(x, y, z); }
   light(x: number, z: number, y = 0) { return this.view.hell(x, y + 1.3, z, 0, 0.6, 0.6) * 1.4; }
   warm(on: boolean) { this.hv.warm(on); this.view.warm(on); }
 }
