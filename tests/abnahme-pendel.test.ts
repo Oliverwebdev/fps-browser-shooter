@@ -28,8 +28,8 @@ it('Westfahrt mit den letzten 100 Marken, ruhiger Anlauf, kein zweiter Abzug',()
   expect(s.marks).toBe(0);
   expect(b.z.phase).toBe('fahrt');
   ticks(s,1);expect(Math.abs(b.x-108)).toBeLessThan(.002);
-  ticks(s,269);expect(b.x).toBeCloseTo(63.5,4);
-  ticks(s,270);expect(b.x).toBe(19);expect(s.marks).toBe(0);
+  /* 36 Ticks schließen die Türen, dann rollt er: Mitte bei 288 */ ticks(s,287);expect(b.x).toBeCloseTo(63.5,4);
+  ticks(s,252);expect(b.x).toBe(19);expect(s.marks).toBe(0);
 });
 it('Bei 99 Marken keine Abfahrt, auch bei Verlust erst nach dem Ruf',()=>{
   const s=ost();s.marks=99;griff(s,'zugO');

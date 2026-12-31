@@ -45,17 +45,17 @@ it('Alle belegten Zimmer haben einen Weg zum Postplatz',()=>{
   }
 });
 // Die folgenden Tests beschreiben Sollverhalten. Nach Reparatur .fails entfernen.
-it.fails('Auch im öffentlichen Quergang läuft die Schicht an',()=>{
+it('Auch im öffentlichen Quergang läuft die Schicht an',()=>{
   const s=ost();offen(s);s.player.pos=v3(64,-4,-98);s.pauseT=.01;ticks(s,3600);
   expect(s.horde.list.length).toBeGreaterThan(0);
 });
-it.fails('Zwei Ticks nach Ankunft hält die optisch geschlossene Tür den Schuss auf',()=>{
+it('Zwei Ticks nach Ankunft hält die optisch geschlossene Tür den Schuss auf',()=>{
   const s=ost();griff(s,'zugO');s.player.pos=v3(108,-4,-107);ticks(s,s.bahn!.z.rest+541);
   const b=s.bahn!;
   const hit=rayWorld(s.solids,v3(16,-2.8,-103),v3(0,0,-1),4);
   expect({x:b.x,spalt:b.tuer<.06,glas:hit?.mat}).toEqual({x:19,spalt:true,glas:'glass'});
 });
-it.fails('Sichtprobe bei offenem Fenster A7, alle Einstiege im Pool',()=>{
+it('Sichtprobe bei offenem Fenster A7, alle Einstiege im Pool',()=>{
   const s=ost();offen(s);
   const e=ORT.einstiege.find(k=>k.id==='A7')!,[x,n]=RICHTUNG[e.seite!];
   s.player.pos=v3(e.x+x*12,0,-e.n-n*12);s.player.yaw=Math.atan2(x,-n);
@@ -72,4 +72,4 @@ it.fails('Sichtprobe bei offenem Fenster A7, alle Einstiege im Pool',()=>{
     ticks(s,330);
   }
 });
-it.fails('Sieben Kammern je Bezirk',()=>{expect([...'ABCDEFG'].map(b=>KAMMERN.filter(e=>e.bezirk===b).length)).toEqual([7,7,7,7,7,7,7])});
+it('Sieben Kammern je Bezirk',()=>{expect([...'ABCDEFG'].map(b=>KAMMERN.filter(e=>e.bezirk===b).length)).toEqual([7,7,7,7,7,7,7])});

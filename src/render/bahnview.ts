@@ -34,5 +34,5 @@ export class BahnView {
     for (const p of portale) for (const r of [-1, 1]) { const o = teil((q) => fluegel(q, n0 - 0.12, A, 0x24413f)); o.userData.x = (p.glas[0] + p.glas[2]) / 2 + r * 0.5; this.group.add(o); this.glas.push({ o, r, halt: p.halt }); }
     /* Raeder drehen sich mit dem Weg */ for (const x of [-3.4, -2.2, 2.2, 3.4]) for (const q of [-0.72, 0.72]) { const o = teil((k) => { k.zyl('blank', 0, 0, 0, 0.3, 0.3, 0.1, 0x4a4640, A, 20, Math.PI / 2); k.box('blank', 0, 0, 0, 0.5, 0.06, 0.12, 0x2a2826, A); }); o.position.set(x, Y - 0.38, -(N + q)); this.wagen.add(o); this.rad.push(o); }
   }
-  update(b: Bahn) { const x = b.vor + (b.x - b.vor) * BahnView.a; this.wagen.position.x = x; const k = b.tuer * b.tuer * (3 - 2 * b.tuer) * 0.94; for (const q of this.blatt) q.o.position.x = (q.o.userData.x as number) + q.r * k; for (const q of this.glas) q.o.position.x = (q.o.userData.x as number) + (q.halt === b.z.von ? q.r * k : 0); for (const r of this.rad) r.rotation.z = -x / 0.3; return x; }
+  update(b: Bahn) { const x = b.vor + (b.x - b.vor) * BahnView.a; this.wagen.position.x = x; const k = b.spalt; for (const q of this.blatt) q.o.position.x = (q.o.userData.x as number) + q.r * k; for (const q of this.glas) q.o.position.x = (q.o.userData.x as number) + (q.halt === b.z.von ? q.r * k : 0); for (const r of this.rad) r.rotation.z = -x / 0.3; return x; }
 }
