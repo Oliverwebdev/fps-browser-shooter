@@ -38,6 +38,7 @@ export const neu: readonly (readonly [string,readonly [number,number,number],str
   ["schreibwalze",[0.74,0.44,0.72],"Doppelter Atemschreiber mit zwei Rußkurven auf weißer Walze. Linke Feder stehen geblieben, rechte Feder verbogen."],
   ["salzregal",[2,0.95,2],"Kristallisierte Holzbohlen, Keramiktöpfe mit roten Spurennummern, ganz oben eine salzfreie Standfläche für C12."],
   ["eistisch",[2.32,1.02,1],"Gerippter Zinktisch mit Schmelzwasserrinne und geschuppten Saiblingen. In der Mitte glattes Eis für den Schlüssel D02."],
+  ["druckstein",[1.34,0.98,1.5],"Dunkle Steinplatte auf Setzerkasten, Bürste mit blauem Staub. Papierfläche links frei für den Durchschlag D03."],
 ];
 export const wunschliste: ReadonlySet<string> = new Set(neu.map(t=>t[0]));
-export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage","koksrutsche","wickelstuhl","laufmaschine","messfeld","kabelhaspel","rufpult","aschenkarre","heilbrunnen","rollenpresse","reliefsockel","schreibwalze","salzregal","eistisch"]);
+export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage","koksrutsche","wickelstuhl","laufmaschine","messfeld","kabelhaspel","rufpult","aschenkarre","heilbrunnen","rollenpresse","reliefsockel","schreibwalze","salzregal","eistisch","druckstein"]);
