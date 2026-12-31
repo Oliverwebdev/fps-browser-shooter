@@ -2,9 +2,12 @@ import { type Box, type Mat, box } from '../../../sim/core';
 import { type Rect, stadt as S } from '../plan';
 import { type Hausplan, KOERPER, type Raum, TUER_BREITE, TUER_HOEHE, type Trennwand, WAND_DICKE } from './format';
 import { hotel } from './hotel';
+import { neu, massiv } from './neu';
+import { postamt } from './postamt';
 export * from './format';
+for (const [modell, masse] of neu) if (massiv.has(modell)) KOERPER[modell] = masse;
 /** Haeuser mit echtem Innenleben. Wer hier fehlt, ist noch die alte Huelle. */
-export const PLAENE: readonly Hausplan[] = [hotel];
+export const PLAENE: readonly Hausplan[] = [hotel, postamt];
 export const ENTFALLEN: ReadonlySet<string> = new Set(PLAENE.flatMap((p) => p.ersetzt));
 export interface RaumOrt extends Raum { haus: string; nr: number; /** Raum, dessen Licht gilt */ lichtNr: number }
 export const RAEUME: readonly RaumOrt[] = PLAENE.flatMap((p) => p.raeume.map((r) => ({ p, r }))).map(({ p, r }, nr, alle) => ({ ...r, haus: p.haus, nr, lichtNr: r.licht ? alle.findIndex((q) => q.p === p && (q.r.id === r.licht || q.r.licht === r.licht)) : nr }));
