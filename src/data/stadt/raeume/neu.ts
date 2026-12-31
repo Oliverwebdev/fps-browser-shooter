@@ -30,6 +30,7 @@ export const neu: readonly (readonly [string,readonly [number,number,number],str
   ["laufmaschine",[3.3,1.8,2.52],"Geteiltes blaues Turbinengehäuse auf niedrigem Fundament, mit Ölglas, blankem Schwungrad und rot markiertem Keil."],
   ["messfeld",[1.46,0.52,2],"Drei Zeigerinstrumente hinter gelbem Glas, keramische Sicherungen darunter. Am rechten Knebel fehlt der Bakelitgriff."],
   ["kabelhaspel",[1.24,1.1,1.28],"Holzflansche mit abgeplatzten Kanten, zwei Lagen Teerkabel und eine blanke Klemme auf dem Boden."],
+  ["rufpult",[2.62,1.1,1],"Abgeschrägtes Vermittlungspult, oben flache Arbeitsfläche für B10. Stoffkabel, rote Pilztaste, ausgefallene Glimmlampe."],
 ];
 export const wunschliste: ReadonlySet<string> = new Set(neu.map(t=>t[0]));
-export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage","koksrutsche","wickelstuhl","laufmaschine","messfeld","kabelhaspel"]);
+export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage","koksrutsche","wickelstuhl","laufmaschine","messfeld","kabelhaspel","rufpult"]);

@@ -1,0 +1,66 @@
+import type { Hausplan } from './format';
+
+export const leitstand: Hausplan = {
+  haus: "Leitstand", ersetzt: ["Pult"],
+  waende: [
+    {e:0,achse:"x",c:32.5,von:44,bis:48.5,tueren:[{m:46.0,blatt:0}]},
+    {e:0,achse:"n",c:44,von:25.5,bis:32.5,tueren:[{m:27.0,blatt:0},{m:31.5,blatt:0}]},
+    {e:0,achse:"n",c:44,von:32.5,bis:35.5,tueren:[{m:34.0,blatt:0}]},
+    {e:0,achse:"n",c:48.5,von:25.5,bis:32.5,tueren:[{m:28.0,blatt:0},{m:31.0,blatt:0}]},
+  ],
+  raeume: [
+    {id:"leitstand1",e:0,r:[25.5,41.5,32.5,44],name:{de:"Ablösung",en:"Relief"},
+      geschichte:"Die Ablösung musste ihre Taschen abgeben. Ein Koffer ist schon seit dem Frühdienst unter der Bank.",
+      boden:["linol",5399141],tapete:[10005153,10268068],sockel:["lack",3361618,0.98],decke:14076851,
+      lampen:[[27.25,42.75,2.48,7,[0.72,0.89,1],0.54],[30.75,42.75,2.48,7,[0.72,0.89,1],0.54]],
+      dinge: [
+        ["sitzbank",28.24,41.87,0,180],["hut",28.24,41.87,0.5,174],["uhr",29.0,43.92,2.18,0],["heizung",25.5,42.125,0.42,90],
+        ["lampe_wand",25.5,43.375,2.14,90],["spiegel",26.667,41.5,1.67,180],["fotos",29.0,41.5,1.67,180],["fussmatte",31,41.98,0.01,180],
+        ["lampe_haenge",27.25,42.75,2.69,0,3625804],["lampe_haenge",30.75,42.75,2.69,0,3625804],["rosette",31.25,43.25,3.46,0],
+      ]},
+    {id:"leitstand2",e:0,r:[32.5,41.5,35.5,44],name:{de:"Schlüssel",en:"Keys"},
+      geschichte:"Ein Stück Draht überbrückt das Schloss. Das Wachbuch behauptet, die Tür sei versiegelt.",
+      boden:["concrete",6643536],tapete:[9801592,10064507],sockel:["lack",3754820,0.98],decke:14076851,
+      lampen:[[34.0,42.75,2.48,7,[1,0.9,0.71],0.54]],
+      dinge: [
+        ["regal",35.18,42.23,0,270],["uhr",33.25,41.5,2.18,180],["ventil",34.75,41.5,1.25,180],["kratzer",35.5,43.375,1.67,270],
+        ["lampe_haenge",34.0,42.75,2.69,0,3625804],["revisionsdeckel",33.25,42.25,0.015,0],["deckennaht",33.25,43.25,3.46,0],
+      ]},
+    {id:"leitstand3",e:0,r:[25.5,44,32.5,48.5],name:{de:"Vermittlung",en:"Switchboard"},
+      geschichte:"Lene legte den Hörer neben die Taste. Jedes Klingeln zog das Kabel ein wenig fester.",
+      boden:["linol",7825223],tapete:[12627331,12890246],sockel:["wood",5454890,0.98],decke:14076851,
+      lampen:[[27.25,46.25,2.48,7,[1,0.9,0.71],0.54],[30.75,46.25,2.48,7,[1,0.9,0.71],0.54]],
+      dinge: [
+        ["rufpult",30,46,0,0],["postkarten",26.667,48.42,1.67,0],["lampe_wand",25.5,45.125,2.14,90],["fotos",29.0,44.08,1.67,180],
+        ["gemaelde:3",32.42,47.375,1.67,270],["lampe_wand",32.42,44.45,2.2,270],["fussmatte",25.98,47,0.01,90],["lampe_haenge",27.25,46.25,2.69,0,3625804],
+        ["lampe_haenge",30.75,46.25,2.69,0,3625804],["rosette",30.25,47.75,3.46,0],["deckennaht",27.75,44.75,3.46,0],["deckennaht",27.75,47.75,3.46,0],
+        ["rosette",31.75,46.25,3.46,0],["deckennaht",26.25,44.75,3.46,0],["deckennaht",28.75,46.75,3.46,0],["rosette",30.25,44.75,3.46,0],
+      ]},
+    {id:"leitstand4",e:0,r:[32.5,44,35.5,48.5],name:{de:"Sicherungen",en:"Fuses"},
+      geschichte:"Die Ersatzpatrone steckt zwischen zwei Porzellankappen. Die ausgebrannte Fassung ist noch warm.",
+      boden:["concrete",6643536],tapete:[9801592,10064507],sockel:["lack",3754820,0.98],decke:14076851,
+      lampen:[[34.0,46.25,2.48,7,[1,0.9,0.71],0.54]],
+      dinge: [
+        ["handabdruecke",32.58,47.375,1.67,90],["lampe_wand",32.58,44.45,2.2,90],["lampe_wand",35.5,44.45,2.2,270],["lampe_haenge",34.0,46.25,2.69,0,3625804],
+        ["revisionsdeckel",33.75,47.25,0.015,0],["laufspur",33.75,45.25,0.015,124],["werkzeug",33.25,47.75,0.015,341],["rosette",33.25,44.75,3.46,0],
+        ["deckennaht",34.25,47.75,3.46,0],
+      ]},
+    {id:"leitstand5",e:0,r:[25.5,48.5,32.5,51.5],name:{de:"Protokoll",en:"Log room"},
+      geschichte:"Die Schreiberin fertigte jede Meldung doppelt an. Ein Satz Kopien steckt im Radio.",
+      boden:["dielen",7885624],tapete:[12360050,12622965],sockel:["wood",6571062,0.98],decke:14076851,
+      lampen:[[27.25,50.0,2.48,6,[1,0.72,0.44],0.54],[30.75,50.0,2.48,6,[1,0.72,0.44],0.54]],
+      dinge: [
+        ["bild_schief",26.667,51.5,1.67,0],["gemaelde:2",31.333,51.5,1.67,0],["gemaelde:0",25.5,50.75,1.67,90],["garderobe",26.667,48.58,1.67,180],
+        ["fussmatte",29,51.02,0.01,0],["lampe_haenge",27.25,50.0,2.69,0,6965296],["lampe_haenge",30.75,50.0,2.69,0,6965296],["rosette",30.75,49.25,3.46,0],
+        ["deckennaht",28.75,49.25,3.46,0],["deckennaht",31.75,49.25,3.46,0],
+      ]},
+    {id:"leitstand6",e:0,r:[32.5,48.5,35.5,51.5],name:{de:"Dienstplan",en:"Roster"},
+      geschichte:"Ein Angestellter strich Lenes erste Schicht aus. Am nächsten Morgen stand ihr Name in allen dreien.",
+      boden:["linol",7825223],tapete:[12627331,12890246],sockel:["wood",5454890,0.98],decke:14076851,
+      lampen:[[34.0,50.0,2.48,7,[1,0.9,0.71],0.54]],
+      dinge: [
+        ["kommode",35.09,50.59,0,270],["akten",35.09,50.59,0.87,264],["lampe_wand",34.75,51.5,2.14,0],["fotos",35.5,49.25,1.67,270],
+        ["lampe_haenge",34.0,50.0,2.69,0,3625804],["zettel_boden",33.25,49.25,0.015,294],["deckennaht",33.25,50.25,3.46,0],
+      ]},
+  ],
+};
