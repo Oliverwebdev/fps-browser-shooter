@@ -7,7 +7,7 @@ import type { Karte, Shop, ShopId } from '../maps/schleuse1';
 import { type Etage, type Rect, type Seite, stadt as S } from './plan';
 import { aufbauten, massen } from './massen';
 import { orte, portale, texte } from './fahrt';
-import { ENTFALLEN, innenKoerper } from './raeume';
+import { ENTFALLEN, PLAENE, RAEUME, innenKoerper } from './raeume';
 /** Aus GPTs Baudaten (plan.ts, massen.ts) werden hier Koerper, Tore und Kaufstellen. Diese Datei erfindet keine Orte. */
 const HOCH = 4, W = S.wand, QU = (r: Rect, y: number, h: number, mat: Mat = 'concrete'): Box => box((r[0] + r[2]) / 2, y, -(r[1] + r[3]) / 2, r[2] - r[0], h, r[3] - r[1], mat);
 export const hoeheVon = (e: number) => e * HOCH;
@@ -67,4 +67,4 @@ const HINDERNIS = TEILE.filter((t) => t.art !== 'stufe' && t.art !== 'gelaender'
 const [gx, gn, gX, gN] = S.abschnitt;
 let vorlage: EbenenFeld | null = null;
 export const FAHLSTEG: Karte = { fest: FEST, grenzen: [gx, -gN, gX, -gn], zelle: 0.5, ausgaben: [], laeden: [], kauf: KAUF, tore: [], feld: () => (vorlage ??= new EbenenFeld(HINDERNIS, gx, -gN, gX, -gn, 0.5, { h: S.ebenen.map((e) => e.h), boden: bodenDa, treppen: TREPPEN })).kopie() };
-export const ORT: Ort = { karte: FAHLSTEG, tore: TORE, einstiege: EINSTIEGE, start: 'A', bezirkAt, herkunft: { A: 1, B: 2, C: 3, D: 4, E: 1, F: 2, G: 3 }, sicherung: true, funde: true, bahn: true };
+export const ORT: Ort = { karte: FAHLSTEG, tore: TORE, einstiege: EINSTIEGE, start: 'A', bezirkAt, herkunft: { A: 1, B: 2, C: 3, D: 4, E: 1, F: 2, G: 3 }, sicherung: true, funde: true, bahn: true, lernt: true, rohre: RAEUME.flatMap((q) => q.dinge.filter((d) => d[0] === 'heizung').map((d) => ({ id: 1 + PLAENE.findIndex((p) => p.haus === q.haus), x: d[1], y: q.e * 4, z: -d[2] }))) };

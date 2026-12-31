@@ -24,9 +24,9 @@ export class EbenenFeld extends FlowField {
   override idx(x: number, z: number, y = 0) { return this.etage(x, z, y) * this.n1 + super.idx(x, z); }
   override boden(x: number, z: number, y: number) { const e = this.etage(x, z, y), k = this.treppe[super.idx(x, z)]!, h = this.E.h[e]!; if (k < 0) return h; const t = this.E.treppen[k]!; if (t.unten !== e) return h; const weit = t.hin === 'N' ? -z - t.r[1] : t.r[3] + z, L = t.r[3] - t.r[1]; return h + Math.max(0, Math.min(1, weit / L + 0.03)) * (this.E.h[e + 1]! - h); }
   override rebuild(base: Uint8Array, dyn: Box[], r = 0.3) { this.solid.set(base); this.soft.fill(0); for (const b of dyn) this.sperren(b, r); this.last = -1; }
-  override update(x: number, z: number, y = 0) {
-    const s = this.idx(x, z, y); if (s === this.last) return; this.last = s; const { dist, queue, solid, link, w, h, n1 } = this; dist.fill(65535); let a = 0, b = 0; dist[s] = 0; queue[b++] = s;
-    while (a < b) { const c = queue[a++]!, d = dist[c]! + 1, q = c % n1, i = q % w, j = (q / w) | 0; if (i > 0 && !solid[c - 1] && dist[c - 1]! > d) { dist[c - 1] = d; queue[b++] = c - 1; } if (i < w - 1 && !solid[c + 1] && dist[c + 1]! > d) { dist[c + 1] = d; queue[b++] = c + 1; } if (j > 0 && !solid[c - w] && dist[c - w]! > d) { dist[c - w] = d; queue[b++] = c - w; } if (j < h - 1 && !solid[c + w] && dist[c + w]! > d) { dist[c + w] = d; queue[b++] = c + w; } const l = link[c]!; if (l >= 0 && !solid[l] && dist[l]! > d) { dist[l] = d; queue[b++] = l; } }
+  override von(s: number) {
+    this.last = s; const { dist, queue, solid, link, w, h, n1 } = this; dist.fill(65535); let a = 0, b = 0; dist[s] = 0; queue[b++] = s;
+    while (a < b) { const c = queue[a++]!, d = dist[c]! + 1; if (d > this.weit) break; const q = c % n1, i = q % w, j = (q / w) | 0; if (i > 0 && !solid[c - 1] && dist[c - 1]! > d) { dist[c - 1] = d; queue[b++] = c - 1; } if (i < w - 1 && !solid[c + 1] && dist[c + 1]! > d) { dist[c + 1] = d; queue[b++] = c + 1; } if (j > 0 && !solid[c - w] && dist[c - w]! > d) { dist[c - w] = d; queue[b++] = c - w; } if (j < h - 1 && !solid[c + w] && dist[c + w]! > d) { dist[c + w] = d; queue[b++] = c + w; } const l = link[c]!; if (l >= 0 && !solid[l] && dist[l]! > d) { dist[l] = d; queue[b++] = l; } }
   }
   override dir(x: number, z: number, out: { x: number; z: number }, y = 0) {
     const e = this.etage(x, z, y) * this.n1, q = super.idx(x, z), c = e + q, i = q % this.w, j = (q / this.w) | 0, { solid, dist, w } = this; let best = dist[c]!, bx = 0, bz = 0;
