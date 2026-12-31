@@ -33,6 +33,7 @@ export const neu: readonly (readonly [string,readonly [number,number,number],str
   ["rufpult",[2.62,1.1,1],"Abgeschrägtes Vermittlungspult, oben flache Arbeitsfläche für B10. Stoffkabel, rote Pilztaste, ausgefallene Glimmlampe."],
   ["aschenkarre",[1.32,0.82,0.83],"Zweirädrige Mulde aus Zink, weiße Asche, dazwischen ein schwarzer verbogener Löffel. Griffe mit Lappen umwickelt."],
   ["heilbrunnen",[1.64,1.14,1.5],"Ovale Muschelschale auf grünem Keramiksockel, Messinghähne mit Kalkfahnen und Haken für die Becher. Tischmitte für C01 eben."],
+  ["rollenpresse",[2.76,1.48,2],"Mangel mit weißem Gussrahmen, gummierten Walzen, langem Pedal, dazwischen ein steckengebliebenes blaues Hemd. Oben Abstelltisch C03."],
 ];
 export const wunschliste: ReadonlySet<string> = new Set(neu.map(t=>t[0]));
-export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage","koksrutsche","wickelstuhl","laufmaschine","messfeld","kabelhaspel","rufpult","aschenkarre","heilbrunnen"]);
+export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage","koksrutsche","wickelstuhl","laufmaschine","messfeld","kabelhaspel","rufpult","aschenkarre","heilbrunnen","rollenpresse"]);
