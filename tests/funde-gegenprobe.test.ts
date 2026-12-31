@@ -32,7 +32,7 @@ it('C05 am Gipsmodell, freie und verdeckte Seite, beide begehbar',()=>{
   expect(c05(vorn)).toEqual(['frage','fund',['C05']]);
   expect(c05(v3(106,1.64,-45))).toEqual(['frage',undefined,[]]);
 });
-it.fails('C05 bei Sichtverlust abbrechen, keine Buchung',()=>{
+it('C05 bei Sichtverlust abbrechen, keine Buchung',()=>{
   expect(c05(hinten)).toEqual(['frage',undefined,[]]);
 });
 it('A11 Kontrollorte auf zwei Seiten der Kinowand',()=>{

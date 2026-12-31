@@ -6,11 +6,11 @@ const FADEN: Record<Faden, Record<L, string>> = { Marta: { de: 'Marta und Emil',
 const ART: Record<Fund['art'], Record<L, string>> = { Akte: { de: 'Akte', en: 'File' }, Tonband: { de: 'Tonband', en: 'Tape' }, Gegenstand: { de: 'Gegenstand', en: 'Object' }, Szene: { de: 'Beobachtung', en: 'Observation' }, Klang: { de: 'Geräusch', en: 'Sound' }, Raetsel: { de: 'Rätsel', en: 'Puzzle' }, Umwelt: { de: 'Spur', en: 'Trace' } };
 /** Karte beim Fund, Auswahl beim Raetsel, Tagebuch auf J. Oeffnet sich nie von allein. */
 export class Tagebuch {
-  readonly karte = el('div', 'fundkarte'); readonly frage = el('div', 'fundfrage'); readonly buch = el('div', 'tagebuch'); private t = 0; private stand = '';
+  readonly karte = el('div', 'fundkarte'); readonly frage = el('div', 'fundfrage'); readonly buch = el('div', 'tagebuch'); private t = 0; private stand = ''; private alt: FundBuch | null = null;
   constructor(hud: HTMLElement, root: HTMLElement, private wahl: (i: number) => void) { this.karte.hidden = this.frage.hidden = this.buch.hidden = true; hud.append(this.karte); root.append(this.frage, this.buch); }
   zeige(f: Fund, l: L, marken: number) { this.karte.replaceChildren(el('i', '', `${ART[f.art][l]} · ${FADEN[f.faden][l]}`), el('b', '', f.titel[l]), el('p', '', f.text[l])); if (marken) this.karte.append(el('em', '', `+${marken} ${l === 'de' ? 'Marken' : 'coupons'}`)); this.karte.hidden = false; this.t = Math.min(12, 3.5 + f.text[l].length * 0.05); }
   frame(dt: number, b: FundBuch | null, l: L, touch: boolean) {
-    this.t -= dt; this.karte.style.opacity = String(Math.max(0, Math.min(1, this.t * 1.5))); if (this.t <= 0) this.karte.hidden = true;
+    if (b && b !== this.alt) { this.alt = b; this.t = 0; } this.t -= dt; this.karte.style.opacity = String(Math.max(0, Math.min(1, this.t * 1.5))); if (this.t <= 0) this.karte.hidden = true;
     const o = b?.offen ?? null, k = o ? `${o.id}${o.eingabe.length}${l}` : ''; if (k === this.stand) return; this.stand = k; this.frage.hidden = !o; if (!o) return; this.t = 0; this.karte.hidden = true; const R = raetsel[o.id]; this.frage.replaceChildren(el('b', '', R.frage[l])); const r = el('div'); R.optionen.forEach((q, i) => { const c = el('button', '', q[l === 'de' ? 0 : 1]); if (!touch) c.prepend(el('kbd', '', String(i + 1))); c.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.wahl(i); }); r.append(c); }); this.frage.append(r); if (R.folge.length > 1) this.frage.append(el('small', '', '● '.repeat(o.eingabe.length) + '○ '.repeat(R.folge.length - o.eingabe.length)));
   }
   get auf() { return !this.buch.hidden; } zu() { this.buch.hidden = true; }

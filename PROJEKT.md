@@ -1,0 +1,24 @@
+# DAUERDIENST: gemeinsames Projekt (Stand 31.12.2026 abends)
+
+Zusammenführung der Perspektiven von GPT (Regie, Erzählung, Leveldesign, Ausstattung, Klang, Spieler: `docs/projekt/`) und Claude (Licht, Material, Waffen, Körper, Technik).
+
+**Leitsatz (GPT):** Die Arbeit geht weiter, obwohl die Menschen längst heim wollten. Beim ersten Blick will ich zum Licht. Nach zehn Minuten erkenne ich, wem das Licht gehört. Am Ende will ich es selbst ausschalten.
+
+| Rang | Eingriff gegen den PS1-Eindruck | Stand |
+|---|---|---|
+| 1 | Architektur mit echter Tiefe | Sockel, Eckverband, Gesims mit Konsolen, Fallrohre gebaut. Tiefe Laibungen fehlen. |
+| 2 | Schattenkontakt | Laternenschatten der Häuser gebaut. Schatten beweglicher Körper im Lampenlicht fehlen. |
+| 3 | Hände und Waffen | Hände mit Gelenken und neuer Magazinwechsel gebaut. Waffenmodelle noch zu blockig. |
+| 4 | Tor und Verkehrslogik | Prellbock, Schrammen, Zeiger gebaut. Lesbarkeit ungeprüft. |
+| 5 | Schnee, Räder, Spuren | Matsch, Pfützen, Wehen gebaut. Fahrspuren unter dem Bus fehlen. |
+| 6 | Räume hinter Glas | gebaut |
+| 7 | Menschlicher Maßstab innen | Post, Hotel, Kino eingerichtet, 34 Häuser offen |
+| 8 | Nässe und Abrieb | teilweise |
+| 9 | Figuren | offen, größter verbliebener Mangel |
+| 10 | Dunst und Partikel | Dunst gebaut |
+
+**Erkunden:** 89 Funde, 83 heute erreichbar, 4 Rätsel (3 lösbar), Tagebuch auf J. Es warten E07, F13, F14, G01, G02, G10 auf Zugfahrt, Uhr, Spind und Knopf.
+
+**Reihenfolge:** Körper und Verletzungen, Waffenmodelle, Fahrkarte mit Zug als erster Abschluss, restliche Häuser, Klang, Sondergegner.
+
+**Nicht belegt:** Bildrate auf echter Grafikkarte, Klang mit Ohren, ein kompletter Spieldurchlauf durch einen Menschen.

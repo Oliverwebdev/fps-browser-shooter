@@ -1,5 +1,7 @@
 # Stand (29.12.2026)
 
+> **Neuester Überblick: `PROJEKT.md` (31.12. abends).** Tests: 307 Regeltests bestanden, Spielprobe 39 ok, Browsertest 67 ok (auf a37b2c2, vor der Einrichtung).
+
 **Rollen:** GPT: Kreativrichtung, Gunplay-Konzept, Welt, Leveldesign, Gegnerdesign, Pruefung von Claudes Code. Claude: Engine, Umsetzung, Netz, Klang, Tests, Pruefung von GPTs Entwuerfen.
 **Zugriff:** Beide lesen. Claude schreibt auf eigene Branches und main, GPT auf `gpt/*` (nachgewiesen mit 9d39f27).
 

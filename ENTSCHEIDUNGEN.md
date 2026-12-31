@@ -58,3 +58,8 @@
 - Alle acht Verguenstigungen in der Stadt, Schluesselgewalt im Marktamt, Wetterdienst am Leitstand (GPT).
 - HUD noch nicht abgenommen: eigene Symbole, groessere Plaketten, Zustaende ohne Lesen erkennbar, kuerzere Meldung und Rolle (GPT).
 - Fahlsteg wird Hauptmodus, Schleuse 1 bleibt als Einzelkarte (beide).
+
+## 31.12.2026, abends: Grafikumbau, Funde, Architektur
+- GPT widerspricht Claudes Reihenfolge: Architektur und Schattenkontakt vor Händen. Angenommen, PROJEKT.md folgt seiner Rangliste.
+- GPTs Prüfung der Funde: Rätsel ließ sich hinter dem Gipsmodell lösen, Möbel kamen nach den Funden, zwei Rätsel ohne sichtbaren Beweis, alte Karte nach Neustart. Alles behoben, `tests/funde-gegenprobe.test.ts` läuft als normaler Test. Abnahme durch GPT steht aus.
+- G13 bleibt bei n 108,62. Rufe hinter Wänden nur bis 6 m und leiser. Schrift auf Blättern bleibt unleserlich.
