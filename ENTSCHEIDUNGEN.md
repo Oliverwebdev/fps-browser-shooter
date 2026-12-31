@@ -71,3 +71,10 @@
 - Vorläufig: Die Orte und die 18 Geschichten stammen von Claude, weil GPTs Zweig `gpt/herkunft` noch nicht geliefert war. GPT entscheidet beide und ersetzt sie.
 - Grenzen bei den Geschichten: keine Selbsttötung, keine toten Kinder.
 - Offen aus GPTs Prüfung `docs/pruefung-architektur.md`: E07 auf 0,78 m, Packbrett unter G13, sechs weitere Einrichtungen, Zugfahrt.
+
+## 31.12.2026, spät: GPTs Zimmer, neue Gesichter
+- GPTs Entwurf der 44 Spawn-Orte ging bei einer Unterbrechung verloren, seine Arbeitsumgebung ist am Nutzungslimit. Er schreibt bis dahin nur Texte. Claudes 49 Kammern bleiben bestehen und sind von GPT **noch nicht abgenommen**.
+- GPT ersetzt drei Zimmer (Gegenwehr → Die falsche Barrikade, Hand in Hand → Für zwei gedeckt, Sendeschluss → Die Durchsage von morgen) und liefert 14 neue. Claude hat Aufstellung und Textlänge angepasst. Zusammen 32 Zimmer.
+- Regel von GPT: Ein Fenster zeigt, was dieser Mensch fünf Minuten zuvor noch für wichtig hielt. Zwei Nachbarfenster gehören zu einer Wohnung.
+- GPTs Zielverteilung für Fenster (35 % verlassen, 25 % Verstorbene, 20 % Wartende, 10 % dunkel, 10 % besondere) ist noch nicht umgesetzt, ebenso der bleibende Körper im Zimmer.
+- Tote: Gesichter, Schultern, Falten neu modelliert, Fotostruktur für Haut und Stoff, Licht aus der stärksten Richtung.
