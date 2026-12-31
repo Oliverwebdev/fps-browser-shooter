@@ -1,0 +1,15 @@
+// Zugfahrt in Bildern: node tools/zug.mjs [namen]
+import { chromium } from 'playwright-core'; import { preview } from 'vite'; import { existsSync } from 'node:fs';
+const exe = ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', process.env.CHROME].find((p) => p && existsSync(p)), s = await preview({ preview: { port: 4195 } }), b = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 1200, height: 744 }, locale: 'de-DE' }); p.on('pageerror', (e) => console.log('FEHLER', e.message)); p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 900)));
+const nur = process.argv[2]?.split(',');
+await p.goto('http://localhost:4195/?manual#fahlsteg'); await p.waitForFunction(() => window.__dd?.marks.warm && window.__dd.marks.zimmer, null, { timeout: 280000 });
+await p.evaluate(() => { document.querySelector('.go').click(); __dd.ctl.onPause = () => {}; __dd.view.scene.visible = false; document.querySelector('.hud').style.visibility = 'hidden'; const S = __dd.sim; S.power = true; S.marks = 900; S.pauseT = 1e9; for (const t of 'ABCDEFG') S.frei.add(t);
+  window.I = () => ({ ...__dd.ctl.read(), mx: 0, mz: 0, use: false, fire: false }); window.lauf = (n) => { for (let k = 0; k < n; k++) { S.pauseT = 1e9; S.step(I(), []); } };
+  window.schau = (x, n, h, bx, bn, by) => { const P = __dd.player; P.pos = { x, y: h, z: -n }; P.prev = { ...P.pos }; P.vel = { x: 0, y: 0, z: 0 }; const e = P.eyePos(); __dd.ctl.yaw = Math.atan2(-(bx - e.x), -(-bn - e.z)); __dd.ctl.pitch = Math.atan2(by - e.y, Math.hypot(bx - e.x, -bn - e.z)); };
+  window.bild = () => { const st = S.step; S.step = () => []; __dd.tick(6, 100); S.step = st; }; window.griff = (g) => { S.bahn.griff = g; lauf(2); }; });
+const mach = async (n, f, a) => { await p.evaluate(f, a); if (nur && !nur.includes(n)) return; await p.evaluate(() => bild()); await p.screenshot({ path: `tmp/n_z_${n}.png`, timeout: 200000 }); console.log(n, await p.evaluate(() => [__dd.sim.bahn.x.toFixed(1), __dd.sim.bahn.z.phase, __dd.sim.bahn.offen].join(' '))); };
+await mach('karte', () => schau(46.6, 93, 0, 44.5, 93, 1.4)); await mach('entwerter', () => schau(16.5, 109.4, 0, 16.5, 112, 1.3)); await mach('west', () => schau(16.5, 98, -4, 20, 106.5, -2.4));
+await mach('abfahrt', () => { griff('fahrkarte'); griff('entwerter'); lauf(130); schau(29, 100.5, -4, 34, 107, -2.6); }); await mach('mauer', () => { lauf(414); const q = __dd.stage.yaw; schau(62, 44, 0, 62, 140, 22); void q; });
+await mach('ost', () => { lauf(200); schau(101, 100.5, -4, 107, 107, -2.6); }); await mach('drin', () => { schau(104.2, 106.6, -4, 111, 107.6, -2.7); });
+await mach('fahrt', () => { schau(109, -0, 0, 0, 0, 0); __dd.player.pos = { x: 108, y: -4, z: -106.6 }; griff('zugO'); __dd.player.pos = { x: 111, y: -4, z: -106.8 }; lauf(360 + 270); const x = __dd.player.pos.x; schau(x, 106.6, -4, x - 6, 107.4, -2.6); });
+await b.close(); await s.close(); process.exit(0);

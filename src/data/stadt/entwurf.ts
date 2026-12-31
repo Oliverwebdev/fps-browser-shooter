@@ -64,7 +64,7 @@ export const KAUF: Shop[] = [
   K('nach', 41, 97.55, 1100, 0, 'Nachschlag', 'Second helping'), K('atem', 146.55, 55, 1700, -E, 'Atemzulage', 'Breath bonus'), K('wieder', 103.55, 80, 1900, -E, 'Wiedervorlage', 'Resubmission'), K('vor', 48, 145.55, 1400, 0, 'Vorarbeiter', 'Foreman'), K('permit', 113.05, 69, 1500, -E, 'Sondergenehmigung', 'Special permit'),
   K('power', 32.45, 121.5, 0, E, 'Umspannwerk einschalten', 'Switch on the substation'), K('upgrade', 75, 145.55, 3000, 0, 'Aktive Waffe nachrüsten', 'Upgrade current weapon'),
 ];
-export interface Lampe { x: number; n: number; y: number; i: number; c: readonly [number, number, number]; innen?: string; art: 'mast' | 'wand' | 'haenge' | 'feuer' | 'schaufenster'; /** Brennt erst mit Strom. */ strom?: boolean; /** Helligkeit ohne und mit Netz, statt strom. */ not?: number; netz?: number }
+export interface Lampe { x: number; n: number; y: number; i: number; c: readonly [number, number, number]; innen?: string; art: 'mast' | 'wand' | 'haenge' | 'feuer' | 'schaufenster' | 'kein'; /** Brennt erst mit Strom. */ strom?: boolean; /** Helligkeit ohne und mit Netz, statt strom. */ not?: number; netz?: number }
 const warm = [1, 0.66, 0.34] as const, kalt = [0.66, 0.86, 1] as const, rot = [1, 0.22, 0.12] as const, gelb = [1, 0.78, 0.45] as const, gruen = [0.62, 1, 0.8] as const;
 const L = (art: Lampe['art'], x: number, n: number, y: number, i: number, c: Lampe['c'], innen?: string, strom?: boolean): Lampe => ({ art, x, n, y, i, c, ...(innen ? { innen } : {}), ...(strom ? { strom } : {}) });
 export const LAMPEN: Lampe[] = [
