@@ -3,7 +3,7 @@ export const ANATOMIE = `
  float aR,aH; /* Rauheit und Relief der getroffenen Stelle */
  float ell(vec3 p,vec3 c,vec3 r){ return length((p-c)/r); }
  vec3 muskel(vec3 p){ float f=nn(p*vec3(300.,26.,300.)),g=nn(p*vec3(95.,14.,95.)),b=nn(p*52.); vec3 c=mix(vec3(.17,.012,.010),vec3(.40,.050,.036),f*.55+g*.45); c=mix(c,vec3(.60,.38,.26),smoothstep(.66,.80,b)*.42); aH=f*.7+g; aR=.20; return c; }
- vec3 fett(vec3 p){ float k=nn(p*170.); aH=k; aR=.26; return mix(vec3(.42,.26,.11),vec3(.62,.46,.25),k); }
+ vec3 fett(vec3 p){ float k=nn(p*110.); aH=k*.5; aR=.24; return mix(vec3(.46,.30,.15),vec3(.58,.42,.24),k); }
  vec3 knochen(vec3 p,float mark){ float k=nn(p*260.),s=nn(p*620.); vec3 c=mix(vec3(.62,.54,.38),vec3(.80,.74,.60),k); c=mix(c,mix(vec3(.30,.035,.025),vec3(.52,.16,.10),s),mark); aH=mix(k*.3,s*1.4,mark); aR=.34; return c*.92; }
  /* Darmschlingen: gewundene Schlaeuche als Hoehenfeld */ float darm(vec3 p){ vec3 q=p*vec3(62.,70.,62.)+vec3(sin(p.y*41.)*1.3,sin(p.x*37.)*1.4,cos(p.y*33.)*1.2); return abs(sin(q.x+sin(q.y*.9)*1.5)*cos(q.y*.8+cos(q.z)*1.2)+cos(q.z*.9+sin(q.x*.7))*.35); }
  float hirn(vec3 p){ vec3 q=p*150.; q+=vec3(sin(q.y*.55),sin(q.z*.6+1.),sin(q.x*.5+2.))*1.5; return abs(sin(q.x*.55+sin(q.y*.42)*1.6)*.6+sin(q.z*.6+sin(q.x*.38)*1.4)*.55); }

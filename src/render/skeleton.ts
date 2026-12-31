@@ -22,6 +22,7 @@ const A = { aL: 0, oL: 1, bL: 2, aR: 3, oR: 4, bR: 5, pit: 6, rol: 7, yaw: 8, hP
 export class Body {
   p = new Float32Array(NJ * 3); q = new Float32Array(NJ * 3); a = new Float32Array(14); ph = 0; g: Gait; headTwist = 0; footL = 0; footR = 0; yaw = 0; scale = 1; rag = false; still = 0; age = 0; near: Box[] = []; first = true; stepped = 0; private kick = new Float32Array(6); private acc = 0;
   constructor(public seed: number, own: Partial<Gait> = {}) { this.g = { ...gait(seed), ...own }; this.ph = seed * 6.28; }
+  /** Gleicher Koerper, eigener Fall: fuer das zweite Stueck nach einem Schnitt. */ kopie() { const b = new Body(this.seed, this.g); b.p.set(this.p); b.q.set(this.q); b.a.set(this.a); b.ph = this.ph; b.yaw = this.yaw; b.scale = this.scale; b.headTwist = this.headTwist; b.footL = this.footL; b.footR = this.footR; b.first = this.first; b.age = this.age; return b; }
   /** Treffer: Stoss auf Rumpf und Kopf, klingt als gedaempfte Feder ab. fwd und side in Blickrichtung des Koerpers. */
   hit(fwd: number, side: number, head: boolean, push = 0.6) { const k = this.kick, m = 0.45 + Math.min(2.8, push) * 0.95; k[1]! += fwd * (head ? 2.2 : 4.2) * m; k[3]! += side * (head ? 2 : 4) * m; if (head) k[5]! += fwd * 9 * Math.min(1.5, m); }
   private from: Float32Array | null = null; private loc = new Float32Array(NJ * 3);

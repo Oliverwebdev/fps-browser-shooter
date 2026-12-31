@@ -1,0 +1,22 @@
+import { type Box, type V3, dirFrom, rayWorld, v3 } from './core';
+import type { Undead } from './horde';
+import { body } from '../data/impact';
+import type { Player, SimEvent } from './player';
+/** Machete. Der Spieler waehlt den Winkel, die Ebene geht durch sein Auge und die Klinge. Was sie kreuzt, wird genau dort getrennt. */
+export const KLINGE = { reichweite: 1.95, treffer: 0.09, pause: 0.5, breit: Math.cos(1.05), seite: 0.85 };
+/** Gelenke im Stand, Ruhelage mit vorgestreckten Armen. Das Bild schneidet an der wirklichen Haltung, hier faellt nur die Entscheidung, was ab ist. */
+const G = { becken: [0, 0.95, 0], hals: [0, 1.44, -0.06], kopf: [0, 1.72, -0.12], sL: [0.2, 1.38, -0.05], sR: [-0.2, 1.38, -0.05], eL: [0.25, 1.14, -0.12], eR: [-0.25, 1.14, -0.12], hL: [0.25, 1.08, -0.42], hR: [-0.25, 1.08, -0.42], oL: [0.09, 0.87, 0], oR: [-0.09, 0.87, 0], kL: [0.1, 0.47, -0.03], kR: [-0.1, 0.47, -0.03], fL: [0.1, 0.08, 0], fR: [-0.1, 0.08, 0] } as const;
+type Gelenk = keyof typeof G;
+const TEILE: readonly (readonly [Gelenk, Gelenk, 'hals' | 'rumpf' | 'glied', number, number])[] = [['hals', 'kopf', 'hals', 1, 0.09], ['becken', 'hals', 'rumpf', 0, 0.14], ['sL', 'eL', 'glied', 2, 0.05], ['eL', 'hL', 'glied', 2, 0.04], ['sR', 'eR', 'glied', 4, 0.05], ['eR', 'hR', 'glied', 4, 0.04], ['oL', 'kL', 'glied', 32, 0.08], ['kL', 'fL', 'glied', 32, 0.05], ['oR', 'kR', 'glied', 64, 0.08], ['kR', 'fR', 'glied', 64, 0.05]];
+function gelenk(u: Undead, g: Gelenk): V3 { const [x, y, z] = G[g], c = Math.cos(u.yaw), s = Math.sin(u.yaw), k = u.size, L = u.lying; if (L > 0.04) { const h = y * Math.sin(L * 1.5) * k; return u.crawl && u.down < 0 ? v3(u.pos.x + x * c - (y - 1.3) * -s * -1 * k, u.pos.y + 0.18, u.pos.z - x * s - (y - 1.3) * c * k) : v3(u.pos.x + u.fx * h + x * c, u.pos.y + Math.max(0.14, Math.cos(L * 1.5) * y * k), u.pos.z + u.fz * h - x * s); } return v3(u.pos.x + (x * c + z * s) * k, u.pos.y + y * k, u.pos.z + (-x * s + z * c) * k); }
+export function ebene(p: Player, w: number) { const f = dirFrom(p.yaw, p.pitch), r = v3(Math.cos(p.yaw), 0, -Math.sin(p.yaw)), u = v3(r.y * f.z - r.z * f.y, r.z * f.x - r.x * f.z, r.x * f.y - r.y * f.x), c = Math.cos(w), s = Math.sin(w), b = v3(r.x * c + u.x * s, r.y * c + u.y * s, r.z * c + u.z * s), n = v3(f.y * b.z - f.z * b.y, f.z * b.x - f.x * b.z, f.x * b.y - f.y * b.x), e = p.eyePos(); return { f, b, n, e, d: -(n.x * e.x + n.y * e.y + n.z * e.z) }; }
+/** Ein Schwung im Winkel w (0 = waagrecht, Bogenmass). */
+export function schwung(p: Player, list: readonly Undead[], welt: Box[], w: number, ev: SimEvent[]): number {
+  const E = ebene(p, w), S = (q: V3) => q.x * E.n.x + q.y * E.n.y + q.z * E.n.z + E.d; let zahl = 0;
+  const nah = list.filter((u) => u.alive && u.role !== 'pruefkoerper' && Math.hypot(u.pos.x - E.e.x, u.pos.z - E.e.z) < KLINGE.reichweite + 0.4 && Math.abs(u.pos.y - p.pos.y) < 1.8).sort((a, b) => Math.hypot(a.pos.x - E.e.x, a.pos.z - E.e.z) - Math.hypot(b.pos.x - E.e.x, b.pos.z - E.e.z));
+  for (const u of nah) { let gib = 0, tot = false, kopf = false, ort: V3 | null = null, best = 9;
+    for (const [a, b, art, bit, rad] of TEILE) { if (u.gib & bit) continue; const A = gelenk(u, a), B = gelenk(u, b), sa = S(A), sb = S(B); if (sa * sb > 0) { /* Am Rand vorbei: zaehlt nur, wenn die Klinge wirklich durchs Fleisch geht */ if (art !== 'hals' || Math.min(Math.abs(sa), Math.abs(sb)) > rad * 0.6) continue; } const t = sa * sb > 0 ? (Math.abs(sa) < Math.abs(sb) ? 0 : 1) : sa / (sa - sb), q = v3(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t, A.z + (B.z - A.z) * t), dx = q.x - E.e.x, dy = q.y - E.e.y, dz = q.z - E.e.z, l = Math.hypot(dx, dy, dz) || 1e-6; if (l > KLINGE.reichweite) continue; const v = (dx * E.f.x + dy * E.f.y + dz * E.f.z) / l; if (v < KLINGE.breit) continue; const wand = rayWorld(welt, E.e, v3(dx / l, dy / l, dz / l), Math.max(0.05, l - 0.15)); if (wand) continue; if (l < best) { best = l; ort = q; } if (art === 'glied') gib |= bit; else { tot = true; if (art === 'hals') kopf = true; } }
+    if (!ort) continue; zahl++; const neu = gib & ~u.gib; if (!tot) { u.gib |= neu; u.able = body(u.gib); u.hp -= 34; if (u.hp <= 0) { u.alive = false; tot = true; } } else { u.hp = 0; u.alive = false; } if (tot) u.dead = 1 / 60; u.flinch = 1;
+    ev.push({ type: 'schnitt', target: u.id, n: E.n, d: E.d, kill: tot, gib: neu }); ev.push({ type: 'hit', target: u.id, zone: kopf ? 'head' : tot ? 'torso' : 'limb', dmg: 100, kill: tot, p: ort, dist: best, push: 0.35 }); if (zahl >= 4) break; }
+  return zahl;
+}

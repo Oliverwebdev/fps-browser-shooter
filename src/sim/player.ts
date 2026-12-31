@@ -6,7 +6,7 @@ import { SPECIAL, WEAPONS, type WeaponDef, type WeaponId, type Zone, damageAt } 
 
 export interface Input {
   mx: number; mz: number; yaw: number; pitch: number;
-  use?: boolean; melee?: boolean; /** Wende 16: zum anderen Magazin drehen. */ flip?: boolean; fire: boolean; ads: boolean; sprint: boolean; crouch: boolean; jump: boolean; reload: boolean; swap: number;
+  use?: boolean; melee?: boolean; /** Machete loslassen: Schnittwinkel im Bogenmass, genau einen Schritt lang. */ hieb?: number; /** Zielt gerade mit der Klinge. */ klinge?: boolean; /** Wende 16: zum anderen Magazin drehen. */ flip?: boolean; fire: boolean; ads: boolean; sprint: boolean; crouch: boolean; jump: boolean; reload: boolean; swap: number;
 }
 export const emptyInput = (): Input => ({ mx: 0, mz: 0, yaw: 0, pitch: 0, fire: false, ads: false, sprint: false, crouch: false, jump: false, reload: false, swap: -1 });
 
@@ -24,6 +24,8 @@ export type SimEvent =
   | { type: 'tracer'; to: V3 }
   | { type: 'hit'; target: number; zone: Zone; dmg: number; kill: boolean; p: V3; dist: number; n?: number; push?: number; down?: boolean; weapon?: WeaponId; /** Einschlaege jeder Kugel, nur fuers Bild. */ pts?: V3[] }
   | { type: 'dry' | 'land' | 'jump' | 'step' | 'cycle' | 'reloadDone' | 'reloadCancel' | 'shellIn' | 'magIn' | 'magOut' | 'boltBack' | 'melee' | 'flip'; v?: number }
+  | { type: 'schwung'; w: number }
+  | { type: 'schnitt'; target: number; /** Schnittebene in der Welt */ n: V3; d: number; kill: boolean; gib: number }
   | { type: 'reloadStart'; empty: boolean; time: number }
   | { type: 'swap'; weapon: WeaponId };
 
@@ -50,6 +52,7 @@ export class Player {
   /** Waffen werden je Spieler gezaehlt, sonst waeren gleiche Partien nicht gleich. */ uid = 0;
   meleeT = 9; private meleeHeld = false; private reloadHeld = false; private flipHeld = false; private wish = false; /** Eine Flanke je Druck, auch ueber Waffenwechsel hinweg. */ private tapR = false; private tapT = false; private tapSprint = false;
   /** Regelakte der Sonderwaffen (GPT). */ ars = arsenalStart(); /** Drehung der Wende 16, 0 bis 1, sonst -1. */ flipT = -1;
+  /** Traegt die Machete. */ machete = false; /** Laufender Schwung: Winkel, sonst null. */ private wucht: number | null = null; schnitt: ((w: number) => void) | null = null;
   /** Ersetzt den Kolbenhieb durch eine Dienstwirkung, wenn sie geladen ist. */ onHieb: (() => boolean) | null = null;
   /** Sondergenehmigung: Nachladen im Sprint. */
   runReload = false;
@@ -143,6 +146,7 @@ export class Player {
 
   /** Kolbenstoss: 0,12 s Ausholen, 1,7 m Reichweite, 0,65 s bis zum naechsten. Rettet, ersetzt aber keine Munition. */
   private melee(inp: Input, world: Box[], targets: Hittable[], ev: SimEvent[]) {
+    if (this.machete) { const was = this.meleeT; this.meleeT += DT; if (inp.hieb !== undefined && was > 0.5) { this.meleeT = 0; this.wucht = inp.hieb; ev.push({ type: 'schwung', w: inp.hieb }); if (this.state === 'reload' && !this.inserted) { this.state = 'ready'; ev.push({ type: 'reloadCancel' }); } } if (this.wucht !== null && this.meleeT >= 0.09) { const w = this.wucht; this.wucht = null; this.schnitt?.(w); } return; }
     const pressed = !!inp.melee && !this.meleeHeld; this.meleeHeld = !!inp.melee; const was = this.meleeT; this.meleeT += DT;
     if (pressed && was > 0.65) { this.meleeT = 0; ev.push({ type: 'melee' }); if (this.state === 'reload' && !this.inserted) { this.state = 'ready'; ev.push({ type: 'reloadCancel' }); } }
     if (was < 0.12 && this.meleeT >= 0.12 && !this.onHieb?.()) this.strike(world, targets, ev);

@@ -1,3 +1,4 @@
+import { Machete } from './machete';
 import * as THREE from 'three';
 import { type GunModel, buildGun, buildHand } from './gunModels';
 import { WEAPONS, type WeaponId } from '../data/weapons';
@@ -19,16 +20,17 @@ export class ViewModel {
   haende(q: { links: () => Hand; rechts: () => Hand } | null) { if (!q) return; this.h = { r: q.rechts(), l: q.links(), l2: q.links() }; const setz = (o: THREE.Group, h: Hand, s: { p: number[]; r: number[] }, g: Griff) => { o.clear(); o.add(h.group); h.group.position.set(s.p[0]!, s.p[1]!, s.p[2]!); h.group.rotation.set(s.r[0]!, s.r[1]!, s.r[2]!, 'YXZ'); h.griff(g); }; setz(this.R, this.h.r, SITZ.rechts, GRIFFE.pistole); setz(this.L, this.h.l, SITZ.schaft, GRIFFE.schaft); setz(this.L2, this.h.l2, SITZ.stuetz, GRIFFE.stuetz); }
   tune = { kick: 1, sway: 1, bob: 1 };
   constructor(flash: THREE.Texture, env: THREE.Texture) {
-    this.scene.environment = env; this.scene.environmentIntensity = 1.1; this.scene.add(this.rig); this.key = new THREE.DirectionalLight(0xfff0d2, 2.1); this.key.position.set(-0.5, 1.4, 0.5); this.hemi = new THREE.HemisphereLight(0xdfe4d8, 0x39352c, 1.0); this.fill.position.set(0.1, 0.35, 1); this.scene.add(this.key, this.hemi, this.fill);
+    this.scene.environment = env; this.scene.environmentIntensity = 1.1; this.scene.add(this.rig, this.klinge.group); this.key = new THREE.DirectionalLight(0xfff0d2, 2.1); this.key.position.set(-0.5, 1.4, 0.5); this.hemi = new THREE.HemisphereLight(0xdfe4d8, 0x39352c, 1.0); this.fill.position.set(0.1, 0.35, 1); this.scene.add(this.key, this.hemi, this.fill);
     this.flash = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: flash, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color(2.6, 2.2, 1.7) })); this.flash.visible = false; this.fl = new THREE.PointLight(0xffb060, 0, 1.5); this.rig.add(this.flash, this.fl);
   }
   gun(id: WeaponId) { let g = this.guns.get(id); if (!g) { g = buildGun(id); g.root.visible = false; this.guns.set(id, g); this.rig.add(g.root); } return g; }
   preload(ids: WeaponId[]) { for (const i of ids) this.gun(i); this.rig.add(this.L, this.R, this.L2); }
   /** Zum Vorwaermen alles sichtbar schalten. Rueckgabe stellt den Zustand wieder her. */
-  showAll() { const l: [THREE.Object3D, boolean, boolean][] = []; this.rig.traverse((o) => { l.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); return () => { for (const [o, v, f] of l) { o.visible = v; o.frustumCulled = f; } }; }
+  showAll() { const l: [THREE.Object3D, boolean, boolean][] = []; this.scene.traverse((o) => { l.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); return () => { for (const [o, v, f] of l) { o.visible = v; o.frustumCulled = f; } }; }
   shot(id: WeaponId, ads: number) { const k = WEAPONS[id].kick, m = this.tune.kick * (1 - ads * 0.5); for (const s of [this.back, this.up]) { s.k = k.stiff; s.c = k.damp; } this.back.v += k.back * 34 * m; this.up.v += k.up * 0.0175 * 30 * m * (1 - ads * 0.45); this.side = -this.side; this.roll.v += this.side * k.roll * 0.0175 * 26 * m; this.flashT = 0.045; this.cyc = 0; this.shake = Math.min(1.4, this.shake + k.shake); this.flash.rotation.z = Math.random() * 6.28; const s = id === 'kahl12' || id === 'fern8' ? 0.34 : id === 'regel76' || id === 'pruef3' ? 0.25 : 0.19; this.flash.scale.setScalar(s * (0.85 + Math.random() * 0.35)); }
   /** Leeres Magazin aus der Waffe fallen lassen. */
   private wirf(m: THREE.Object3D) { this.faellt?.o.removeFromParent(); const o = m.clone(); o.visible = true; m.updateWorldMatrix(true, false); m.matrixWorld.decompose(o.position, o.quaternion, o.scale); this.scene.add(o); this.faellt = { o, v: new THREE.Vector3(-0.08, -0.35, 0.05), w: new THREE.Vector3(2.4, 0, 1.6), t: 0 }; }
+  /** Machete in der anderen Hand */ klinge = new Machete(); private senk = 0;
   /** Kolbenstoss */
   melee() { this.jab = 0; }
   landed(v: number) { this.land.v -= Math.min(1.4, v * 0.14); }
@@ -49,6 +51,7 @@ export class ViewModel {
     { const m = Math.sin(a * Math.PI) * (p.state === 'ready' ? 1 : 0.4); pos.y -= m * 0.012; rot.z -= m * 0.09; rot.y += m * 0.03; pos.z += m * 0.01; }
     // Neue Waffe: kurz ansehen, dann in den Anschlag
     if (this.held !== p.gun.id) { if (this.held) this.fresh = 0; this.held = p.gun.id; } this.fresh += dt; if (this.fresh < 1.1) { const m = pulse(0.22, 0.5, 0.7, 1.1, this.fresh) * (1 - a); rot.y += m * 0.38; rot.z += m * 0.24; pos.x -= m * 0.03; pos.y += m * 0.015; }
+    { const z = this.klinge.group.visible ? 1 : 0; this.senk += (z - this.senk) * (1 - Math.exp(-dt * 16)); pos.y -= this.senk * 0.2; pos.x -= this.senk * 0.05; rot.x -= this.senk * 0.5; rot.z += this.senk * 0.3; }
     // Wechseln
     let q = 0; if (p.state === 'drop') q = ss(0, 1, p.stateT / p.stateLen); if (p.state === 'raise') q = 1 - ss(0, 1, p.stateT / p.stateLen); pos.y -= q * 0.24; rot.x -= q * 0.75; rot.z += q * 0.35;
     const mag = new THREE.Vector3(); let magVis = true, bolt = 0, pump = 0, magKipp = 0; const pist0 = p.gun.id === 'amts58' || p.gun.id === 'wende16'; let fing: Griff = pist0 ? GRIFFE.stuetz : GRIFFE.schaft, zeige = GRIFFE.pistole; if (p.state !== 'reload') this.warF = 0; const hand = g.left.clone(); let handOff = 0; if (g.shell) g.shell.visible = false;

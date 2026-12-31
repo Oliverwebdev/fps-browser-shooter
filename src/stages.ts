@@ -1,3 +1,5 @@
+import { Gedaerm } from './render/gedaerm';
+import { stadtlicht } from './render/stadtstoff';
 import { BahnView } from './render/bahnview';
 import { ROHBAU, Stadt } from './sim/stadt';
 import { ORT, START as FAHL_START } from './data/stadt/fahlsteg';
@@ -13,7 +15,7 @@ import { Schleuse, type MapEvent } from './sim/schleuse';
 import { WEAPON_ORDER } from './data/weapons';
 import { OFFICE_LAMP, RANGE_BOXES, RANGE_LIGHTS, RANGE_SPAWN } from './data/range';
 import { LAMPS_DIM, LAMPS_ON, PROPS, START, STATIC } from './data/maps/schleuse1';
-import { type Baker, LOW, POWER, TargetView, pickLights, CAST, bakeObjects, buildWorld, rangeDressing } from './render/world';
+import { type Baker, GORE, LOW, POWER, TargetView, pickLights, CAST, bakeObjects, buildWorld, rangeDressing } from './render/world';
 import type { Surf } from './render/surfaces';
 import { KAUE_SHADE } from './render/kaue';
 import { OST_SHADE } from './render/durchleuchtung';
@@ -58,12 +60,12 @@ export class SchleuseStage implements Stage {
 
 /** Die Stadt. 'stadt' ist Claudes Rohbau, 'fahlsteg' entsteht nach GPTs Plan. */
 export class StadtStage implements Stage {
-  id: 'stadt' | 'fahlsteg'; group = new THREE.Group(); sim!: Stadt; player!: Player; yaw = 0; pitch = 0.02; flesh = true; hv: HordeView; lm = null; akten = null; ready: Promise<unknown>; private view!: StadtView;
+  id: 'stadt' | 'fahlsteg'; group = new THREE.Group(); sim!: Stadt; player!: Player; yaw = 0; pitch = 0.02; flesh = true; hv: HordeView; lm = null; akten = null; ready: Promise<unknown>; private view!: StadtView; darm: Gedaerm | null = null;
   constructor(small: boolean, private surf: Record<string, Surf>, private R: THREE.WebGLRenderer | null = null, private fahl = false) { this.id = fahl ? 'fahlsteg' : 'stadt'; this.hv = new HordeView(72, small ? 0.022 : 0.0145, () => this.sim.shotWorld, small ? 14 : 34); this.ready = this.hv.done; this.group.add(this.hv.mesh); this.restart(); }
-  restart() { const p = new Player(['amts58'], new Rng((Date.now() & 0xffff) | 1)); p.pos = this.fahl ? v3(FAHL_START.x, 0, -FAHL_START.n) : v3(STADT_START.x, 0, -STADT_START.n); p.prev = { ...p.pos }; this.player = p; this.sim = new Stadt(p, new Rng((Date.now() >> 3) | 1), this.fahl ? ORT : ROHBAU); this.hv.clear(); if (this.view) this.view.reset(this.sim); else { this.view = new (this.fahl ? FahlstegView : StadtView)(this.sim, this.surf, this.R); this.group.add(this.view.group); } }
+  restart() { const p = new Player(['amts58'], new Rng((Date.now() & 0xffff) | 1)); p.pos = this.fahl ? v3(FAHL_START.x, 0, -FAHL_START.n) : v3(STADT_START.x, 0, -STADT_START.n); p.prev = { ...p.pos }; p.machete = this.fahl; this.player = p; this.sim = new Stadt(p, new Rng((Date.now() >> 3) | 1), this.fahl ? ORT : ROHBAU); this.hv.clear(); if (this.view) this.view.reset(this.sim); else { this.view = new (this.fahl ? FahlstegView : StadtView)(this.sim, this.surf, this.R); this.group.add(this.view.group); this.darm = new Gedaerm((m) => stadtlicht(m), (x, y, z) => this.view.raum(x, y, z)); this.group.add(this.darm.group); this.hv.onDarm = (b, p, n) => { if (GORE.value > 0.5) this.darm!.auf(b, p, n); }; } this.darm!.reset(); }
   boxes() { return this.sim.shotWorld; }
   step(i: Input, ev: SimEvent[]) { if (this.sim.forceSwap >= 0) { i.swap = this.sim.forceSwap; this.sim.forceSwap = -1; } return this.sim.step(i, ev); }
-  update(dt: number, time: number, a: number) { const p = this.player; CAST.n.value = 0; BahnView.a = a; this.view.update(dt, time, p.pos, p.yaw, this.R); this.hv.eye = p.pos; this.hv.update(this.sim.horde, a, dt, time, (x, y, z, c) => { const h = this.fahl ? y : y > 1 ? 1.5 : 0.7; c[0] = this.view.hell(x, h, z, 1, 0, 0); c[1] = this.view.hell(x, h, z, -1, 0, 0); c[2] = this.view.hell(x, h, z, 0, 1, 0); c[3] = this.view.hell(x, h, z, 0, -1, 0) * 0.6; c[4] = this.view.hell(x, h, z, 0, 0, 1); c[5] = this.view.hell(x, h, z, 0, 0, -1); }); }
+  update(dt: number, time: number, a: number) { const p = this.player; CAST.n.value = 0; BahnView.a = a; this.view.update(dt, time, p.pos, p.yaw, this.R); this.darm!.update(dt, this.sim.shotWorld); this.hv.eye = p.pos; this.hv.update(this.sim.horde, a, dt, time, (x, y, z, c) => { const h = this.fahl ? y : y > 1 ? 1.5 : 0.7; c[0] = this.view.hell(x, h, z, 1, 0, 0); c[1] = this.view.hell(x, h, z, -1, 0, 0); c[2] = this.view.hell(x, h, z, 0, 1, 0); c[3] = this.view.hell(x, h, z, 0, -1, 0) * 0.6; c[4] = this.view.hell(x, h, z, 0, 0, 1); c[5] = this.view.hell(x, h, z, 0, 0, -1); }); }
   aim() { return this.sim.horde.list.filter((u) => u.alive).map((u) => ({ x: u.pos.x, z: u.pos.z, lo: u.pos.y + (u.lying > 0.5 ? 0.12 : 0.95), hi: u.pos.y + (u.lying > 0.5 ? 0.4 : 1.55), ray: u.ray.bind(u) })); }
   schlag(x: number, z: number) { this.view.schlag(x, z); }
   drin(x: number, y: number, z: number) { return this.view.raum(x, y, z); }

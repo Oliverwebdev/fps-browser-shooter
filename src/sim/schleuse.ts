@@ -6,6 +6,7 @@ import { Beobachter, zeuge } from './beobachtung';
 import { Einsatz, type EinsatzMeldung, Wegnetz } from './einsatz';
 import { Schwarm, type Ereignis as Beobachtung, type Entscheidung, type Option, type Plan } from './schwarm';
 import { KNOTEN, optionen } from '../data/maps/schwarm1';
+import { schwung } from './klinge';
 import { FlowField, Horde, type Undead } from './horde';
 import { bioOrder } from '../data/biographies';
 import { WEAPONS, type WeaponId } from '../data/weapons';
@@ -53,7 +54,7 @@ export class Schleuse {
 
   step(inp: Input, ev: SimEvent[]): MapEvent[] {
     const out: MapEvent[] = [], p = this.player, h = this.horde; if (this.over) return out; this.time += DT; const n0 = ev.length; let shot = false;
-    p.onHieb = () => this.hieb(); const px = p.pos.x, pz = p.pos.z; p.step(inp, this.shots, h.list, ev, this.walls, this.shots); const ex = p.pos.x - px, ez = p.pos.z - pz, lauf = p.sprinting ? Math.hypot(ex, ez) : 0; let salve: Extract<Ereignis, { art: 'schuss' }> | null = null;
+    p.onHieb = () => this.hieb(); p.schnitt = (w) => { schwung(p, h.list, this.shots, w, ev); }; const px = p.pos.x, pz = p.pos.z; p.step(inp, this.shots, h.list, ev, this.walls, this.shots); const ex = p.pos.x - px, ez = p.pos.z - pz, lauf = p.sprinting ? Math.hypot(ex, ez) : 0; let salve: Extract<Ereignis, { art: 'schuss' }> | null = null;
     const wert = (von: number) => { for (let i = von; i < ev.length; i++) { const e = ev[i]!; if (e.type === 'shot') { shot = true; salve = { art: 'schuss', magazin: this.mag(p.gun), letzterLaeufer: false, treffer: [] }; this.todo.push(salve); } if (e.type === 'swap') this.todo.push({ art: 'wechsel', gezogen: this.mag(p.gun) }); if (e.type !== 'hit') continue; const u = h.list.find((q) => q.id === e.target); if (!u) continue; if (salve && e.weapon) { (salve.treffer as { id: number; kopf: boolean; tot: boolean; boss: boolean }[]).push({ id: u.id, kopf: e.zone === 'head', tot: e.kill, boss: u.role === 'pruefkoerper' }); if (e.kill && this.toSpawn === 0 && h.living === 0) salve.letzterLaeufer = true; } if (u.paid < 40) { u.paid += 10; this.marks += 10; } if (e.kill) { this.kills++; this.marks += 60; if (e.zone === 'head') { this.marks += 30; this.heads++; } if (this.boss?.u === u) { this.dropBadge(u, out); this.boss = null; } } } }; wert(n0);
     this.gateStep(out); this.doorStep(); this.interact(inp, shot, out); this.waves(out); this.laneStep(out); this.bossStep(out); if (this.dirty) this.refresh(); /* Sperren gelten im selben Schritt */ { /* Hieb und Stoss wirken vor den Schlaegen der Toten, wie ohne Verguenstigung. Zurueckgeworfener Weg wird als Schuld abgezogen, Schieben durch ein Tor zaehlt nie */ const meter = h.carried ? 0 : Math.max(0, lauf - this.schuld); this.schuld = Math.max(0, this.schuld - lauf); const n = ev.length; if (this.dienstStep(meter, out)) { p.strike(this.shots, h.list, ev); wert(n); } }
     const hx = p.pos.x, hz = p.pos.z; h.step(p); this.schuld = lauf > 1e-6 ? this.schuld + Math.max(0, -((p.pos.x - hx) * ex + (p.pos.z - hz) * ez) / lauf) : 0; this.schwarmStep(ev, n0, out); this.secretStep(out);
