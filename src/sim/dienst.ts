@@ -202,7 +202,7 @@ export function dienstTick(
         } else {
           if (hat(a.name)) break;
           if (s.plaetze.length === PLAETZE) {
-            if (!a.bestaetigt || !a.ersetze || !hat(a.ersetze)) break;
+            if (!a.bestaetigt || a.ersetze !== s.plaetze[0]) break;
             vergessen(a.ersetze);
             // Reihenfolge = Kaufreihenfolge, vorn steht die aelteste
             s.plaetze = [...s.plaetze.filter((p) => p !== a.ersetze), a.name];

@@ -47,7 +47,7 @@ aufbau(aufbauten);
 export const FEST: Box[] = TEILE.map((t) => t.b);
 export const KAUF: Shop[] = [
   ...TORE.flatMap((t) => t.boxen.map((b, i): Shop => ({ id: `${t.id}:${i}` as ShopId, x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, price: t.preis, label: { de: `${t.de} freigeben`, en: `Open ${t.en}` } }))),
-  ...S.stellen.flatMap(([id, [x, n, e], seite, preis]): Shop[] => { const l = LADEN[id]; if (!l) return []; const face = BLICK[seite], y = hoeheVon(e), hit = rayWorld(FEST, v3(x, y + 1.2, -n), v3(-Math.sin(face), 0, -Math.cos(face)), 2); return [{ id: l[0], x, z: -n, y, price: preis, face, wand: hit ? hit.t : 0.9, label: { de: l[1], en: l[2] } }]; }),
+  ...S.stellen.flatMap(([id, [x, n, e], seite, preis, strom]): Shop[] => { const l = LADEN[id]; if (!l) return []; const face = BLICK[seite], y = hoeheVon(e), hit = rayWorld(FEST, v3(x, y + 1.2, -n), v3(-Math.sin(face), 0, -Math.cos(face)), 2); return [{ id: l[0], x, z: -n, y, price: preis, strom, face, wand: hit ? hit.t : 0.9, label: { de: l[1], en: l[2] } }]; }),
 ];
 export const START = { x: S.start[0][0], n: S.start[0][1] };
 export const EINSTIEGE = S.quellen.map(([id, [x, n, e], seite, art]) => ({ id, x, /* GPTs Zellen beginnen an der unteren Kante */ n: n + 0.01, y: hoeheVon(e), bezirk: id[0]!, seite: seite as Seite, art: /Gully|Kanal|Rost/.test(art) ? 'gully' as const : 'tuer' as const, kleid: art }));

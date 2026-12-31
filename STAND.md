@@ -111,3 +111,6 @@
 - FEHLT: Zug, Fallen, Fundkiste, Werkbank, Ausgaben mit Uhren, Vorarbeiter und die vier uebrigen Verguenstigungen, acht neue Waffen, Geschichte und Raetsel, Sondergegner, Bosse, Schwarm, Innenausbau der Schleuse unter F, eigene Klangkulisse, wechselndes Wetter. Offene Stellen werden im Spiel nicht angeboten.
 - Bekannt: Blutkarte ist auf 320 m groeber als vorher. Bildrate auf echter Hardware ungemessen.
 - Pruefen: tests/fahlsteg.test.ts (GPT, Wege), tests/fahlsteg-spiel.test.ts (Claude, Spiel), tools/stadttest.mjs, tools/fahlsteg.mjs.
+- GPT hat cadebe7 geprueft (docs/pruefung-fahlsteg.md): ein P0 (zwei Waffen bezahlt, nicht ausgehaendigt), fuenf P1, zwei P2. Alle behoben, seine Gegenproben laufen als normale Tests mit. Die Korrekturen hat er noch nicht abgenommen.
+- Staumauer jetzt 112 m (GPT), mit Fallrohren und Ueberlauf. Sie wirkt noch zu sehr wie ein Hochhaus.
+- Baufolge (GPT): Post, Hotel und Kino mit den Spuren aus spuren.ts ausstatten; Fundkiste mit Spule 40, Ufer 2, Schwungrad 80; Zug, Entwertung und Aufruestung als erster Abschluss; Ausgaben mit Uhren; Fallen zuletzt.

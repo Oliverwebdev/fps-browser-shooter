@@ -30,7 +30,7 @@ export const START = { ...at(4.8, 1.2), yaw: 1.07, pitch: 0.21 };
 /** Bodenfeld nur ueber die begehbaren Raeume. */
 export const BOUNDS = [-1, -14.5, 21, 2.5] as const;
 export type ShopId = `tor:${string}` | 'sicherung' | 'regel' | 'fern' | 'ammo' | 'mp' | 'doorS' | 'power' | 'doorN' | 'shotgun' | 'wende' | 'pruef' | 'atem' | 'vor' | 'wieder' | 'nach' | 'permit' | 'upgrade' | 'card' | 'desk';
-export interface Shop { id: ShopId; x: number; z: number; price: number; label: { de: string; en: string }; face?: number; /** Bodenhoehe des Standorts. */ y?: number; /** Abstand vom Standort zur Wandflaeche. */ wand?: number }
+export interface Shop { id: ShopId; x: number; z: number; price: number; label: { de: string; en: string }; face?: number; /** Bodenhoehe des Standorts. */ y?: number; /** Abstand vom Standort zur Wandflaeche. */ wand?: number; /** Nur mit Netz. */ strom?: boolean }
 /** Waffenplaetze und Automaten. */
 export const GUN_SHOP: Partial<Record<ShopId, WeaponId>> = { mp: 'kurz9', shotgun: 'kahl12', wende: 'wende16', pruef: 'pruef3', regel: 'regel76', fern: 'fern8' };
 export const PERK_SHOP: Partial<Record<ShopId, Platz>> = { atem: 'atemzulage', vor: 'vorarbeiter', wieder: 'wiedervorlage', nach: 'nachschlag' };

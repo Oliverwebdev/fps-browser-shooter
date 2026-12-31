@@ -26,17 +26,17 @@ function kaufen(id:string, strom=true){
   return {p,s,k}
 }
 for(const [id,waffe] of [['mp','kurz9'],['wende','wende16'],['pruef','pruef3'],['shotgun','kahl12'],['regel','regel76'],['fern','fern8']]){
- const probe = id==='regel'||id==='fern'?it.fails:it
+ const probe = it
  probe('Wandkauf liefert '+waffe,()=>{
   const {p,s,k}=kaufen(id)
   expect(s.marks).toBe(10000-k.price)
   expect(p.guns.map(g=>g.id)).toContain(waffe)
  })
 }
-it.fails('Sprint verlangt das Netz',()=>{const {p,s}=kaufen('permit',false);expect([p.runReload,s.marks]).toEqual([false,10000])})
-it.fails('Keine Aufrüstung vor der Entwertung',()=>{
+it('Sprint verlangt das Netz',()=>{const {p,s}=kaufen('permit',false);expect([p.runReload,s.marks]).toEqual([false,10000])})
+it('Keine Aufrüstung vor der Entwertung',()=>{
  const {p,s}=kaufen('upgrade')
- expect([p.gun.up,s.marks]).toEqual([false,10000])
+ expect([!!p.gun.up,s.marks]).toEqual([false,10000])
 })
 function stoss(y:number){
  const {p,s}=neu(55,10,4)
@@ -48,8 +48,8 @@ function stoss(y:number){
  return u.stag
 }
 it('Atemzulage stößt auf derselben Etage',()=>expect(stoss(4)).toBeGreaterThan(0))
-it.fails('Atemzulage stößt nicht durch die Decke',()=>expect(stoss(0)).toBe(0))
-it.fails('Keine freie Wahl beim fünften Kauf im Dienstkern',()=>{
+it('Atemzulage stößt nicht durch die Decke',()=>expect(stoss(0)).toBe(0))
+it('Keine freie Wahl beim fünften Kauf im Dienstkern',()=>{
  const plaetze:Platz[]=['nachschlag','badaufsicht','anschluss','vorarbeiter']
  const d=dienstStart();d.plaetze=plaetze
  const r=dienstTick(d,{tick:0,still:false,anschlag:false,sprintMeter:0,ereignisse:[
@@ -66,7 +66,7 @@ it('Ausgeschilderte Positionen lassen sich bedienen',()=>{
   expect(s.near?.id,id).toBe(k.id)
  }
 })
-it.fails('Gleisviertel: sichtbarer Läufer bleibt auf der langen Geraden',()=>{
+it('Gleisviertel: sichtbarer Läufer bleibt auf der langen Geraden',()=>{
  const {p,s}=neu(12,82)
  s.frei.add('E');s.power=true
  const i=emptyInput();i.yaw=-Math.PI/2
@@ -76,7 +76,7 @@ it.fails('Gleisviertel: sichtbarer Läufer bleibt auf der langen Geraden',()=>{
  for(let t=0;t<270;t++)s.step(i,[])
  expect([u.alive,s.toSpawn]).toEqual([true,0])
 })
-it.fails('Landen endet nach 0,6 s und verzögert den Angriff nicht erneut',()=>{
+it('Landen endet nach 0,6 s und verzögert den Angriff nicht erneut',()=>{
  const {s}=neu()
  s.pauseT=.01
  for(let t=0;t<30;t++)s.step(emptyInput(),[])
@@ -97,7 +97,7 @@ it('Aktiver Sprinter bleibt bei vier Rechten und bestätigtem Ersatz erhalten',(
  expect(s.dienst.plaetze).toEqual(['anschluss','atemzulage','vorarbeiter','nachschlag'])
  expect([p.runReload,s.marks]).toEqual([true,900])
 })
-it.fails('Postamt: 14 Meter Abstand bei direkter Sicht auf den Einstieg',()=>{
+it('Postamt: 14 Meter Abstand bei direkter Sicht auf den Einstieg',()=>{
  const {s,p}=neu(55,17.1)
  const i=emptyInput();i.yaw=Math.PI
  s.step(i,[])

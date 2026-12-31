@@ -50,9 +50,10 @@ it('vier Plätze plus Sprint, Strom, Preis und Bestätigung vor Abbuchung', () =
   expect(a.tick([kauf('sprint')])).toEqual([{ art: 'abbuchen', marken: 1500, name: 'sprint' }]);
   expect(a.tick([kauf('sprint')])).toEqual([]);
   expect(a.tick([kauf('nachschlag')])).toEqual([]);
-  expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'anschluss' }])).toEqual([]);
-  expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'anschluss', bestaetigt: true }])).toHaveLength(1);
-  expect(a.s.plaetze).toEqual(['wiedervorlage', 'nachschlag', 'vorarbeiter', 'atemzulage']);
+  expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'wiedervorlage' }])).toEqual([]);
+  expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'anschluss', bestaetigt: true }])).toEqual([]);
+  expect(a.tick([{ ...kauf('atemzulage'), ersetze: 'wiedervorlage', bestaetigt: true }])).toHaveLength(1);
+  expect(a.s.plaetze).toEqual(['nachschlag', 'anschluss', 'vorarbeiter', 'atemzulage']);
   expect(a.s.sprint).toBe(true);
 });
 it('Nachschlag merkt sich die Wende-Seite über eine Drehung und füllt nur fehlende Plätze', () => {
