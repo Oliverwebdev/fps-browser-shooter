@@ -78,3 +78,24 @@ it('Gegenprobe an zwei Gängen, dasselbe erste Manöver mit und ohne Erfahrung',
   console.log({gelernt,kontrolle});
   expect(kontrolle).toBe(100);expect(gelernt).toBeGreaterThan(150);
 },15000);
+it('Gepufferte Ausgabe entfernt fremde Aufträge nach Tod und Platzwechsel',()=>{
+  const {p,r}=start(),puffer=r.auftraege;
+  const neu=p.tick({...leer,menschen:[m(17)]},puffer);
+  expect(neu.auftraege).toBe(puffer);
+  expect(puffer).toEqual(new Kollektiv(1).tick({...leer,menschen:[m(17)]}).auftraege);
+});
+it('Neue Bewohner wissen ohne lebende Übergabe auch nach Erfolg nichts',()=>{
+  const {p,r}=start();
+  const b={...leer,menschen:[{...m(1),bei:r.auftraege[0]!.ziel!}]};
+  for(let i=0;i<155;i++)p.tick(b);
+  p.tick({...b,kontakte:[{id:1,spieler:3}]});
+  expect(p.lesen(1)[0]!.werte[0]).toBeGreaterThan(0);
+  for(let i=0;i<500;i++)p.tick({...leer,menschen:[m(2)]});
+  expect(p.lesen(2)).toEqual([]);expect(p.lesen(1)).toEqual([]);
+});
+it('Neun aktive und zehn wartende Körper ergeben höchstens drei Sonderaufträge',()=>{
+  const b={...leer,menschen:Array.from({length:19},(_,i)=>({...m(i+1),wartet:i>=9}))};
+  const {p}=start(1,b);
+  for(let i=0;i<120;i++)p.tick(b);
+  expect(p.tick(b).auftraege.filter(q=>q.gruppe)).toHaveLength(3);
+});

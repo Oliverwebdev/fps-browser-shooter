@@ -84,6 +84,8 @@ export class Rueckluft {
   protected akten=new Map<number,Akte>();
   protected koerper=new Map<number,Mensch>();
   private rufe:Ruf[]=[];
+  private dran:Leitung[]=[];
+  private belegt=new Map<number,number>();
   private zuletzt=new Map<number,Sicht>();
   protected melden:Zeichen[]=[];
   lesen(id:number){
@@ -93,9 +95,11 @@ export class Rueckluft {
     }));
   }
   protected luft(b:Bild){
-    this.t++;this.melden=[];this.koerper.clear();
+    this.t++;this.melden=[];
     for(const m of b.menschen)this.koerper.set(m.id,m);
-    for(const id of this.akten.keys())if(!this.koerper.has(id)){this.akten.delete(id);this.zuletzt.delete(id)}
+    if(this.koerper.size!==b.menschen.length)
+      for(const id of this.koerper.keys())if(!b.menschen.some(m=>m.id===id))this.koerper.delete(id);
+    for(const id of this.akten.keys())if(!this.koerper.has(id)){this.akten.delete(id);this.zuletzt.delete(id);this.belegt.delete(id)}
     for(const m of b.menschen)if(!this.akten.has(m.id))this.akten.set(m.id,new Map());
     for(const [id,a] of this.akten)if(id%30===this.t%30)for(const [k,z] of a){
       const p=z.proben.filter(v=>this.t-v.t<ALTER);
@@ -113,11 +117,12 @@ export class Rueckluft {
       ablegen(a,k,{spieler:s.spieler,art:s.art,ort:s.ort,ausgang:s.ausgang??s.ort,
         proben:[{nr:s.besuch,t:this.t},...(z?.proben??[])].slice(0,4),versuche:z?.versuche??[]});
     }
-    const belegt=new Set<number>();
+    const belegt=this.belegt;
     for(let i=this.rufe.length-1;i>=0;i--){
       const r=this.rufe[i]!,{l,z,k}=r,a=this.akten.get(l.an);
       const ok=a&&this.akten.get(l.von)?.has(k)&&b.leitungen.some(q=>gleich(l,q));
-      belegt.add(l.von);belegt.add(l.an);
+      if(a)belegt.set(l.an,this.t);
+      if(this.koerper.has(l.von))belegt.set(l.von,this.t);
       if(ok&&this.t<r.ende)continue;
       this.rufe.splice(i,1);
       const p=z.proben.filter(v=>this.t-v.t<ALTER),an=ok&&p.length>0;
@@ -128,14 +133,17 @@ export class Rueckluft {
       this.melden.push({...l,ort:z.ort,gruppe:0,art:an?'antwort':'abbruch'});
     }
     // Gleichmäßig versetzte Rufzeiten, keine gemeinsame Lastspitze.
-    for(const l of b.leitungen.filter(q=>q.von%15===this.t%15).sort((a,b)=>a.von-b.von||a.an-b.an||a.rohr-b.rohr)){
+    this.dran.length=0;
+    for(const l of b.leitungen)if(l.von%15===this.t%15)this.dran.push(l);
+    this.dran.sort((a,b)=>a.von-b.von||a.an-b.an||a.rohr-b.rohr);
+    for(const l of this.dran){
       const a=this.akten.get(l.von),ziel=this.akten.get(l.an);
-      if(!a||!ziel||a===ziel||belegt.has(l.von)||belegt.has(l.an))continue;
+      if(!a||!ziel||a===ziel||belegt.get(l.von)===this.t||belegt.get(l.an)===this.t)continue;
       let w:Ruf|undefined;
       for(const [k,z] of a)if(neu(z,ziel.get(k))&&(!w||frisch(z)>frisch(w.z)))
         w={k,z,l:{...l},ende:this.t+(l.rohr===0?45:90)};
       if(!w)continue;
-      this.rufe.push(w);belegt.add(l.von);belegt.add(l.an);
+      this.rufe.push(w);belegt.set(l.von,this.t);belegt.set(l.an,this.t);
       this.melden.push({...l,ort:w.z.ort,gruppe:0,art:'klopfen'});
     }
   }
@@ -232,6 +240,11 @@ export class Kollektiv extends Rueckluft {
   }
   private planen(b:Bild){
     // Einen Kandidaten je drei Ticks, jeder bekommt eine Chance.
+    // Reserven hinter Glas erhöhen die Zahl der Aufträge nicht.
+    let aktiv=0;
+    for(const m of this.koerper.values())if(!m.wartet)aktiv++;
+    const limit=Math.max(3,Math.floor(aktiv/3));
+    if(this.lauf.size>=limit)return;
     const leute=[...this.koerper.values()].sort((a,b)=>a.id-b.id);
     if(!leute.length)return;
     const m=leute[this.reihe++%leute.length]!;
@@ -248,17 +261,18 @@ export class Kollektiv extends Rueckluft {
       for(const q of leute){
         if(!this.bereit(q.id))continue;
         const kopie=this.akten.get(q.id)?.get(k);
-        if(!kopie||kopie.proben.length<2||!kopie.proben.some(p=>z.proben.some(r=>p.nr===r.nr)))continue;
+        if(!kopie||this.t-frisch(kopie)>2700||kopie.proben.length<2||!kopie.proben.some(p=>z.proben.some(r=>p.nr===r.nr)))continue;
         if(!b.leitungen.some(l=>l.von===m.id&&l.an===q.id&&l.rohr===0))continue;
         const helfer=this.entwurf(q,k,kopie,m.id,d.gruppe,d);
         if(!helfer)continue;
         this.lauf.set(q.id,helfer);this.zeichen('muster',helfer);
-        if(++n===3)break;
+        if(++n===3||this.lauf.size>=limit)break;
       }
       return;
     }
   }
-  tick(b:Bild):{auftraege:Auftrag[];zeichen:Zeichen[]}{
+  /** Optionales Ausgabefeld gehört dem Aufrufer und wird beim nächsten Aufruf überschrieben. */
+  tick(b:Bild,auftraege:Auftrag[]=[]):{auftraege:Auftrag[];zeichen:Zeichen[]}{
     this.luft(b);
     for(const id of this.pause.keys())if(!this.koerper.has(id))this.pause.delete(id);
     for(const d of this.lauf.values()){
@@ -279,16 +293,21 @@ export class Kollektiv extends Rueckluft {
       if(this.t>=d.ende)this.ende(d,-1);
     }
     if(this.t%3===1)this.planen(b);
-    const auftraege=b.menschen.map(m=>{
-      const d=this.lauf.get(m.id),a=leer(m);
-      if(!d)return a;
+    auftraege.length=b.menschen.length;
+    for(let i=0;i<b.menschen.length;i++){
+      const m=b.menschen[i]!,d=this.lauf.get(m.id),a=auftraege[i]??=leer(m);
+      a.id=m.id;
+      if(!d){
+        a.gruppe=0;a.spieler=a.ziel=a.via=null;a.tempo=m.wartet?0:1;
+        a.haltung='aufrecht';a.warten=0;a.laerm=false;
+        continue;
+      }
       a.gruppe=d.gruppe;a.ziel=d.ziel;a.via=d.via;a.spieler=d.z.spieler;
       a.warten=Math.max(0,d.start+d.g.still-this.t);
       a.tempo=a.warten||m.bei===d.ziel?0:d.g.tempo;
       a.haltung=a.warten?'lauschen':d.g.ducken?'geduckt':'aufrecht';
       a.laerm=d.g.ruf&&this.t>=d.start&&this.t<d.start+30;
-      return a;
-    });
+    }
     return {auftraege,zeichen:this.melden};
   }
 }

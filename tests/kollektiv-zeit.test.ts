@@ -1,8 +1,8 @@
 import {expect,it} from 'vitest';
-import {Kollektiv,type Bild,type Sicht} from '../src/sim/kollektiv';
+import {Kollektiv,type Auftrag,type Bild,type Sicht} from '../src/sim/kollektiv';
 // Zeitmessung separat ohne parallele Test-Worker ausführen.
 it.skipIf(!process.env.KOLLEKTIV_BENCH)('40 Körper, 120 Leitungen, 40 Meldungen pro Tick',()=>{
-  const p=new Kollektiv(114);
+  const p=new Kollektiv(114),puffer:Auftrag[]=[];
   const wege=Array.from({length:16},(_,i)=>({ziel:i%8,via:16+i,meter:3+i%9}));
   const menschen=Array.from({length:40},(_,id)=>({id,wege,bei:id%8}));
   const leitungen=menschen.flatMap(({id})=>[1,2,7].map(d=>({von:id,an:(id+d)%40,rohr:d===7?4:0})));
@@ -15,7 +15,7 @@ it.skipIf(!process.env.KOLLEKTIV_BENCH)('40 Körper, 120 Leitungen, 40 Meldungen
       s.besuch=Math.floor(i/100);s.ort=(Math.floor(s.zeuge/8)+Math.floor(i/300))%8;
       s.ausgang=(s.ort+1)%8;
     }
-    const start=performance.now(),r=p.tick(b),dt=performance.now()-start;
+    const start=performance.now(),r=p.tick(b,puffer),dt=performance.now()-start;
     if(i>=4000)werte.push(dt);
     for(const a of r.auftraege)if(a.gruppe)aktiv++;
     for(const z of r.zeichen){if(z.art==='gelernt')lernen++;if(z.art==='antwort')antworten++}
