@@ -22,3 +22,11 @@ Zusammenführung der Perspektiven von GPT (Regie, Erzählung, Leveldesign, Ausst
 **Reihenfolge:** Körper und Verletzungen, Waffenmodelle, Fahrkarte mit Zug als erster Abschluss, restliche Häuser, Klang, Sondergegner.
 
 **Nicht belegt:** Bildrate auf echter Grafikkarte, Klang mit Ohren, ein kompletter Spieldurchlauf durch einen Menschen.
+
+## Danach geplant: Spiel für alle (Oliver, 31.12.2026)
+Reihenfolge: erst Räume, Schwarm und Gore, dann dieser Block. Claude und GPT planen ihn gemeinsam und legen Oliver vorher vor, was er entscheiden muss (Veröffentlichung, Kosten, Konten, Daten).
+1. **Direkt spielbar** im Browser, z. B. GitHub Pages. README mit Bildern und Infos.
+2. **Komplett englische Fassung** von Spiel und Repo neben der deutschen.
+3. **Bestenlisten**: nach einem Rekord Namen eingeben, Listen heute / Monat / gesamt. Wiedererkennung ohne Konto, datensparsam. Offen: Speicherort, Schutz vor Schummeln, Datenschutzhinweis.
+4. **Koop per Einladung** aus dem Pausenmenü, Beitritt von überall über einen Link.
+5. **Sprachkanal mit Entfernung**: Man hört Mitspieler nur in der Nähe, gedämpft durch Wände.
