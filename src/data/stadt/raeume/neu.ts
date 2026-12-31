@@ -43,6 +43,8 @@ export const neu: readonly (readonly [string,readonly [number,number,number],str
   ["pakettisch",[2.65,1.56,1.5],"Zweistöckiger Packtisch mit eingelassener Seilschere, Schnur von der Rolle und Frachtbriefklammer. Vorderkante für E06 frei."],
   ["paketschlitz",[0.82,0.12,0.48],"Lastenaufzug ohne Tasten. Messingblech mit Lochkartenschlitz und wenigen hängen gebliebenen Pappfasern."],
   ["walzenpaar",[2.72,1.8,2.4],"Zwei senkrechte Streifenbürsten in einer Blechwanne. Zwischen den blauen Stoffbahnen stecken lackierte goldene Buchstaben."],
+  ["suppentheke",[2.45,0.82,1],"Schmale Theke im Speisewagen, Porzellanleiste, kleiner Bonhalter, unten ein Fach für leere Gläser. Links frei für E12."],
+  ["suppenpaar",[0.66,0.28,0.16],"Ein Teller mit einem einzelnen Löffel neben einem Schraubglas mit Suppenrand. Deckel von Hand mit Wolle isoliert."],
 ];
 export const wunschliste: ReadonlySet<string> = new Set(neu.map(t=>t[0]));
-export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage","koksrutsche","wickelstuhl","laufmaschine","messfeld","kabelhaspel","rufpult","aschenkarre","heilbrunnen","rollenpresse","reliefsockel","schreibwalze","salzregal","eistisch","druckstein","fundregal","pakettisch","walzenpaar"]);
+export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage","koksrutsche","wickelstuhl","laufmaschine","messfeld","kabelhaspel","rufpult","aschenkarre","heilbrunnen","rollenpresse","reliefsockel","schreibwalze","salzregal","eistisch","druckstein","fundregal","pakettisch","walzenpaar","suppentheke"]);
