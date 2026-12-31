@@ -21,7 +21,7 @@ export class Rng {
 }
 
 export type Mat = 'glass' | 'concrete' | 'floor' | 'metal' | 'wood' | 'tile' | 'paint';
-export interface Box { min: V3; max: V3; mat: Mat; tint?: number; noCollide?: boolean }
+export interface Box { min: V3; max: V3; mat: Mat; tint?: number; noCollide?: boolean; /** Nur fuer Koerper dicht: Fensterhoehlen, Haustueren der Toten. Schuss und Blick gehen durch. */ luft?: boolean }
 export const box = (cx: number, y0: number, cz: number, sx: number, sy: number, sz: number, mat: Mat = 'concrete', tint?: number): Box =>
   ({ min: v3(cx - sx / 2, y0, cz - sz / 2), max: v3(cx + sx / 2, y0 + sy, cz + sz / 2), mat, tint });
 
@@ -51,7 +51,7 @@ export function rayWorld(boxes: Box[], o: V3, d: V3, maxT: number): RayHit | nul
   let best = maxT, hit: RayHit | null = null;
   const n = v3();
   for (const b of boxes) {
-    const t = rayBox(o, d, b.min, b.max, best, n);
+    if (b.luft) continue; const t = rayBox(o, d, b.min, b.max, best, n);
     if (t >= 0 && t < best) { best = t; hit = { t, n: { ...n }, mat: b.mat }; }
   }
   return hit;
