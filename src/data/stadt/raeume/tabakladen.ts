@@ -1,0 +1,63 @@
+import type { Hausplan } from './format';
+
+export const tabakladen: Hausplan = {
+  haus: "Tabakladen", ersetzt: ["Schaukasten"],
+  waende: [
+    {e:0,achse:"n",c:33.5,von:44.5,bis:54.5,tueren:[{m:46,blatt:0},{m:52.5,blatt:0}]},
+    {e:0,achse:"x",c:50.5,von:29.5,bis:33.5,tueren:[{m:31.5,blatt:0}]},
+    {e:0,achse:"n",c:38.5,von:44.5,bis:49,tueren:[{m:46,blatt:0},{m:48,blatt:0}]},
+    {e:0,achse:"x",c:49,von:38.5,bis:41.5,tueren:[{m:40,blatt:0}]},
+  ],
+  raeume: [
+    {id:"tabakladen1",e:0,r:[44.5,29.5,50.5,33.5],name:{de:"Stopfstube",en:"Blending room"},
+      geschichte:"Der Händler hat den letzten Tabak mit Lindenblättern gestreckt. Die kleine Waage blieb auf dem Papier stehen.",
+      boden:["dielen",6374706],tapete:[10394729,10657644],sockel:["wood",3687221,0.98],decke:14076851,
+      lampen:[[46.0,31.5,2.48,6,[1,0.72,0.44],0.54],[49.0,31.5,2.48,6,[1,0.72,0.44],0.54]],
+      dinge: [
+        ["schreibtisch",46,30.05,0,180],["briefwaage",46.43,30.05,0.775,189],["zigarrenschneider",46.0,30.05,0.775,180],["tasse",45.57,30.05,0.775,189],
+        ["uhr",47.5,33.42,2.18,0],["lampe_wand",49.5,33.42,2.14,0],["bild_schief",44.5,30.5,1.67,90],["gemaelde:0",44.5,32.5,1.67,90],
+        ["gemaelde:2",45.5,29.5,1.67,180],["bild",50.42,30.0,1.64,270],["lampe_haenge",46.0,31.5,2.69,0,6965296],["lampe_haenge",49.0,31.5,2.69,0,6965296],
+        ["handschuh",46.75,32.25,0.015,353],["knopf",45.25,31.25,0.015,294],["deckennaht",49.75,31.25,3.46,0],
+      ]},
+    {id:"tabakladen2",e:0,r:[50.5,29.5,54.5,33.5],name:{de:"Lieferung",en:"Deliveries"},
+      geschichte:"Ein Koffer voller ungebrauchter Banderolen steht an der Hintertür. Die Lieferantin ist barfuß weitergelaufen.",
+      boden:["concrete",6643536],tapete:[9801592,10064507],sockel:["lack",3754820,0.98],decke:14076851,
+      lampen:[[52.5,31.5,2.48,7,[1,0.9,0.71],0.54]],
+      dinge: [
+        ["koffer",51.28,30.3,0,0],["schuhe",52,30.28,0,0],["kratzer",51.5,29.5,1.67,180],["ventil",53.5,29.5,1.25,180],
+        ["handabdruecke",54.5,30.5,1.67,270],["lampe_wand",51.0,33.42,2.2,0],["lampe_wand",54.0,33.42,2.2,0],["fussmatte",54.02,32,0.01,270],
+        ["lampe_haenge",52.5,31.5,2.69,0,3625804],["rosette",52.25,32.75,3.46,0],["deckennaht",51.25,31.25,3.46,0],["revisionsdeckel",52.75,30.25,0.015,270],
+      ]},
+    {id:"tabakladen3",e:0,r:[44.5,33.5,49,38.5],name:{de:"Raucherplatz",en:"Smoking corner"},
+      geschichte:"Die beiden Stammgäste saßen Rücken an Rücken. Ihre Mäntel hängen noch nebeneinander am Haken.",
+      boden:["dielen",7885624],tapete:[12360050,12622965],sockel:["wood",6571062,0.98],decke:14076851,
+      lampen:[[46.75,36.0,2.48,6,[1,0.72,0.44],0.54]],
+      dinge: [
+        ["sessel",45.12,34.6,0,90],["sessel",45.12,37.32,0,90],["gemaelde:2",44.5,34.333,1.67,90],["bild_schief",44.5,37.667,1.67,90],
+        ["lampe_wand",47.875,33.58,2.14,180],["uhr",48.92,34.333,2.18,270],["fotos",48.92,36.0,1.67,270],["garderobe",48.92,37.667,1.67,270],
+        ["fussmatte",44.98,36,0.01,90],["lampe_haenge",46.75,36.0,2.69,0,6965296],["rosette",46.75,37.75,3.46,0],["deckennaht",46.75,34.25,3.46,0],
+        ["laufspur",47.25,36.75,0.015,338],
+      ]},
+    {id:"tabakladen4",e:0,r:[44.5,38.5,49,41.5],name:{de:"Schuldenbuch",en:"Credit desk"},
+      geschichte:"Die Liste der Anschreibenden endet vor dem vierten Vornamen. Die Tinte ist ins gestrige Blatt gezogen.",
+      boden:["dielen",7885624],tapete:[12360050,12622965],sockel:["wood",6571062,0.98],decke:14076851,
+      lampen:[[46.75,40.0,2.48,6,[1,0.72,0.44],0.54]],
+      dinge: [
+        ["schreibtisch",45.55,40.86,0,0],["buch_offen",45.12,40.86,0.775,0],["loeschwiege",45.55,40.86,0.775,9],["tasse",45.98,40.86,0.775,0],
+        ["lampe_wand",45.625,41.5,2.14,0],["fotos",44.5,39.25,1.67,90],["garderobe",44.5,40.75,1.67,90],["bild",48.55,41.5,1.64,0],
+        ["lampe_haenge",46.75,40.0,2.69,0,6965296],["handschuh",47.75,39.75,0.015,233],["deckennaht",48.25,39.25,3.46,0],["deckennaht",46.75,39.25,3.46,0],
+      ]},
+    {id:"tabakladen5",e:0,r:[49,33.5,54.5,41.5],name:{de:"Trafik",en:"Tobacconist"},
+      geschichte:"Über den Pfeifen fehlt ein Stück Zeitung. Durch das Loch ist am See eine Mauer zu sehen.",
+      boden:["dielen",6374706],tapete:[10394729,10657644],sockel:["wood",3687221,0.98],decke:14076851,
+      lampen:[[51.75,35.5,2.48,6,[1,0.72,0.44],0.54],[51.75,39.5,2.48,6,[1,0.72,0.44],0.54]],
+      dinge: [
+        ["tabakvitrine",49.73,36,0,90],["kommode",53.68,40.95,0,0],["pfeifenbrett",53.68,40.95,0.87,0],["lampe_wand",54.5,37.04,2.1,270],
+        ["uhr",53.583,41.5,2.18,0],["lampe_wand",49.08,34.5,2.14,90],["bild_schief",49.08,38.5,1.67,90],["fotos",49.917,33.58,1.67,180],
+        ["gemaelde:2",53.583,33.58,1.67,180],["gemaelde:0",54.5,34.5,1.67,270],["garderobe",54.5,40.5,1.67,270],["bild",49.458,41.5,1.64,0],
+        ["fussmatte",51,41.02,0.01,0],["lampe_haenge",51.75,35.5,2.69,0,6965296],["lampe_haenge",51.75,39.5,2.69,0,6965296],["handschuh",51.25,37.75,0.015,192],
+        ["knopf",50.75,37.25,0.015,172],["deckennaht",49.75,39.25,3.46,0],["rosette",53.75,35.75,3.46,0],["handschuh",52.75,37.25,0.015,82],
+        ["knopf",50.25,34.25,0.015,22],["rosette",49.75,37.25,3.46,0],["zettel_boden",52.25,37.75,0.015,233],
+      ]},
+  ],
+};

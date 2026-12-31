@@ -13,6 +13,9 @@ export const neu: readonly (readonly [string,readonly [number,number,number],str
   ["bogenlampe",[0.72,1.14,1.82],"35-mm-Projektor auf Gussfuß mit Kohlebogenkasten, Blechspulen und einem gerissenen Streifen im Bildfenster."],
   ["samtrahmen",[4.4,0.15,2.52],"Weinrote seitliche Vorhangfalten und goldener Saum oben. Offene Mitte für das vorhandene Vorfilmbild. Rückkante genau auf Wand."],
   ["kartenrolle",[0.22,0.15,0.18],"Kartenrolle im schiefen Blechhalter. Zwei abgerissene Eintrittskarten am Zahnrand."],
+  ["tabakvitrine",[2.45,0.84,2],"Walnussvitrine mit gewelltem Glas, vorn Pfeifenköpfe auf Samt, unten leere Banderolen. Flache Oberseite für A07."],
+  ["zigarrenschneider",[0.24,0.12,0.15],"Auf Holz geschraubte Messingklinge mit zwei Öffnungen, abgebrochene Spitze im Auffangfach."],
+  ["pfeifenbrett",[0.84,0.12,0.34],"Sieben Porzellanpfeifen in einem Hartholzbrett. In der letzten Mulde liegen graue Aschereste."],
 ];
 export const wunschliste: ReadonlySet<string> = new Set(neu.map(t=>t[0]));
-export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe"]);
+export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine"]);
