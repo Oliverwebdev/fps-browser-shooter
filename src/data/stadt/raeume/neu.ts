@@ -24,6 +24,7 @@ export const neu: readonly (readonly [string,readonly [number,number,number],str
   ["lochzange",[0.22,0.09,0.04],"Entwerterzange mit rotem Griff, dazwischen ein gelochter Schnipsel."],
   ["abfahrtstafel",[1.8,0.12,0.66],"Klapptafel aus schwarzen Lamellen mit drei Zielen. Die letzte Zeile ist halb auf DAHEIM gedreht."],
   ["hoerbank",[1.12,2.52,1],"Zwei Sitzreihen mit Rückenlehne und nach Westen offenem Lautsprecher auf der Abschlussleiste. Blech über E07 eingedrückt."],
+  ["dezimalwaage",[1.2,0.7,1.31],"Schwarzer Gussfuß mit zwei verschiebbaren Messinggewichten am Querbalken, links mit rotem Draht verplombt."],
 ];
 export const wunschliste: ReadonlySet<string> = new Set(neu.map(t=>t[0]));
-export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank"]);
+export const massiv: ReadonlySet<string> = new Set(["postfachwand","postsackbank","kinoblock","kinopaar","bogenlampe","tabakvitrine","solebecken","zeitpult","sitzinsel","fahrkartenschrank","hoerbank","dezimalwaage"]);
