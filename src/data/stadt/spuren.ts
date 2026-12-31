@@ -15,7 +15,7 @@ export const spuren = [
   ['Postamt','Geplatzter Sack',52,14,1,1,'S','Auflage','Unter der gerissenen Naht kommen lauter kleine Messingschlüssel zum Vorschein.'],
 
   ['Hotel Morgen','Schlüsselbrett',79,4.5,0,1.6,'N','Wand','Ein einziger Schlüssel hängt am Brett und trägt statt einer Zimmernummer das Wort »DAHEIM«.'],
-  ['Hotel Morgen','Reisetasche',75,9,1,1,'N','Auflage','Zwischen sauber gefalteten Hemden steckt ein nasses Paar Arbeitsschuhe in einer aufgerissenen Tasche.'],
+  ['Hotel Morgen','Reisetasche',75,9,1,0.72,'N','Auflage','Zwischen sauber gefalteten Hemden steckt ein nasses Paar Arbeitsschuhe in einer aufgerissenen Tasche.'],
   ['Hotel Morgen','Nahtprobe',73,17.5,1,1.5,'S','Wand','Drei weiße Kreuzstiche halten den abgerissenen Ärmel eines dunklen Mantels zusammen.'],
 
   ['Tabakladen','Zigarettenschachtel',49.95,36,0,2,'O','Auflage','Jede Zigarette ist mit dem Vornamen einer anderen Person beschriftet.'],

@@ -7,6 +7,7 @@ import type { Karte, Shop, ShopId } from '../maps/schleuse1';
 import { type Etage, type Rect, type Seite, stadt as S } from './plan';
 import { aufbauten, massen } from './massen';
 import { orte, portale, texte } from './fahrt';
+import { ENTFALLEN, innenKoerper } from './raeume';
 /** Aus GPTs Baudaten (plan.ts, massen.ts) werden hier Koerper, Tore und Kaufstellen. Diese Datei erfindet keine Orte. */
 const HOCH = 4, W = S.wand, QU = (r: Rect, y: number, h: number, mat: Mat = 'concrete'): Box => box((r[0] + r[2]) / 2, y, -(r[1] + r[3]) / 2, r[2] - r[0], h, r[3] - r[1], mat);
 export const hoeheVon = (e: number) => e * HOCH;
@@ -16,7 +17,7 @@ export const TREPPEN: Treppe[] = S.treppen.map(([, r, u, hin]) => ({ r, unten: u
 const loecher = (oben: number): Rect[] => S.treppen.filter((t) => t[2] + 1 === oben).map((t) => t[1]);
 export const SCHLEUSE_FELS = S.tiefbau[0]![1] as Rect;
 /** Wand entlang einer Hausseite mit Tueren und Fenstern. art fuer das Bild. */
-export interface Teil { b: Box; art: 'wand' | 'glas' | 'decke' | 'boden' | 'stufe' | 'gelaender' | 'masse' | 'aufbau' | 'grenze' | 'rand' | 'ding'; name: string; ebene: number }
+export interface Teil { b: Box; art: 'wand' | 'glas' | 'decke' | 'boden' | 'stufe' | 'gelaender' | 'masse' | 'aufbau' | 'grenze' | 'rand' | 'ding' | 'trenn' | 'moebel'; name: string; ebene: number }
 export const TEILE: Teil[] = []; const dazu = (art: Teil['art'], name: string, ebene: number, b: Box) => TEILE.push({ b, art, name, ebene });
 export interface Oeffnung { m: number; tuer: boolean }
 function wand(name: string, e: Etage, q: Rect, seite: Seite, o: Oeffnung[], ganz: 'wand' | 'glas' = 'wand') {
@@ -37,7 +38,8 @@ export const HAEUSER = S.haeuser.map(([name, r, etagen, stoff, tueren, fenster])
   for (const [name, r, g] of massen) { /* Totenzimmer: Luft im Haus. Bruestung und Sturz bleiben, die Oeffnung ist nur fuer Koerper dicht. */ const K = KAMMERN.filter((k) => k.masse === name); if (!K.length) { dazu('masse', name, 0, QU(r, 0, g * HOCH)); continue; } const Q = K.map((k) => kammer(k)); for (const q of ohne(r, Q.flatMap((k) => [k.raum, k.loch]))) dazu('masse', name, 0, QU(q, 0, 2.8)); dazu('masse', name, 0, QU(r, 2.8, g * HOCH - 2.8)); for (const k of Q) { if (k.unten) dazu('masse', name, 0, QU(k.loch, 0, k.unten)); dazu('masse', name, 0, QU(k.loch, k.oben, 2.8 - k.oben)); dazu('masse', name, 0, { ...QU(k.loch, k.unten, k.oben - k.unten), luft: true }); dazu('boden', name, 0, QU(k.raum, -0.02, 0.02, 'floor')); } }
   for (const [id, ax2, c, von, bis, mitten] of S.grenzen) { const R = (s: number, t: number): Rect => (ax2 === 'x' ? [c, s, c + W, t] : [s, c, t, c + W]), B = S.grenzbau; let s = von; for (const m of mitten) { if (m - B.breite / 2 > s) dazu('grenze', id, 0, QU(R(s, m - B.breite / 2), 0, B.hoehe)); dazu('grenze', id, 0, QU(R(m - B.breite / 2, m + B.breite / 2), B.licht, B.hoehe - B.licht)); s = m + B.breite / 2; } if (s < bis) dazu('grenze', id, 0, QU(R(s, bis), 0, B.hoehe)); }
   for (const q of [[ax, an, ax + W, bn], [bx - W, an, bx, bn], [ax, an, bx, an + W], [ax, bn - W, bx, bn]] as Rect[]) dazu('rand', 'Rand', 0, QU(q, 0, 12));
-  for (const [name, r, e, h] of S.koerper) dazu('ding', name, e, QU(r, hoeheVon(e), h, /wagen|Wagen|bus|Loren|Lok|lok|pflug|kran|Kran|turm|Turbine|Verteiler|tender/.test(name) ? 'metal' : /Asche|berg|stapel|Koffer|Betten|säcke/.test(name) ? 'wood' : 'concrete'));
+  for (const q of innenKoerper()) dazu(q.art, q.name, q.ebene, q.b);
+  for (const [name, r, e, h] of S.koerper) if (!ENTFALLEN.has(name)) dazu('ding', name, e, QU(r, hoeheVon(e), h, /wagen|Wagen|bus|Loren|Lok|lok|pflug|kran|Kran|turm|Turbine|Verteiler|tender/.test(name) ? 'metal' : /Asche|berg|stapel|Koffer|Betten|säcke/.test(name) ? 'wood' : 'concrete'));
 })();
 /** Kein Geschoss fliegt durch Panzerglas in die Oberwelt: die sichtbaren Aufbauten sind massiv. */
 export function aufbau(liste: readonly (readonly [string, number, string])[]) { for (const [name, g] of liste) { const h = HAEUSER.find((q) => q.name === name)!, y = hoeheVon(h.oben + 1); if (g * HOCH > y) dazu('aufbau', name, h.oben + 1, QU(h.r, y, g * HOCH - y)); } }

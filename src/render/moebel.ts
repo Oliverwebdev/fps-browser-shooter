@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { einrichtung } from '../data/stadt/einrichtung';
+import { ENTFALLEN } from '../data/stadt/raeume';
 import { hoeheVon } from '../data/stadt/fahlsteg';
 import { Rng } from '../sim/core';
 import type { Sammler } from './stadtview';
@@ -7,7 +8,7 @@ import type { Sammler } from './stadtview';
 export const ERSETZT: ReadonlySet<string> = new Set(einrichtung.map((e) => e.ersetzt));
 const EICHE = 0x6d4a2a, NUSS = 0x4a2c1a, DUNKEL = 0x2e1c12, MESSING = 0xb8903e, STAHL = 0x4c5254, JUTE = 0xa08a5e, PAPIER = 0xe2d8bc;
 export function moebelBauen(S: Sammler, raum: (x: number, z: number, y: number) => number) {
-  for (const satz of einrichtung) for (const [name, x, n, e, y0, grad, W, T, H] of satz.teile) {
+  for (const satz of einrichtung) if (!ENTFALLEN.has(satz.ersetzt)) for (const [name, x, n, e, y0, grad, W, T, H] of satz.teile) {
     const y = hoeheVon(e) + y0, rm = raum(x, -n, y + 0.3), M = new THREE.Matrix4().makeRotationY((grad * Math.PI) / 180).setPosition(x, y, -n), r = new Rng(Math.round(x * 31 + n * 7)), R = (a: number, b: number) => a + r.next() * (b - a);
     const put = (st: string, g: THREE.BufferGeometry, c: number, a: number, b: number, d: number, rx = 0, ry = 0, rz = 0) => { if (rz) g.rotateZ(rz); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(a, b, d); g.applyMatrix4(M); S.add(st, g, c, rm); };
     /** Quader ab Unterkante */ const B = (st: string, a: number, b: number, d: number, w: number, h: number, t: number, c: number, rx = 0, ry = 0, rz = 0) => put(st, new THREE.BoxGeometry(w, h, t), c, a, b + h / 2, d, rx, ry, rz);

@@ -9,7 +9,7 @@ await p.evaluate(() => { document.querySelector('.go').click(); __dd.ctl.onPause
   window.bild = () => { const st = S.step; S.step = () => []; __dd.tick(6, 100); S.step = st; }; window.griff = (g) => { S.bahn.griff = g; lauf(2); }; });
 const mach = async (n, f, a) => { await p.evaluate(f, a); if (nur && !nur.includes(n)) return; await p.evaluate(() => bild()); await p.screenshot({ path: `tmp/n_z_${n}.png`, timeout: 200000 }); console.log(n, await p.evaluate(() => [__dd.sim.bahn.x.toFixed(1), __dd.sim.bahn.z.phase, __dd.sim.bahn.offen].join(' '))); };
 await mach('karte', () => schau(46.6, 93, 0, 44.5, 93, 1.4)); await mach('entwerter', () => schau(16.5, 109.4, 0, 16.5, 112, 1.3)); await mach('west', () => schau(16.5, 98, -4, 20, 106.5, -2.4));
-await mach('abfahrt', () => { griff('fahrkarte'); griff('entwerter'); lauf(130); schau(29, 100.5, -4, 34, 107, -2.6); }); await mach('mauer', () => { lauf(414); const q = __dd.stage.yaw; schau(62, 44, 0, 62, 140, 22); void q; });
+await mach('abfahrt', () => { griff('fahrkarte'); griff('entwerter'); lauf(130); schau(29, 100.5, -4, 34, 107, -2.6); }); await mach('mauer', () => { lauf(414); const q = __dd.stage.yaw; schau(64, 21, 0, 62, 140, 26); void q; });
 await mach('ost', () => { lauf(200); schau(101, 100.5, -4, 107, 107, -2.6); }); await mach('drin', () => { schau(104.2, 106.6, -4, 111, 107.6, -2.7); });
 await mach('fahrt', () => { schau(109, -0, 0, 0, 0, 0); __dd.player.pos = { x: 108, y: -4, z: -106.6 }; griff('zugO'); __dd.player.pos = { x: 111, y: -4, z: -106.8 }; lauf(360 + 270); const x = __dd.player.pos.x; schau(x, 106.6, -4, x - 6, 107.4, -2.6); });
 await b.close(); await s.close(); process.exit(0);

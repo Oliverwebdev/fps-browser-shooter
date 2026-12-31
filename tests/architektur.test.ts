@@ -2,6 +2,7 @@ import {it,expect} from 'vitest';
 import {stadt as S,type Rect,type Seite} from '../src/data/stadt/plan';
 import {HAEUSER,EINSTIEGE,TORE,TEILE} from '../src/data/stadt/fahlsteg';
 import {familie,profile,rohr,prellbock as P} from '../src/data/stadt/architektur';
+import {ENTFALLEN} from '../src/data/stadt/raeume';
 import {einrichtung,grund} from '../src/data/stadt/einrichtung';
 import {funde} from '../src/data/stadt/funde';
 
@@ -61,7 +62,7 @@ it('Prellbock liegt im Rand der festen AD-Wand, beide Torachsen bleiben offen',(
 });
 it('Alle fünf Räume behalten ihre Solids, Drehmaße und Fundauflagen',()=>{
   expect(new Set(einrichtung.map(s=>s.ersetzt)).size).toBe(5);
-  for(const s of einrichtung){
+  for(const s of einrichtung.filter(s=>!ENTFALLEN.has(s.ersetzt))){
     const [,r,e,h]=S.koerper.find(q=>q[0]===s.ersetzt)!;
     const haus=HAEUSER.find(q=>q.name===s.haus)!;
     expect(innen(r,haus.r)).toBe(true);

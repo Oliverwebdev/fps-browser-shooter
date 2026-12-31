@@ -78,3 +78,10 @@
 - Regel von GPT: Ein Fenster zeigt, was dieser Mensch fünf Minuten zuvor noch für wichtig hielt. Zwei Nachbarfenster gehören zu einer Wohnung.
 - GPTs Zielverteilung für Fenster (35 % verlassen, 25 % Verstorbene, 20 % Wartende, 10 % dunkel, 10 % besondere) ist noch nicht umgesetzt, ebenso der bleibende Körper im Zimmer.
 - Tote: Gesichter, Schultern, Falten neu modelliert, Fotostruktur für Haut und Stoff, Licht aus der stärksten Richtung.
+
+## 31.12.2026, Abend: Olivers Rückmeldung nach dem Spielen
+- **Roter Faden Detail**: gilt für das ganze Level, wird per Test erzwungen (docs/projekt/raumformat.md).
+- Hotel Morgen neu: 11 Räume mit Trennwänden, Türen, Tapeten, rund 300 Gegenständen. Die übrigen Häuser entwirft GPT im selben Format, Claude baut fehlende Modelle.
+- Schwarm: GPTs `kollektiv.ts` wird angeschlossen. Schicht 1 mit 10 Toten, 9 gleichzeitig (GPT zugestimmt).
+- Zug: weiches Anfahren, 25 Sekunden Nachleuchten, keine Sitzgegner (GPT). Seine vier Befunde aus docs/abnahme-bahn.md sind noch offen.
+- Als Nächstes: Wunden je nach Waffe und Entfernung, Innereien, Machete mit wählbarem Schnittwinkel.
