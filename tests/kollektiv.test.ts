@@ -1,0 +1,59 @@
+import {it,expect} from 'vitest';
+import {Kollektiv,type Mensch,type Bild,type Sicht} from '../src/sim/kollektiv';
+const m=(id:number):Mensch=>({id,wege:[{ziel:11,via:13,meter:5},{ziel:11,via:14,meter:12},{ziel:12,via:17,meter:8}]});
+const leer:Bild={menschen:[m(1)],sicht:[],leitungen:[]};
+const meldung=(besuch:number,zeuge=1):Sicht=>({zeuge,besuch,spieler:3,art:'weg',kanal:'sicht',ort:11,ausgang:12,meter:8});
+function start(seed=7,b=leer){
+  const p=new Kollektiv(seed);
+  const bild=(n:number)=>({...b,sicht:b.menschen.map(q=>meldung(n,q.id))});
+  p.tick(bild(1));
+  for(let i=1;i<90;i++)p.tick(b);
+  return {p,r:p.tick(bild(2))};
+}
+it('Ein Beobachter allein braucht zwei Besuche, warnt mindestens 60 Ticks, ein Umweg kann wegfallen',()=>{
+  const {p,r}=start(),a=r.auftraege[0]!;
+  expect(r.zeichen.at(-1)?.art).toBe('muster');expect(a.warten).toBeGreaterThanOrEqual(60);
+  for(let i=1;i<60;i++)expect(p.tick(leer).auftraege[0]!.tempo).toBe(0);
+  expect(p.tick({...leer,menschen:[{id:1,wege:[]}]}).zeichen[0]?.art).toBe('auflösen');
+  expect(p.lesen(1)[0]?.werte).toEqual([]);
+});
+it('Gleiche Saat reproduziert Aufträge. Andere Saaten bilden viele Kombinationen aus der Geometrie',()=>{
+  const seen=new Set<string>();
+  for(let i=1;i<=128;i++){
+    const run=()=>{const {p,r}=start(i);let a=r.auftraege[0]!,ruf=false;
+      for(let j=0;j<151;j++){a=p.tick(leer).auftraege[0]!;ruf||=a.laerm}
+      return [a.via,a.tempo,a.haltung,ruf,r.auftraege[0]!.warten]};
+    const k=run();expect(run()).toEqual(k);seen.add(JSON.stringify(k));
+  }
+  expect(seen.size).toBeGreaterThan(30);
+});
+it('Direkter Ruf bildet ein Team, Abschuss des Vorarbeiters in der Warnung löst es auf',()=>{
+  const b={...leer,menschen:[m(1),m(2),m(3)],leitungen:[{von:1,an:2,rohr:0}]};
+  const {p,r}=start(7,b);
+  expect(r.auftraege.map(a=>a.gruppe)).toEqual([1,1,0]);
+  const t=p.tick({...leer,menschen:[m(2)]});
+  expect(t.auftraege[0]?.gruppe).toBe(0);
+  expect(p.lesen(1)).toEqual([]);
+});
+it('Zwei erfolglose Versuche streichen die Spur bis zum nächsten echten Besuch',()=>{
+  const {p}=start();
+  for(let i=0;i<3200;i++)p.tick(leer);
+  expect(p.lesen(1)[0]?.werte).toEqual([-1,-1]);
+  p.tick({...leer,sicht:[meldung(3)]});
+  expect(p.tick(leer).auftraege[0]?.gruppe).toBeGreaterThan(0);
+});
+it('Kein Lob für den falschen Spieler. Der wartende Empfänger erbt den Erfolg und setzt ihn ein',()=>{
+  const {p,r}=start(7),a=r.auftraege[0]!;
+  const b={...leer,menschen:[{...m(1),bei:a.ziel!},{...m(2),wartet:true}]};
+  for(let i=0;i<155;i++)p.tick({...b,kontakte:[{id:1,spieler:4}]});
+  expect(p.lesen(1)[0]?.werte).toEqual([]);
+  expect(p.tick({...b,kontakte:[{id:1,spieler:3}]}).zeichen.at(-1)?.art).toBe('gelernt');
+  const pipe={...b,leitungen:[{von:1,an:2,rohr:7}]};
+  for(let i=0;i<110;i++)expect(p.tick(pipe).auftraege[1]!.gruppe).toBe(0);
+  expect(p.lesen(2)[0]!.werte[0]).toBeGreaterThan(0);
+  const neu={...leer,menschen:[m(2)]};
+  for(let i=0;i<4;i++)p.tick(neu);
+  const auf=p.tick(neu).auftraege[0]!;
+  expect(auf.gruppe).toBeGreaterThan(0);expect(auf.via).toBe(a.via);
+  expect(p.lesen(1)).toEqual([]);
+});

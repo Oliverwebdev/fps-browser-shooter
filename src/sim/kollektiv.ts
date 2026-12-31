@@ -39,7 +39,7 @@ export interface Bild {
   kontakte?:readonly {id:number; spieler:number}[];
 }
 type Gen={vor:boolean; variante:number; tempo:number; ducken:boolean; still:number; ruf:boolean};
-type Versuch={nr:number; gene:readonly Gen[]; wert:number};
+type Versuch={nr:number; gen:Gen; wert:number; besuch:number};
 type Zettel={
   spieler:number; art:Spur; ort:number; ausgang:number;
   proben:readonly {nr:number;t:number}[]; versuche:readonly Versuch[]
@@ -127,5 +127,153 @@ export class Rueckluft {
       this.rufe.push(w);belegt.add(l.von);belegt.add(l.an);
       this.melden.push({...l,ort:w.z.ort,gruppe:0,art:'klopfen'});
     }
+  }
+}
+
+type Dienst={
+  id:number; gruppe:number; k:string; z:Zettel; g:Gen; chef:number;
+  via:number; ziel:number; start:number; ende:number; 
+};
+function gleiches(a:Gen,b:Gen){
+  return a.vor===b.vor&&a.variante===b.variante&&a.tempo===b.tempo&&
+    a.ducken===b.ducken&&a.still===b.still&&a.ruf===b.ruf;
+}
+function routen(m:Mensch,ziel:number){
+  return m.wege.filter(w=>w.ziel===ziel&&w.meter>=0&&w.meter<=14)
+    .sort((a,b)=>a.meter-b.meter||a.via-b.via);
+}
+function leer(m:Mensch):Auftrag{
+  return {id:m.id,gruppe:0,spieler:null,ziel:null,via:null,tempo:m.wartet?0:1,
+    haltung:'aufrecht',warten:0,laerm:false};
+}
+export class Kollektiv extends Rueckluft {
+  private lauf=new Map<number,Dienst>();
+  private pause=new Map<number,number>();
+  private nummer=0;
+  private folge=0;
+  private reihe=0;
+  constructor(private saat:number){super()}
+  private wahl(n:number){
+    this.saat=(Math.imul(this.saat,1664525)+1013904223)>>>0;
+    return Math.floor(this.saat/4294967296*n);
+  }
+  private zeichen(art:Zeichen['art'],d:Dienst){
+    this.melden.push({art,von:d.id,an:d.chef,rohr:0,ort:d.z.ort,gruppe:d.gruppe});
+  }
+  /** Nur die eigene Rolle wird bewertet. Wer stirbt, kann weder Erfolg
+   * noch Misserfolg berichten. Eine verschlossene Tür ist kein Fehlschlag. */
+  private ende(d:Dienst,wert:number){
+    this.lauf.delete(d.id);
+    const a=this.akten.get(d.id),z=a?.get(d.k);
+    if(!a||!z)return;
+    this.pause.set(d.id,this.t+180);
+    if(!wert){this.zeichen('auflösen',d);return}
+    const v:Versuch={nr:++this.folge,gen:d.g,wert,besuch:d.z.proben[0]!.nr};
+    a.set(d.k,{...z,versuche:[v,...z.versuche].slice(0,8)});
+    this.zeichen(wert>0?'gelernt':'gestrichen',d);
+  }
+  private bereit(id:number){
+    return !this.lauf.has(id)&&!this.koerper.get(id)?.wartet&&(this.pause.get(id)??0)<=this.t;
+  }
+  private entwurf(m:Mensch,k:string,z:Zettel,chef:number,gruppe:number,partner?:Dienst):Dienst|undefined{
+    if(z.versuche.filter(v=>v.wert<0&&v.besuch===z.proben[0]!.nr).length>=2)return;
+    const direkt=routen(m,z.ort),vorne=z.ort===z.ausgang?direkt:routen(m,z.ausgang);
+    if(!direkt.length&&!vorne.length)return;
+    // Das jüngste Ergebnis je Bauplan gilt. Ein gescheiterter Bauplan
+    // bleibt gesperrt, solange sein Durchschlag im Gedächtnis liegt.
+    const archiv:Versuch[]=[];
+    for(const v of z.versuche)if(!archiv.some(q=>gleiches(q.gen,v.gen)))archiv.push(v);
+    const eltern=archiv.filter(v=>v.wert>0).sort((a,b)=>b.wert-a.wert);
+    const mutieren=this.wahl(4)===0;
+    for(let i=0;i<10;i++){
+      const vorn=!!vorne.length&&z.ort!==z.ausgang&&(!direkt.length||
+        (partner?!partner.g.vor:this.wahl(3)!==0));
+      const g:Gen={vor:vorn,variante:this.wahl(3),tempo:[.76,.88,1][this.wahl(3)]!,
+        ducken:this.wahl(2)===1,still:this.wahl(4)*30,ruf:partner?!partner.g.ruf:this.wahl(3)===0};
+      const alt=eltern[0]?.gen;
+      if(alt&&i<5){
+        const neu=eltern[1]?.gen??g;
+        const kind={...alt};
+        if(i>0||mutieren){
+          const q=i===0?neu:g;
+          switch(this.wahl(6)){
+            case 0:kind.vor=q.vor;break;case 1:kind.variante=q.variante;break;
+            case 2:kind.tempo=q.tempo;break;case 3:kind.ducken=q.ducken;break;
+            case 4:kind.still=q.still;break;case 5:kind.ruf=q.ruf;break;
+          }
+        }
+        Object.assign(g,kind);
+      }
+      const wege=g.vor?vorne:direkt;
+      if(!wege.length)continue;
+      g.variante%=wege.length;
+      const w=wege[g.variante]!;
+      if(partner&&(g.ruf&&partner.g.ruf||partner.via===w.via&&partner.ziel===w.ziel&&i<7))continue;
+      if(archiv.some(q=>q.wert<0&&gleiches(q.gen,g)))continue;
+      return {id:m.id,k,z,g,chef,gruppe,ziel:w.ziel,via:w.via,start:this.t+60,
+        ende:this.t+60+g.still+840};
+    }
+    return undefined;
+  }
+  private planen(b:Bild){
+    // Einen Kandidaten je drei Ticks, jeder bekommt eine Chance.
+    const leute=[...this.koerper.values()].sort((a,b)=>a.id-b.id);
+    if(!leute.length)return;
+    const m=leute[this.reihe++%leute.length]!;
+    if(!this.bereit(m.id))return;
+    const a=this.akten.get(m.id)!;
+    const liste=[...a].filter(([,z])=>z.proben.length>=2&&this.t-frisch(z)<=2700)
+      .sort(([,x],[,y])=>y.proben.length-x.proben.length||frisch(y)-frisch(x));
+    for(const [k,z] of liste){
+      const d=this.entwurf(m,k,z,m.id,this.nummer+1);
+      if(!d)continue;
+      this.nummer++;this.lauf.set(m.id,d);this.zeichen('muster',d);
+      // Ein hörbarer Vorarbeiter, höchstens zwei Nachbarn mit eigenem Beleg.
+      let n=1;
+      for(const q of leute){
+        if(!this.bereit(q.id))continue;
+        const kopie=this.akten.get(q.id)?.get(k);
+        if(!kopie||kopie.proben.length<2||!kopie.proben.some(p=>z.proben.some(r=>p.nr===r.nr)))continue;
+        if(!b.leitungen.some(l=>l.von===m.id&&l.an===q.id&&l.rohr===0))continue;
+        const helfer=this.entwurf(q,k,kopie,m.id,d.gruppe,d);
+        if(!helfer)continue;
+        this.lauf.set(q.id,helfer);this.zeichen('muster',helfer);
+        if(++n===3)break;
+      }
+      return;
+    }
+  }
+  tick(b:Bild):{auftraege:Auftrag[];zeichen:Zeichen[]}{
+    this.luft(b);
+    for(const id of this.pause.keys())if(!this.koerper.has(id))this.pause.delete(id);
+    for(const d of this.lauf.values()){
+      const m=this.koerper.get(d.id);
+      if(!m){this.lauf.delete(d.id);continue}
+      const abbruch=m.wartet||!this.akten.get(d.id)?.has(d.k)||
+        (this.t<=d.start&&d.id!==d.chef&&(!this.lauf.has(d.chef)||!this.koerper.has(d.chef)||
+          !b.leitungen.some(l=>l.von===d.chef&&l.an===d.id&&l.rohr===0)))||
+        (m.bei!==d.ziel&&m.bei!==d.via&&!m.wege.some(w=>w.ziel===d.ziel&&(w.via===d.via||d.via===d.ziel)));
+      if(abbruch){this.ende(d,0);continue}
+      if(this.t<d.start)continue;
+      if(m.bei===d.via||m.bei===d.ziel)d.via=d.ziel;
+      if(this.t===d.start&&d.g.ruf)this.zeichen('pfiff',d);
+      if(this.t>=d.start+d.g.still&&m.bei===d.ziel&&
+        b.kontakte?.some(h=>h.id===m.id&&h.spieler===d.z.spieler)){
+        this.ende(d,1+Math.floor((d.ende-this.t)/120));continue;
+      }
+      if(this.t>=d.ende)this.ende(d,-1);
+    }
+    if(this.t%3===1)this.planen(b);
+    const auftraege=b.menschen.map(m=>{
+      const d=this.lauf.get(m.id),a=leer(m);
+      if(!d)return a;
+      a.gruppe=d.gruppe;a.ziel=d.ziel;a.via=d.via;a.spieler=d.z.spieler;
+      a.warten=Math.max(0,d.start+d.g.still-this.t);
+      a.tempo=a.warten||m.bei===d.ziel?0:d.g.tempo;
+      a.haltung=a.warten?'lauschen':d.g.ducken?'geduckt':'aufrecht';
+      a.laerm=d.g.ruf&&this.t>=d.start&&this.t<d.start+30;
+      return a;
+    });
+    return {auftraege,zeichen:this.melden};
   }
 }
