@@ -21,6 +21,7 @@ export class Ui {
   /** Leer = frei. Sonst bleibt der Start gesperrt, bis die Untoten wirklich gezeichnet werden koennen. */ private wait = 'x'; private go: HTMLElement | null = null;
   /** Diese Umgebung verweigert den Mausfang. */ nolock = (() => { try { return self !== top; } catch { return true; } })(); onRetry: () => void = () => {}; private failed = false;
   /** Sperren: wartend oder endgueltig, weil Figuren hier nicht zu sehen waeren. */ hold(failed: boolean) { this.failed = failed; this.wait = failed ? this.t.retry : 'x'; if (!this.menu.hidden) this.showMenu(); }
+  /** Wie viele Grafikprogramme schon uebersetzt sind. Nur echte Zaehlung, keine geschaetzte Zeit. */ fortschritt(n: number, von: number) { if (this.go && this.wait && !this.failed && !this.menu.hidden && von) this.go.textContent = `${this.t.waking} ${n}/${von}`; }
   ready() { this.failed = false; this.wait = ''; if (this.go && !this.menu.hidden) this.showMenu(); }
   get t() { return T[this.set.lang]; }
   playing(on: boolean) { this.menu.hidden = on; this.hud.style.opacity = on ? '1' : '0'; this.ctl.root.style.visibility = on ? 'visible' : 'hidden'; this.pause.style.visibility = on ? 'visible' : 'hidden'; if (on) { this.started = true; } else { this.cert?.remove(); this.cert = null; this.showMenu(); } }

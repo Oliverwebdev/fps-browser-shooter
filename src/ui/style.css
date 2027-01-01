@@ -35,5 +35,8 @@ body.free canvas,body.free #ui{cursor:none}
 
 .sprache{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));display:flex}.sprache button{font-size:17px;min-height:42px;padding:4px 14px;background:#191e20cc}.sprache button+button{margin-left:-2px}.sprache .an,.sprache .an:hover{background:var(--paper);color:#191e20}
 .fuss{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 18px;max-width:52vw;font-size:15px;text-align:right;text-shadow:0 1px 4px #000}.fuss a{color:inherit;text-underline-offset:3px;padding:10px 0}
-@media(max-width:620px){.fuss{display:none}}
+
 .menu>.sprache,.menu>.fuss{width:auto;margin:0}
+/* Wenig Platz: Fusszeile steht unter dem Menue statt darueber, der Altershinweis bleibt auch am Handy */
+@media(max-width:900px),(max-height:620px){.menu{flex-wrap:wrap}.menu>.fuss{position:static;flex:0 0 100%;max-width:none;justify-content:flex-start;text-align:left;padding:8px 0}}
+@media(max-width:560px){.menu{padding-top:78px}}
