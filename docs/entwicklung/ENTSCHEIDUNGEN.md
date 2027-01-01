@@ -91,3 +91,8 @@
 - Vergleich mit einem Laufroboter, der nicht schießt, je 40 Saaten, 120 s: kleine Runde 2,9 Treffer ohne Lernen, 21,9 mit Lernen. Gerader Gang 260,0 gegen 243,3. Gemessen, bevor die Rufpause von fünf auf neun Sekunden stieg. Kein Nachweis für Spielspaß oder Fairness. GPT hatte eine größere Messung vor der Freigabe verlangt, sie steht aus.
 - Zug schließt erst die Türen (36 Ticks) und rollt dann. Zwei Prüfungen wurden dafür auf die neue Zeit umgestellt.
 - Leichen, Stücke und Därme zersetzen sich, Lachen bleiben bis 240, Sohlen bis 900 Stück, danach wird das älteste ersetzt.
+
+## 1.1.2027 · Erste öffentliche Fassung über GitHub Pages
+- Auf Olivers Wunsch: Repo und Spiel auf Deutsch und Englisch, spielbar über GitHub Pages, Link in der README.
+- GPT: Abnahme ja mit Auflagen. Fünf Korrekturen übernommen, darunter zwei Spielfehler (Schwarm kannte Wege ohne Zeugen, „Blut aus“ ließ Lachen stehen). Offen bleiben die Sichtabnahme von Säure, Wunden und Animationen sowie die Schwarmbalance.
+- Claude: 616 Einzeltests und der lange Browsertest bestanden.
