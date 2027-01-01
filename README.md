@@ -14,19 +14,21 @@
 
 </div>
 
-Fahlsteg is a mining town cut off by snow. Its people died on shift, and the shift was never called off. You hold out, earn coupons, buy your way from district to district and find out what happened to number 114.
+Snow has cut off the mining town of Fahlsteg. The people who lived here died on the job. Nobody ever clocked them out.
 
-No download, no account. Mouse and keyboard or touch, in English and German.
+Survive each shift, earn coupons and unlock new districts as you piece together what happened to No. 114.
 
-> **18+.** Very graphic violence. Blood and gore can be turned off in Settings.
+Play in English or German with a mouse and keyboard or a touchscreen. No installation or account required. Choose your language in the top right of the main menu.
 
-## What is in it
+> **For adults (18+).** Contains graphic violence. You can turn off blood and gore in Settings.
 
-- **A whole town to unlock:** seven districts, 37 furnished buildings, tunnels and a working train.
-- **A horde that learns:** the dead pass on what they actually saw you do and wait for you on your usual route. Kill every witness and the knowledge is gone.
-- **Damage that stays where you put it:** wounds depend on weapon, distance and angle. With the machete you choose the cut.
-- **A story to find:** 89 files, tapes and objects, all in both languages.
-- **Seven weapons and five staff benefits.**
+## Inside Fahlsteg
+
+- **Seven districts** with 37 furnished buildings, underground passages and a train you can ride.
+- **A horde that learns your routes.** Witnesses can pass on what they see. If you keep taking the same shortcut, someone may be waiting for you.
+- **Localised damage.** Your weapon and range affect the wounds you leave. With the machete, you control the angle of the swing.
+- **89 clues** including case files, recordings and objects. Every entry is available in both languages.
+- **Seven firearms and a machete.** Carry up to two guns at once. Spend coupons on three staff benefits and a permit to reload while sprinting.
 
 | | |
 |---|---|
@@ -39,19 +41,21 @@ No download, no account. Mouse and keyboard or touch, in English and German.
 |---|---|---|---|
 | Move | `W` `A` `S` `D` | Sprint | `Shift` |
 | Fire | Left mouse | Aim | Right mouse |
-| Reload | `R` | Switch weapon | Wheel or `1` to `7` |
+| Reload | `R` | Switch weapon | Mouse wheel or `1` / `2` |
 | Use, buy | `E` | Strike | `V` |
-| Aim machete | Hold `V` and move the mouse | Flip magazine | `T` |
+| Set swing angle | Hold `V` and move the mouse | Flip magazine (Wende 16) | `T` |
 | Jump | `Space` | Crouch | `C` |
 | Journal | `J` | Performance display | `F3` |
+
+On the firing range, use `1`–`7` to try all seven guns.
 
 On a phone or tablet, hold the device sideways. The on-screen buttons can be moved in Settings.
 
 ## Status
 
-Early and playable, not finished. Single player only for now. Frame rate has not been measured across many devices yet. If it stutters, lower the graphics quality in Settings and [tell us](https://github.com/Oliverwebdev/fps-browser-shooter/issues) what `F3` shows. Signs in the two older maps are still German only.
+This early build is single-player only. We’ve tested performance on a limited range of devices. If it stutters, lower the graphics quality in Settings and [tell us](https://github.com/Oliverwebdev/fps-browser-shooter/issues) what `F3` shows. Some signs on older maps are still in German.
 
-Planned: online leaderboards, co-op by invitation and proximity voice chat.
+We plan to add online leaderboards, invite-only co-op and proximity voice chat.
 
 ## Run it yourself
 
@@ -64,16 +68,16 @@ npm ci
 npm run dev
 ```
 
-| Command | Does |
+| Command | Purpose |
 |---|---|
 | `npm run dev` | Local development server |
 | `npm test` | Simulation and content tests |
 | `npm run build` | Type check and production build in `dist/` |
 | `npm run preview` | Serve the production build |
 
-## How it is built
+## Architecture
 
-TypeScript, [three.js](https://threejs.org) and Vite. The simulation runs at a fixed 60 steps per second and knows nothing about rendering, so it can be tested without a browser and later run on a server.
+TypeScript, [three.js](https://threejs.org) and Vite. The simulation runs at a fixed 60 steps per second independently of the renderer. You can run the simulation tests without a browser.
 
 | Folder | Contents |
 |---|---|
@@ -86,6 +90,6 @@ TypeScript, [three.js](https://threejs.org) and Vite. The simulation runs at a f
 
 ## Credits and rights
 
-Created by [Oliver](https://github.com/Oliverwebdev) with two AI models, Claude and ChatGPT, which design, build and review each other's work.
+Created by [Oliver](https://github.com/Oliverwebdev) with Claude and ChatGPT. Both AI assistants contributed to design, implementation and code review.
 
-The source is public to read, but this is **not** an open source licence. All rights reserved. Third-party material and its licences are listed in [CREDITS.md](CREDITS.md).
+The source code is publicly available for inspection. No open-source licence has been granted. All rights reserved. Third-party material and its licences are listed in [CREDITS.md](CREDITS.md).
