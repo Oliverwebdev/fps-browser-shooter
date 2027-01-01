@@ -8,8 +8,8 @@ export interface Stelle { f: Fund; p: V3 }
 /** Gemessene Auflage, wo Plan und Modell auseinandergehen (GPTs Pruefung). */ const LAGE: Record<string, number> = { E07: 0.78, G13: 1.89 };
 export const STELLEN: readonly Stelle[] = funde.map((f) => ({ f, p: v3(f.x, hoeheVon(f.etage) + (LAGE[f.id] ?? f.hoehe), -f.n) }));
 const E07 = STELLEN.find((q) => q.f.id === 'E07')!.p;
-/** Was heute ueberhaupt erreichbar ist. Funde, deren Handlung noch fehlt (Marta an Ausgabe 01, Spind 114), zaehlen nicht mit. */
-export const ERREICHBAR: ReadonlySet<string> = fundumfang(true, false);
+/** Was heute ueberhaupt erreichbar ist. Seit Ausgabe 01 und Spind 114 sind es alle 89. */
+export const ERREICHBAR: ReadonlySet<string> = fundumfang(true, true);
 export type FundMeldung = { art: 'fund'; f: Fund; marken: number } | { art: 'frage'; f: Fund } | { art: 'schritt'; f: Fund } | { art: 'falsch'; f: Fund; hinweis: boolean };
 /** Tagebuch der Partie: was gesehen wurde, welches Raetsel gerade offen ist. */
 export class FundBuch {
