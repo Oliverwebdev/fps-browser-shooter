@@ -46,7 +46,7 @@ export const HOLE_FRAG = `
    /* Laeuft nach unten, sucht sich Bahnen */ float dy=A.y-vO.y-al*d.y; float lx=length(vec2(lat.x,lat.z)); float len=(.055+R*(skin?4.6:3.6))*(1.-exp(-age*.30))*(.55+n3*.9); float wd=R*(skin?.42:.7)+.0016; float path=lx-(.0045*sin(vO.y*70.+A.x*90.)+.003*sin(vO.y*173.)); if(R>.02) path=max(0.,lx-R*.75)+(step(.5,nn(vec3(vO.x*120.,1.,vO.z*120.)))*.02); if(dy>0.&&dy<len) run=max(run,(1.-smoothstep(wd*.55,wd,path+wd*.5*dy/len))); fresh=max(fresh,exp(-age*.05)); }
   vec3 bl=mix(vec3(.060,.005,.004),vec3(.155,.004,.004),fresh)*(.7+.6*n1); float wetA=max(soak*(skin?.55:.93),run*.95); if(uGore>.5){ col=mix(col,bl*(.75+mid*.5),wetA); gRough=mix(gRough,mix(.42,.13,fresh),wetA); gBump=mix(gBump,run*1.2,wetA);
    col=mix(col,skin?vec3(.13,.018,.025):col*.42,ring*(1.-core)*.75); vec3 meat=mix(vec3(.30,.030,.022),vec3(.13,.010,.010),smoothstep(.3,.7,ff(vO*vec3(55.,150.,55.)))); if(big2>.018){ /* Schichten: Haut, gelbliches Fett, Muskel, Tiefe, Knochensplitter */ float fat=smoothstep(.02,.10,deep)*(1.-smoothstep(.12,.26,deep)); meat=mix(meat,vec3(.40,.27,.12),fat*.35); meat=mix(meat,vec3(.50,.45,.36),smoothstep(.70,.73,ff(vO*vec3(48.,75.,48.)+3.))*smoothstep(.30,.5,deep)*.8); } meat=mix(meat,vec3(.010,.0008,.0008),smoothstep(big2>.018?.50:.02,big2>.018?1.:.35,deep)*.95); col=mix(col,meat,core); gRough=mix(gRough,.12+n2*.12,core); gEm*=1.-core;
-   if(gross){ art=2; stk=smoothstep(.35,.6,core); } }
+   if(gross&&art!=1){ art=2; stk=smoothstep(.35,.6,core); } }
   else { col=mix(col,col*.55,ring*.7); col=mix(col,vec3(.05,.045,.04),core); gRough=mix(gRough,.95,core); }
   gBump+=rimm*(1.-core)*1.6-core*deep*3.; } }`;
 /** GLSL im Eckpunkt: grosse Wunden sind echte Vertiefungen, der Umriss aendert sich. */
