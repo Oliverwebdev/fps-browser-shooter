@@ -14,19 +14,21 @@
 
 </div>
 
-Fahlsteg ist eine eingeschneite Bergbaustadt. Ihre Bewohner starben im Dienst, und der Dienst wurde nie beendet. Du hältst durch, verdienst Marken, kaufst dich von Viertel zu Viertel frei und findest heraus, was mit Nummer 114 geschah.
+Schnee hat die Bergbaustadt Fahlsteg von der Außenwelt abgeschnitten. Ihre Bewohner starben bei der Arbeit. Niemand hat sie je ausgestempelt.
 
-Kein Download, kein Konto. Mit Maus und Tastatur oder Touch, auf Deutsch und Englisch.
+Überlebe eine Schicht nach der anderen, verdiene Marken und schalte neue Viertel frei. Finde heraus, was mit Nummer 114 geschah.
 
-> **Ab 18.** Sehr drastische Gewalt. Blut und Gore lassen sich in den Einstellungen abschalten.
+Spiele mit Maus und Tastatur oder per Touch, ohne Installation oder Konto. Oben rechts im Hauptmenü wechselst du zwischen Deutsch und Englisch.
 
-## Was drinsteckt
+> **Für Erwachsene (18+).** Das Spiel zeigt drastische Gewalt. Blut und Gore lassen sich in den Einstellungen abschalten.
 
-- **Eine ganze Stadt zum Freikaufen:** sieben Viertel, 37 eingerichtete Häuser, Tunnel und ein fahrender Zug.
-- **Eine Horde, die lernt:** Die Toten geben weiter, was sie wirklich gesehen haben, und warten auf deinem gewohnten Weg. Stirbt der letzte Zeuge, ist das Wissen weg.
-- **Schaden genau dort, wo du triffst:** Wunden hängen von Waffe, Entfernung und Winkel ab. Mit der Machete wählst du den Schnitt.
-- **Eine Geschichte zum Finden:** 89 Akten, Tonbänder und Gegenstände, alle in beiden Sprachen.
-- **Sieben Waffen und fünf Dienstvergünstigungen.**
+## In Fahlsteg
+
+- **Sieben Viertel** mit 37 eingerichteten Gebäuden, unterirdischen Gängen und einem Zug, mit dem du fahren kannst.
+- **Eine Horde, die deine Wege lernt.** Zeugen können ihre Beobachtungen weitergeben. Nimmst du immer dieselbe Abkürzung, wartet dort vielleicht schon jemand.
+- **Sichtbare Trefferfolgen.** Waffe und Entfernung beeinflussen die Wunden. Bei der Machete bestimmst du den Schnittwinkel.
+- **89 Spuren** in Akten, Tonaufnahmen, Gegenständen und anderen Funden. Alle Einträge gibt es auf Deutsch und Englisch.
+- **Sieben Schusswaffen und eine Machete.** Du kannst zwei Schusswaffen gleichzeitig tragen. Für Marken bekommst du drei Dienstvergünstigungen und eine Genehmigung zum Nachladen im Sprint.
 
 | | |
 |---|---|
@@ -39,19 +41,21 @@ Kein Download, kein Konto. Mit Maus und Tastatur oder Touch, auf Deutsch und Eng
 |---|---|---|---|
 | Bewegen | `W` `A` `S` `D` | Sprinten | `Umschalt` |
 | Feuern | Maus links | Zielen | Maus rechts |
-| Nachladen | `R` | Waffe wechseln | Mausrad oder `1` bis `7` |
+| Nachladen | `R` | Waffe wechseln | Mausrad oder `1` / `2` |
 | Benutzen, kaufen | `E` | Hieb | `V` |
-| Machete zielen | `V` halten und Maus bewegen | Magazin drehen | `T` |
+| Schnittwinkel wählen | `V` halten und Maus bewegen | Magazin drehen (Wende 16) | `T` |
 | Springen | `Leertaste` | Ducken | `C` |
 | Tagebuch | `J` | Leistungsanzeige | `F3` |
+
+Am Schießstand kannst du mit `1` bis `7` alle sieben Waffen ausprobieren.
 
 Auf Handy und Tablet das Gerät quer halten. Die Tasten auf dem Bildschirm lassen sich in den Einstellungen verschieben.
 
 ## Stand
 
-Früh und spielbar, nicht fertig. Bisher nur Einzelspieler. Die Bildrate ist noch nicht auf vielen Geräten gemessen. Wenn es ruckelt, stelle die Grafik in den Einstellungen niedriger und [schreib uns](https://github.com/Oliverwebdev/fps-browser-shooter/issues), was `F3` zeigt. Die Schilder der beiden älteren Karten sind noch nur auf Deutsch.
+Diese frühe Fassung ist für Einzelspieler. Wir haben die Bildrate bisher nur auf wenigen Geräten gemessen. Wenn es ruckelt, stelle die Grafik in den Einstellungen niedriger und [schreib uns](https://github.com/Oliverwebdev/fps-browser-shooter/issues), was `F3` zeigt. Einige Schilder auf älteren Karten sind bisher nur auf Deutsch verfügbar.
 
-Geplant: Online-Bestenlisten, Koop per Einladung und Sprachchat nur in der Nähe.
+Wir planen Online-Bestenlisten, Koop per Einladung und einen Sprachchat mit begrenzter Reichweite.
 
 ## Selbst starten
 
@@ -68,12 +72,12 @@ npm run dev
 |---|---|
 | `npm run dev` | Entwicklungsserver |
 | `npm test` | Tests für Simulation und Inhalte |
-| `npm run build` | Typprüfung und fertiger Bau in `dist/` |
-| `npm run preview` | Fertigen Bau anzeigen |
+| `npm run build` | Typprüfung und Produktionsversion in `dist/` |
+| `npm run preview` | Produktionsversion lokal starten |
 
 ## Aufbau
 
-TypeScript, [three.js](https://threejs.org) und Vite. Die Simulation läuft fest mit 60 Schritten pro Sekunde und kennt keine Darstellung. So lässt sie sich ohne Browser testen und später auf einem Server betreiben.
+TypeScript, [three.js](https://threejs.org) und Vite. Die Simulation läuft unabhängig von der Grafik mit 60 Schritten pro Sekunde. Sie lässt sich ohne Browser testen.
 
 | Ordner | Inhalt |
 |---|---|
