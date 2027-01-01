@@ -1,3 +1,4 @@
+import { ortEn } from '../render/sprache';
 import { type Faden, type Fund, funde, raetsel } from '../data/stadt/funde';
 import { ERREICHBAR, type FundBuch } from '../sim/funde';
 import './tagebuch.css';
@@ -16,7 +17,7 @@ export class Tagebuch {
   get auf() { return !this.buch.hidden; } zu() { this.buch.hidden = true; }
   oeffne(b: FundBuch, l: L, fertig: () => void) {
     const kopf = el('header'); kopf.append(el('h2', '', l === 'de' ? 'Tagebuch' : 'Journal'), el('span', '', `${b.reihe.length} / ${ERREICHBAR.size}`)); const x = el('button', '', l === 'de' ? 'Schließen' : 'Close'); x.onclick = () => { this.zu(); fertig(); }; kopf.append(x); const w = el('div', 'seiten');
-    for (const k of Object.keys(FADEN) as Faden[]) { const g = b.reihe.map((id) => funde.find((f) => f.id === id)!).filter((f) => f.faden === k); if (!g.length) continue; const s = el('section'); s.append(el('h3', '', FADEN[k][l])); for (const f of g) { const a = el('article'); a.append(el('b', '', f.titel[l]), el('i', '', `${ART[f.art][l]} · ${f.ort}`), el('p', '', f.text[l])); const h = f.belohnung.hinweis && !b.gefunden.has(f.belohnung.hinweis) && ERREICHBAR.has(f.belohnung.hinweis) ? funde.find((q) => q.id === f.belohnung.hinweis) : null; if (h) a.append(el('em', '', (l === 'de' ? 'Nachsehen: ' : 'Look into: ') + h.ort)); s.append(a); } w.append(s); }
+    for (const k of Object.keys(FADEN) as Faden[]) { const g = b.reihe.map((id) => funde.find((f) => f.id === id)!).filter((f) => f.faden === k); if (!g.length) continue; const s = el('section'); s.append(el('h3', '', FADEN[k][l])); for (const f of g) { const a = el('article'); a.append(el('b', '', f.titel[l]), el('i', '', `${ART[f.art][l]} · ${l === 'en' ? ortEn(f.ort) : f.ort}`), el('p', '', f.text[l])); const h = f.belohnung.hinweis && !b.gefunden.has(f.belohnung.hinweis) && ERREICHBAR.has(f.belohnung.hinweis) ? funde.find((q) => q.id === f.belohnung.hinweis) : null; if (h) a.append(el('em', '', (l === 'de' ? 'Nachsehen: ' : 'Look into: ') + h.ort)); s.append(a); } w.append(s); }
     if (!b.reihe.length) w.append(el('p', 'leer', l === 'de' ? 'Noch nichts gefunden. Sieh dir an, was die Leute liegen gelassen haben.' : 'Nothing yet. Look at what people left behind.')); this.buch.replaceChildren(kopf, w); this.buch.hidden = false;
   }
 }

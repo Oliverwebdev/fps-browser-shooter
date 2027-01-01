@@ -1,3 +1,4 @@
+import { bemalen, wort } from './sprache';
 import { fenster } from '../data/stadt/fenster';
 import { fundBogen } from './fundeview';
 import * as THREE from 'three';
@@ -54,7 +55,7 @@ export class StadtView {
   protected raumBei(x: number, z: number, _y = 0) { return raumAt(x, z); }
   protected lampenRaum(l: Lampe) { return l.innen ? RAUM.get(l.innen)! : 0; }
   /** Woran eine Haengelampe haengt. */ protected decke(l: Lampe) { return LUFT.find((q) => q.innen === l.innen && q.bezirk)!.h; }
-  protected schrift(t: string, w: number, h: number, fg = '#e9d9a8', bg = '#1c211f', leucht = 0.5) { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.max(64, Math.round((1024 * h) / w)); const k = c.getContext('2d')!; k.fillStyle = bg; k.fillRect(0, 0, c.width, c.height); k.fillStyle = fg; k.textAlign = 'center'; k.textBaseline = 'middle'; let s = c.height * 0.72; do { k.font = `700 ${s}px ${F}`; s *= 0.94; } while (k.measureText(t).width > 970 && s > 8); k.fillText(t, 512, c.height / 2 + s * 0.05); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: x, color: new THREE.Color(leucht, leucht, leucht) })); }
+  protected schrift(t: string, w: number, h: number, fg = '#e9d9a8', bg = '#1c211f', leucht = 0.5) { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.max(64, Math.round((1024 * h) / w)); const k = c.getContext('2d')!, x = new THREE.CanvasTexture(c); bemalen(() => { const w2 = wort(t); k.fillStyle = bg; k.fillRect(0, 0, c.width, c.height); k.fillStyle = fg; k.textAlign = 'center'; k.textBaseline = 'middle'; let s = c.height * 0.72; do { k.font = `700 ${s}px ${F}`; s *= 0.94; } while (k.measureText(w2).width > 970 && s > 8); k.fillText(w2, 512, c.height / 2 + s * 0.05); x.needsUpdate = true; }); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: x, color: new THREE.Color(leucht, leucht, leucht) })); }
   // --- Haeuser aus den Kanten zwischen Luft und Masse ---
   private haeuser(S: Sammler) {
     const { Z } = zellen(), L = (i: number, j: number) => Z[i]?.[j]?.l ?? null, iv = (l: Luft | null) => (l ? [l.y, l.y + l.h] : [0, 0]) as [number, number], runs = new Map<string, { a: number; b: number; fix: number; quer: boolean; nx: number; nn: number; y0: number; y1: number; l: Luft }[]>();

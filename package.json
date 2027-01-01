@@ -2,6 +2,11 @@
   "name": "dauerdienst",
   "version": "0.1.0",
   "private": true,
+  "description": "First-person zombie shooter in the browser, in English and German",
+  "homepage": "https://oliverwebdev.github.io/fps-browser-shooter/",
+  "repository": { "type": "git", "url": "git+https://github.com/Oliverwebdev/fps-browser-shooter.git" },
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.12" },
   "type": "module",
   "scripts": {
     "dev": "vite",
